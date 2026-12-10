@@ -1,0 +1,17 @@
+/* Só variáveis de token aqui (ADR-0005). As variáveis vêm de @rotininha/design-tokens, injetadas no layout. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+}

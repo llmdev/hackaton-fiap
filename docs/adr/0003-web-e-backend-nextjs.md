@@ -1,0 +1,28 @@
+# ADR-0003: Web e backend em Next.js, com API HTTP via Route Handlers
+
+- **Status:** Aceita
+- **Data:** 2026-12-10
+- **Decisores:** time do Rotininha
+
+## Contexto
+
+Precisamos de um app web e de um backend. O app mobile também consome esse backend. Ter um só app Next.js para as duas funções reduz a infraestrutura de um projeto de hackaton.
+
+## Decisão
+
+- `apps/web` é um app **Next.js (App Router)** que serve a interface web **e** o backend.
+- Toda funcionalidade que o mobile usa é exposta como **API HTTP em Route Handlers** (`apps/web/src/app/api/**/route.ts`).
+- **Server Actions** podem ser usadas apenas para interações exclusivas da web, e devem chamar a mesma camada de serviço que os Route Handlers, nunca duplicar regra de negócio.
+- Entradas e saídas da API são validadas com os schemas Zod de `libs/core/contracts` (ver [ADR-0006](0006-libs-core-compartilhadas.md)).
+- Regra de negócio não fica em `route.ts` nem em componentes: fica em serviços de domínio (`libs/core/domain` ou `apps/web/src/server`).
+
+## Alternativas consideradas
+
+- **Backend separado (NestJS, Fastify):** mais um deploy e mais um projeto para manter.
+- **Só Server Actions:** o app mobile não consegue chamá-las.
+
+## Consequências
+
+- Um deploy para web e API.
+- A API precisa ser versionável e estável para o mobile, que não atualiza junto com a web.
+- Sensor planejado: teste de contrato que garante que cada Route Handler valida a entrada com um schema de `contracts`.

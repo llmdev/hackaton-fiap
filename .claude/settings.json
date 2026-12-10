@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/harness/hook.mjs\" post-edit",
+            "timeout": 60,
+            "statusMessage": "Harness: checando o arquivo editado"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/harness/hook.mjs\" stop",
+            "timeout": 300,
+            "statusMessage": "Harness: rodando sensores do turno"
+          }
+        ]
+      }
+    ]
+  }
+}

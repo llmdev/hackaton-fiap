@@ -1,0 +1,3 @@
+#!/bin/sh
+# Sensor de pre-commit do harness (docs/harness/README.md).
+exec node scripts/harness/hook.mjs pre-commit

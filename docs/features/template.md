@@ -1,0 +1,38 @@
+# Feature NNN: Nome da feature
+
+- **Status:** Rascunho <!-- Rascunho | Validada | Em andamento | Concluída -->
+- **Plataformas:** web, mobile
+- **ADRs relacionados:** —
+
+## Problema
+
+Quem tem o problema e qual é. Uma ou duas frases.
+
+## Comportamento esperado
+
+Descrição do que o usuário consegue fazer quando a feature estiver pronta.
+
+## Critérios de aceitação
+
+Escritos de forma testável. Cada critério vira pelo menos um teste.
+
+- [ ] **Dado** …, **quando** …, **então** ….
+- [ ] **Dado** …, **quando** …, **então** ….
+
+## Fora do escopo
+
+O que esta feature deliberadamente **não** faz.
+
+## Impacto técnico
+
+| Camada | Mudança |
+|---|---|
+| `libs/core/domain` | |
+| `libs/core/contracts` | |
+| API (`apps/web/src/app/api`) | |
+| UI web | |
+| UI mobile | |
+
+## Perguntas em aberto
+
+- …

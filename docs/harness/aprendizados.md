@@ -1,0 +1,36 @@
+# Aprendizados do harness
+
+Registro de erros de agentes (ou de humanos) que o harness deveria ter evitado, e do que foi feito para que não se repitam. Leia antes de começar uma tarefa.
+
+Formato de cada entrada:
+
+```
+## AAAA-MM-DD — título curto
+- **O que aconteceu:**
+- **Por que o harness não pegou:**
+- **Guide criado ou ajustado:**
+- **Sensor criado ou ajustado:**
+```
+
+---
+
+## 2026-12-10 — Regra de tokens nunca disparava
+
+- **O que aconteceu:** a regra que proíbe cores literais usava `files: ['apps/**']` no `eslint.config.mjs` da raiz. Como o ESLint resolve esses padrões a partir do config de cada projeto (`apps/mobile/eslint.config.mjs`), o padrão nunca casava, e a tela gerada do mobile, com 9 cores hex, passava no lint.
+- **Por que o harness não pegou:** o próprio sensor tinha um ponto cego, e um sensor que nunca dispara parece "tudo ok".
+- **Guide criado ou ajustado:** comentário no `eslint.config.mjs` explicando a resolução de caminhos.
+- **Sensor criado ou ajustado:** a regra passou a valer para todos os arquivos (`**/*`), e `libs/design-tokens` a desliga no próprio config. Validado com um teste negativo (arquivo com violação proposital). **Regra:** todo sensor novo precisa de um teste negativo antes de ser marcado como ativo.
+
+## 2026-12-10 — Lint, typecheck e testes verdes, mas o build do Next.js quebrado
+
+- **O que aconteceu:** as libs importavam `./lib/x.js` (padrão do gerador para `nodenext`). TypeScript e Vitest aceitam, mas o Turbopack lê o `.ts` de origem e não encontra o `.js`.
+- **Por que o harness não pegou:** nenhum sensor rodava o bundler.
+- **Guide criado ou ajustado:** convenção "imports relativos com extensão `.ts`" em [convenções de código](../guias/convencoes-de-codigo.md); `allowImportingTsExtensions` no `tsconfig.base.json`.
+- **Sensor criado ou ajustado:** o pre-commit passou a rodar `nx affected -t build` (sem o mobile, cujo `build` é o EAS na nuvem). Empacotamento do mobile (`nx export mobile`) ainda é manual.
+
+## 2026-12-10 — Comandos do Nx e do pnpm travando sem terminal
+
+- **O que aconteceu:** `pnpm nx add` ficou parado 10 minutos (o pnpm 12 pede aprovação interativa de scripts de build), e o hook de fim de turno travou com o daemon do Nx no Windows.
+- **Por que o harness não pegou:** não havia timeout nem desligamento do daemon nos comandos não interativos.
+- **Guide criado ou ajustado:** seção "Trabalhando com Nx" no AGENTS.md (`NX_DAEMON=false`, `--no-interactive`, `pnpm approve-builds`).
+- **Sensor criado ou ajustado:** `scripts/harness/hook.mjs` roda tudo sem stdin, sem daemon, sem TUI e com timeout de 240 s.

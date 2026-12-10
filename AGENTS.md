@@ -1,0 +1,76 @@
+# AGENTS.md — guia para agentes no Rotininha
+
+Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code, Codex, Cursor etc.). Ele é curto de propósito: diz **onde está cada coisa** e **como trabalhar**. O conhecimento detalhado está em [`docs/`](docs/README.md).
+
+## 1. Antes de qualquer tarefa
+
+1. Leia [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md): stack, estrutura, fronteiras e **decisões em aberto**.
+2. Veja o [índice de ADRs](docs/adr/README.md) e leia os ADRs relacionados à tarefa.
+3. Se a tarefa é uma feature, ela precisa de uma especificação em [`docs/features/`](docs/features/README.md). Se não existir, escreva uma e peça validação antes de implementar.
+4. Consulte [`docs/harness/aprendizados.md`](docs/harness/aprendizados.md): erros que já aconteceram e não devem se repetir.
+
+## 2. Regras inegociáveis
+
+- **Não tome decisões de arquitetura em silêncio.** Se a tarefa exige algo listado em "Decisões em aberto" ou que contradiz um ADR, pare e pergunte, ou proponha um ADR com status `Proposta` (skill `/registrar-decisao`).
+- **Respeite as fronteiras de módulo** da [tabela de fronteiras](docs/ARQUITETURA.md#fronteiras-entre-módulos). `apps/web` e `apps/mobile` nunca importam um do outro; libs `scope:shared` não importam React, Next.js, React Native nem Expo.
+- **Regra de negócio fica em `libs/core/domain`**, com teste unitário. Nunca em componente, `route.ts` ou tela.
+- **A API usada pelo mobile é HTTP** (Route Handlers em `apps/web/src/app/api`), validada com schemas de `libs/core/contracts`.
+- **Estilo só com tokens** de `libs/design-tokens`. Nenhuma cor hex ou tamanho literal em componentes.
+- **TypeScript strict**, sem `any`, sem `@ts-ignore` e sem desabilitar regras de lint para fazer um sensor passar.
+- **Não enfraqueça o harness.** Não remova, pule nem afrouxe hooks, testes ou regras de lint. Se um sensor parece errado, explique ao humano e proponha a mudança.
+
+## 3. Fluxo de trabalho
+
+1. **Entender:** ler os docs acima e o código existente relacionado.
+2. **Especificar:** para features, garantir a spec em `docs/features/` com critérios de aceitação (skill `/nova-feature`).
+3. **Planejar:** listar os arquivos e libs que serão tocados e conferir com as fronteiras.
+4. **Implementar em passos pequenos**, começando por `domain` + testes, depois `contracts`, API, e por fim a UI.
+5. **Rodar os sensores** (seção 5) e corrigir tudo antes de dizer que terminou.
+6. **Registrar:** toda decisão nova vira ADR; se a arquitetura mudou, atualizar `docs/ARQUITETURA.md`; se você errou algo que um sensor ou guide poderia ter evitado, registrar em `docs/harness/aprendizados.md`.
+
+## 4. Mapa do repositório
+
+| Caminho | O que é |
+|---|---|
+| `apps/web` | Next.js: UI web e API HTTP |
+| `apps/mobile` | Expo / React Native |
+| `libs/design-tokens` | tokens de design e adaptadores por plataforma |
+| `libs/core/domain` | entidades e regras de negócio puras |
+| `libs/core/contracts` | schemas Zod da API |
+| `libs/core/api-client` | cliente HTTP tipado |
+| `docs/` | arquitetura, ADRs, features, guias e harness |
+| `scripts/harness/` | sensores próprios do projeto |
+| `.claude/` | hooks e skills do Claude Code |
+
+## 5. Sensores (rode antes de terminar)
+
+| Comando | O que verifica |
+|---|---|
+| `pnpm harness` | tudo abaixo de uma vez (é o mesmo que o pre-commit roda) |
+| `node scripts/harness/check-docs.mjs` | formato, numeração e índice dos ADRs e specs; links entre docs |
+| `pnpm nx affected -t lint --base=HEAD` | ESLint: fronteiras de módulo, cores literais, `any`, `@ts-ignore` |
+| `pnpm nx affected -t typecheck --base=HEAD` | TypeScript strict com `noUncheckedIndexedAccess` |
+| `pnpm nx affected -t test --base=HEAD` | testes unitários (Vitest nas libs) |
+
+No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada edição, tudo no fim do turno. O `git commit` também roda tudo pelo pre-commit. Quando um sensor falhar, leia a mensagem: ela diz o que corrigir e por quê.
+
+## 6. Trabalhando com Nx
+
+- Sempre `pnpm nx …` (nunca um `nx` global), e prefira `nx affected` a rodar ferramentas direto.
+- Crie projetos com geradores, sempre com `--no-interactive` e as tags da [tabela de fronteiras](docs/ARQUITETURA.md#fronteiras-entre-módulos). Exemplo de lib:
+  `pnpm nx g @nx/js:lib libs/core/<nome> --name=<nome> --importPath=@rotininha/<nome> --bundler=none --linter=eslint --unitTestRunner=vitest --testEnvironment=node --tags="scope:shared,type:<tipo>" --no-interactive`
+- Depois de adicionar uma dependência entre projetos, rode `pnpm nx sync` (os hooks já fazem isso).
+- No Windows, rode comandos do Nx com `NX_DAEMON=false` em contextos não interativos; o daemon pode travar (ver [aprendizados](docs/harness/aprendizados.md)).
+- Instalar pacote com script de build: o pnpm 12 bloqueia e pede `pnpm approve-builds <pacote>`. Só aprove pacotes conhecidos e diga ao humano quais aprovou.
+
+## 7. Guias de como fazer
+
+## 6. Guias de como fazer
+
+- [Como registrar uma decisão](docs/guias/como-registrar-decisao.md)
+- [Como desenvolver uma feature](docs/guias/como-desenvolver-feature.md)
+- [Convenções de código](docs/guias/convencoes-de-codigo.md)
+
+## 8. Idioma
+
+Documentação, ADRs, specs e mensagens de commit em **português**. Nomes de código (variáveis, funções, arquivos) em **inglês**.

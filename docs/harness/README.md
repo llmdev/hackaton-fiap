@@ -1,0 +1,94 @@
+# Harness do Rotininha
+
+Baseado em [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) e formalizado no [ADR-0007](../adr/0007-harness-engineering-guides-e-sensors.md).
+
+O harness é tudo o que colocamos em volta do agente de código, além do modelo, para:
+
+1. aumentar a chance de ele acertar na primeira tentativa (**guides**, feedforward);
+2. detectar e corrigir problemas antes que um humano precise revisar (**sensors**, feedback).
+
+Cada controle também é **computacional** (determinístico, rápido, barato) ou **inferencial** (feito por um modelo, mais caro e não determinístico).
+
+## Mapa de controles
+
+Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 💤 futuro
+
+### Guides (feedforward)
+
+| Guide | Tipo | Onde | Status |
+|---|---|---|---|
+| Ponto de entrada e regras | inferencial | [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md) | ✅ |
+| Arquitetura atual e decisões em aberto | inferencial | [ARQUITETURA.md](../ARQUITETURA.md) | ✅ |
+| Decisões com contexto | inferencial | [ADRs](../adr/README.md) | ✅ |
+| Especificação de feature (behaviour harness) | inferencial | [features](../features/README.md) | ✅ |
+| Como fazer | inferencial | [guias](../guias/) | ✅ |
+| Erros que não devem se repetir | inferencial | [aprendizados.md](aprendizados.md) | ✅ |
+| Skill `/registrar-decisao` | inferencial | `.claude/skills/registrar-decisao` | ✅ |
+| Skill `/nova-feature` | inferencial | `.claude/skills/nova-feature` | ✅ |
+| Geradores Nx (`nx g`) para apps e libs, com o comando padrão no AGENTS.md | computacional | plugins Nx | ✅ |
+| Geradores próprios (feature, Route Handler, componente) | computacional | `tools/` | 🕓 |
+| Tipos TypeScript (strict + `noUncheckedIndexedAccess`) | computacional | `tsconfig.base.json` | ✅ |
+| Exemplo de ponta a ponta: contrato → Route Handler → cliente | inferencial | `health` em contracts, web e api-client | ✅ |
+
+### Sensors (feedback)
+
+| Sensor | Tipo | Quando roda | Status |
+|---|---|---|---|
+| Checagem de docs e ADRs | computacional | hook pós-edição em `docs/`, fim de turno, pre-commit | ✅ |
+| ESLint no arquivo editado | computacional | hook pós-edição | ✅ |
+| Fronteiras de módulo e imports proibidos em libs compartilhadas | computacional | lint (todos os momentos) | ✅ |
+| Cores literais em TS/TSX fora de `design-tokens` | computacional | lint | ✅ |
+| Cores literais em arquivos `.css` (Stylelint) | computacional | lint | 🕓 |
+| `any` explícito e `@ts-ignore` | computacional | lint | ✅ |
+| Typecheck | computacional | fim de turno, pre-commit | ✅ |
+| Testes unitários (Vitest nas libs) | computacional | fim de turno, pre-commit | ✅ |
+| Referências de projeto TS em dia (`nx sync`) | computacional | fim de turno, pre-commit | ✅ |
+| Teste de contrato: todo Route Handler valida com `contracts` | computacional | lint ou teste estrutural | 🕓 |
+| Skill `/revisao-arquitetural` | inferencial | sob demanda, antes de PRs grandes | ✅ |
+| Pre-commit (docs + lint, typecheck, testes e build do afetado) | computacional | `git commit` | ✅ |
+| Empacotamento do mobile (`nx export mobile`) | computacional | manual | 🕓 |
+| CI no PR | computacional + inferencial | push / PR | 🕓 |
+| E2E web e mobile | computacional | CI pós-integração | 💤 |
+| Mutation testing do `domain` | computacional | CI pós-integração | 💤 |
+| Código morto e dependências desatualizadas | computacional | contínuo (agendado) | 💤 |
+
+## Onde cada sensor roda ("qualidade à esquerda")
+
+| Momento | O que roda | Custo |
+|---|---|---|
+| **Após cada edição** (hook `PostToolUse`) | docs/ADRs se for `.md`; ESLint se for código | segundos |
+| **Fim de cada turno do agente** (hook `Stop`) | docs; `nx sync`; `nx affected -t lint typecheck test` desde o último commit | ~20 s |
+| **Pre-commit** (`.githooks/pre-commit`) | o mesmo do fim de turno + `nx affected -t build` (sem o mobile) | ~1 min |
+| **CI no PR** | tudo acima + testes de contrato + revisão por IA | minutos |
+| **Pós-integração / agendado** | E2E, mutation testing, drift | minutos a horas |
+
+Implementação: [`.claude/settings.json`](../../.claude/settings.json) e [`.githooks/pre-commit`](../../.githooks/pre-commit) chamam [`scripts/harness/hook.mjs`](../../scripts/harness/hook.mjs), nos modos `post-edit`, `stop` e `pre-commit`. As regras de lint ficam em [`eslint.config.mjs`](../../eslint.config.mjs). O pre-commit é ativado pelo script `prepare` do `package.json` (`git config core.hooksPath .githooks`).
+
+## Como escrever um sensor
+
+Toda mensagem de erro de sensor deve ser útil para um agente, no formato:
+
+```
+✗ [id-da-regra] arquivo:linha
+  O QUE: o que está errado.
+  POR QUÊ: a regra e o ADR que a justifica.
+  COMO CORRIGIR: o passo concreto.
+```
+
+Isso vale também para regras de lint customizadas: a mensagem deve dizer qual token, lib ou padrão usar.
+
+## Loop de ajuste (steering loop)
+
+O harness não é configurado uma vez só; ele evolui com os erros:
+
+1. Um agente comete um erro que um humano percebe na revisão, ou que se repete.
+2. Registre em [aprendizados.md](aprendizados.md): o que aconteceu e qual controle teria evitado.
+3. Crie ou melhore um **guide** (doc, skill, exemplo) para prevenir, e um **sensor** para detectar.
+4. Prefira sensores computacionais; use inferenciais quando o problema for semântico.
+5. Atualize este mapa.
+
+## Riscos conhecidos
+
+- **Comportamento:** testes gerados por IA não provam que a feature faz o que o usuário precisa. Os critérios de aceitação das specs são escritos e validados por humanos.
+- **Sensor que nunca dispara** pode indicar qualidade ou um ponto cego. Revise periodicamente se os sensores ainda pegam algo.
+- **Coerência:** guides e sensors não podem se contradizer. Ao mudar um, verifique o outro.
