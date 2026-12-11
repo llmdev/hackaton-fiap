@@ -2,6 +2,15 @@
 
 No Claude Code, a skill `/nova-feature` executa estes passos.
 
+## 0. Branch
+
+Antes do primeiro commit, crie a branch a partir da `main` atualizada ([ADR-0015](../adr/0015-feature-branches-e-pull-requests.md)):
+
+```sh
+git switch main && git pull
+git switch -c feature/<descricao-curta>
+```
+
 ## 1. Especificação
 
 1. Procure a spec em [`docs/features`](../features/README.md). Se não existir, crie a partir do [template](../features/template.md) com status `Rascunho`.
@@ -57,7 +66,13 @@ export function createTask(deps: { tasks: TaskRepository; ids: IdGenerator }) {
 2. Para mudanças grandes, rode a skill `/revisao-arquitetural`.
 3. Marque os critérios de aceitação atendidos na spec e mude o status.
 
-## 5. Registro
+## 5. Pull request
+
+1. Atualize a branch com a `main` (`git rebase main`) e rode `pnpm harness` de novo.
+2. Abra o PR para a `main` preenchendo o [template](../../.github/pull_request_template.md).
+3. O merge (squash) só acontece com os sensores passando e aprovação de um humano. Agentes não fazem merge do próprio PR.
+
+## 6. Registro
 
 - Decisão nova → ADR.
 - Erro que se repetiu ou que um sensor poderia ter pego → [aprendizados](../harness/aprendizados.md).

@@ -18,16 +18,19 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 - **Estilo só com tokens** de `libs/design-tokens`. Nenhuma cor hex ou tamanho literal em componentes.
 - **Toda interface passa pela skill `frontend-design`** ([ADR-0013](docs/adr/0013-interfaces-com-a-skill-frontend-design.md)): antes de escrever código de tela, página ou componente visual (web ou mobile), use a skill para planejar e depois criticar o design (Claude Code: plugin `frontend-design`; outros agentes: `.agents/skills/frontend-design/SKILL.md`). O design system é o briefing fixo: cor, tipografia e espaço vêm só dos tokens, e voz e acessibilidade seguem o guia do DS.
 - **TypeScript strict**, sem `any`, sem `@ts-ignore` e sem desabilitar regras de lint para fazer um sensor passar.
+- **Nunca commite direto na `main`** ([ADR-0015](docs/adr/0015-feature-branches-e-pull-requests.md)): todo trabalho acontece numa feature branch `<tipo>/<descricao>` e entra na `main` só por pull request (ver seção 3).
 - **Não enfraqueça o harness.** Não remova, pule nem afrouxe hooks, testes ou regras de lint. Se um sensor parece errado, explique ao humano e proponha a mudança.
 
 ## 3. Fluxo de trabalho
 
+0. **Criar a branch** a partir da `main` atualizada, antes do primeiro commit: `git switch -c <tipo>/<descricao-em-kebab-case>`, com tipo `feature`, `fix`, `docs`, `chore` ou `refactor`. Uma branch, um assunto.
 1. **Entender:** ler os docs acima e o código existente relacionado.
 2. **Especificar:** para features, garantir a spec em `docs/features/` com critérios de aceitação (skill `/nova-feature`).
 3. **Planejar:** listar os arquivos e libs que serão tocados e conferir com as fronteiras.
 4. **Implementar em passos pequenos**, começando por `domain` + testes, depois `contracts`, API, e por fim a UI.
 5. **Rodar os sensores** (seção 6) e corrigir tudo antes de dizer que terminou.
 6. **Registrar:** toda decisão nova vira ADR; se a arquitetura mudou, atualizar `docs/ARQUITETURA.md`; se você errou algo que um sensor ou guide poderia ter evitado, registrar em `docs/harness/aprendizados.md`.
+7. **Abrir o pull request** para a `main` com o template [`.github/pull_request_template.md`](.github/pull_request_template.md) preenchido. O merge é squash, exige sensores passando e aprovação humana; agentes não fazem merge do próprio PR nem `push --force` na `main`.
 
 ## 4. Mapa do repositório
 

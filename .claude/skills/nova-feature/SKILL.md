@@ -9,6 +9,7 @@ Siga `docs/guias/como-desenvolver-feature.md`. Passos obrigatórios:
 
 ## 1. Contexto
 Leia `AGENTS.md`, `docs/ARQUITETURA.md`, os ADRs relacionados e `docs/harness/aprendizados.md`.
+Crie a feature branch a partir da `main` atualizada antes do primeiro commit: `git switch -c feature/<slug>` (ADR-0015).
 
 ## 2. Especificação (pare aqui até validar)
 - Procure a spec em `docs/features/`. Se não existir, crie `NNN-slug.md` a partir de `docs/features/template.md`, status `Rascunho`, e adicione-a na tabela de `docs/features/README.md`.
@@ -37,3 +38,4 @@ Rode os sensores ao fim de cada etapa, não só no final.
 - Para mudanças grandes, rode `/revisao-arquitetural`.
 - Marque os critérios atendidos e atualize o status da spec.
 - Decisões novas → ADR. Erros que um sensor poderia ter pego → `docs/harness/aprendizados.md`.
+- Abra o PR para a `main` com `.github/pull_request_template.md` preenchido. Não faça merge do próprio PR (ADR-0015).

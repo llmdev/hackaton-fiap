@@ -22,6 +22,7 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Decisões com contexto | inferencial | [ADRs](../adr/README.md) | ✅ |
 | Especificação de feature (behaviour harness) | inferencial | [features](../features/README.md) | ✅ |
 | Como fazer | inferencial | [guias](../guias/) | ✅ |
+| Fluxo de feature branches e template de PR (ADR-0015) | inferencial | AGENTS.md, `.github/pull_request_template.md` | ✅ |
 | Erros que não devem se repetir | inferencial | [aprendizados.md](aprendizados.md) | ✅ |
 | Skill `/registrar-decisao` | inferencial | `.claude/skills/registrar-decisao` | ✅ |
 | Skill `/nova-feature` | inferencial | `.claude/skills/nova-feature` | ✅ |
@@ -53,6 +54,8 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Pre-commit (docs + lint, typecheck, testes e build do afetado) | computacional | `git commit` | ✅ |
 | Empacotamento do mobile (`nx export mobile`) | computacional | manual | 🕓 |
 | CI no PR | computacional + inferencial | push / PR | 🕓 |
+| Bloqueio de commit direto na `main` e nome de branch `<tipo>/<descricao>` (ADR-0015) | computacional | pre-commit | 🕓 |
+| Proteção da `main` no GitHub: PR obrigatório, aprovação humana e status checks (ADR-0015) | computacional | push / PR | 🕓 |
 | E2E web e mobile | computacional | CI pós-integração | 💤 |
 | Mutation testing do `domain` | computacional | CI pós-integração | 💤 |
 | Código morto e dependências desatualizadas | computacional | contínuo (agendado) | 💤 |
