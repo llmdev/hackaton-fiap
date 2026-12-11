@@ -305,6 +305,12 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@expo-google-fonts/lexend':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/nunito':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo/metro':
         specifier: '*'
         version: 56.0.2(supports-color@7.2.0)
@@ -326,6 +332,9 @@ importers:
       expo:
         specifier: '*'
         version: 56.0.24(@babel/core@7.29.17(supports-color@7.2.0))(@expo/metro-runtime@56.0.21)(react-dom@19.3.1(react@19.3.1))(react-native-web@0.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-native@0.85.3(@babel/core@7.29.17(supports-color@7.2.0))(@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)(typescript@6.0.3)
+      expo-font:
+        specifier: ~56.0.7
+        version: 56.0.7(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.17(supports-color@7.2.0))(@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)
       expo-splash-screen:
         specifier: '*'
         version: 56.0.16(expo@56.0.24)(supports-color@7.2.0)(typescript@6.0.3)
@@ -1204,6 +1213,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@expo-google-fonts/lexend@0.4.1':
+    resolution: {integrity: sha512-uddqvCw9zFeYVUqUmPkCxFqEd+YbmCKqpNpdzj+LhJwYM2AwjR8i+Zq5Qx7KhbP/vzIZUfSwC5bnZ3cx2ltqGw==}
+
+  '@expo-google-fonts/nunito@0.4.2':
+    resolution: {integrity: sha512-1KCWphw/I2ugqfs9iRHUCkPTnomNgGPtF4AvqVquoEKxr0EL+mcLNLgeixsslbaSFevRR6/KJAE3sc8g0VaY0Q==}
 
   '@expo/cli@56.1.27':
     resolution: {integrity: sha512-uk1tWU9zEFVcZIjV4GR+uNrxxSyc16nB1lprGn/wL8qVQMMlhItsv8wzCgz+ldzSXcYlAYCsfrwJhhExE4FKbQ==}
@@ -8533,6 +8548,10 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@expo-google-fonts/lexend@0.4.1': {}
+
+  '@expo-google-fonts/nunito@0.4.2': {}
 
   '@expo/cli@56.1.27(@expo/dom-webview@56.0.6)(@expo/metro-runtime@56.0.21)(expo-constants@56.0.27(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.17(supports-color@7.2.0))(@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0))(supports-color@7.2.0))(expo-font@56.0.7(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.17(supports-color@7.2.0))(@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1))(expo@56.0.24)(react-dom@19.3.1(react@19.3.1))(react-native@0.85.3(@babel/core@7.29.17(supports-color@7.2.0))(@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:

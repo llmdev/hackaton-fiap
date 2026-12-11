@@ -39,6 +39,8 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Fronteiras de módulo e imports proibidos em libs compartilhadas | computacional | lint (todos os momentos) | ✅ |
 | Cores literais em TS/TSX fora de `design-tokens` | computacional | lint | ✅ |
 | Cores literais em arquivos `.css` (Stylelint) | computacional | lint | 🕓 |
+| Tokens gerados em dia com o `tokens.json` do design system | computacional | testes de `design-tokens` | ✅ |
+| Contraste WCAG dos pares de cor nos 8 temas | computacional | testes de `design-tokens` | ✅ |
 | `any` explícito e `@ts-ignore` | computacional | lint | ✅ |
 | Typecheck | computacional | fim de turno, pre-commit | ✅ |
 | Testes unitários (Vitest nas libs) | computacional | fim de turno, pre-commit | ✅ |

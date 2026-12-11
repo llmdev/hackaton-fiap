@@ -4,6 +4,8 @@
 - **Data:** 2026-12-10
 - **Decisores:** agente, aceita pelo time em 2026-12-10
 
+> Os nomes de variável e de função citados abaixo foram substituídos pelo [ADR-0011](0011-tokens-gerados-do-design-system-rotininha.md) (variáveis com os nomes do design system, `toCss()` e `createNativeTheme()`). A escolha de CSS Modules e StyleSheet continua valendo.
+
 ## Contexto
 
 Os geradores do Nx exigem uma escolha de estilo para o app Next.js. A escolha entre Tailwind/NativeWind e outras abordagens estava em aberto, e não queríamos travá-la. Pelo [ADR-0005](0005-design-system-somente-tokens-compartilhados.md), qualquer abordagem precisa consumir os tokens de `libs/design-tokens`.

@@ -14,10 +14,16 @@
     ]
   },
   "dependencies": {
-    "@expo/vector-icons": "*",
+    "@expo-google-fonts/lexend": "^0.4.1",
+    "@expo-google-fonts/nunito": "^0.4.2",
     "@expo/metro": "*",
+    "@expo/vector-icons": "*",
+    "@rotininha/api-client": "workspace:*",
+    "@rotininha/contracts": "workspace:*",
+    "@rotininha/design-tokens": "workspace:*",
     "@testing-library/react-native": "*",
     "expo": "*",
+    "expo-font": "~56.0.7",
     "expo-splash-screen": "*",
     "expo-status-bar": "*",
     "expo-system-ui": "*",
@@ -26,9 +32,6 @@
     "react-native": "*",
     "react-native-svg": "*",
     "react-native-svg-transformer": "*",
-    "react-native-web": "*",
-    "@rotininha/design-tokens": "workspace:*",
-    "@rotininha/api-client": "workspace:*",
-    "@rotininha/contracts": "workspace:*"
+    "react-native-web": "*"
   }
 }

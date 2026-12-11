@@ -29,6 +29,7 @@ O Rotininha é um produto com app web e app mobile, desenvolvido de forma **AI-f
 | Web + backend | Next.js (App Router), API em Route Handlers | [0003](adr/0003-web-e-backend-nextjs.md) | Aceita |
 | Mobile | React Native com Expo e Expo Router | [0004](adr/0004-mobile-react-native-expo.md) | Aceita |
 | Design system | Só tokens compartilhados; componentes por plataforma | [0005](adr/0005-design-system-somente-tokens-compartilhados.md) | Aceita |
+| Origem dos tokens | Gerados do `tokens.json` do design system Rotininha (artifact no claude.ai), 8 temas | [0011](adr/0011-tokens-gerados-do-design-system-rotininha.md) | Proposta |
 | Núcleo | `domain`, `contracts` (Zod), `api-client` | [0006](adr/0006-libs-core-compartilhadas.md) | Aceita |
 | Linguagem e pacotes | TypeScript strict, pnpm, Node 24 | [0008](adr/0008-typescript-strict-e-pnpm.md) | Aceita |
 | Testes unitários | Vitest nas libs | [0009](adr/0009-vitest-para-testes-unitarios.md) | Aceita |
@@ -49,9 +50,10 @@ apps/
     src/components/    componentes da web (a criar)
   mobile/              Expo / React Native
     src/app/App.tsx    tela inicial (Expo Router ainda não configurado; ver ADR-0004)
+    src/theme/         ThemeProvider/useTheme e registro das fontes
     src/components/    componentes do mobile (a criar)
 libs/
-  design-tokens/       tokens + adaptadores (web e native)
+  design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/
     domain/            entidades e regras puras
     contracts/         schemas Zod de request/response
@@ -83,7 +85,7 @@ Regras adicionais:
 - `scope:web` e `scope:mobile` nunca importam um do outro.
 - Libs `scope:shared` não importam `react`, `react-native`, `next`, `expo` nem módulos de Node específicos de servidor.
 - Componentes não contêm regra de negócio; chamam `domain` (direto ou via serviço/API).
-- Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)).
+- Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)). Os valores vêm do design system Rotininha e nunca são editados à mão ([ADR-0011](adr/0011-tokens-gerados-do-design-system-rotininha.md)).
 
 ## Fluxo de dados
 
@@ -103,7 +105,8 @@ Estas decisões ainda **não foram tomadas**. Agentes não devem escolher por co
 - Navegação do mobile: configurar Expo Router, como prevê o ADR-0004.
 - Formato padrão de erro da API.
 - Se o **produto** terá funcionalidades de IA (LLM) para o usuário final, e com qual provedor.
-- Escopo funcional do produto (o que é uma "rotina", quem são os usuários).
+- Escopo funcional do produto (o que é uma "rotina", quem são os usuários). O guia do design system descreve um ponto de partida (responsável no web, criança de 6 a 18 anos no app, sementes, habilidades, nenhuma punição), mas isso ainda não virou spec.
+- Persistência das preferências de acessibilidade por criança (tema, tamanho de fonte, fonte facilitada).
 
 ## Harness
 

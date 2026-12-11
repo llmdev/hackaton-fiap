@@ -11,14 +11,27 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./fonts/*": "./fonts/*"
   },
   "nx": {
     "name": "design-tokens",
     "tags": [
       "scope:shared",
       "type:tokens"
-    ]
+    ],
+    "targets": {
+      "generate": {
+        "command": "node libs/design-tokens/scripts/generate.ts",
+        "inputs": [
+          "{projectRoot}/src/tokens.json",
+          "{projectRoot}/src/lib/build-source.ts"
+        ],
+        "outputs": [
+          "{projectRoot}/src/lib/generated.ts"
+        ]
+      }
+    }
   },
   "dependencies": {}
 }

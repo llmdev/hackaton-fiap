@@ -34,3 +34,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** não havia timeout nem desligamento do daemon nos comandos não interativos.
 - **Guide criado ou ajustado:** seção "Trabalhando com Nx" no AGENTS.md (`NX_DAEMON=false`, `--no-interactive`, `pnpm approve-builds`).
 - **Sensor criado ou ajustado:** `scripts/harness/hook.mjs` roda tudo sem stdin, sem daemon, sem TUI e com timeout de 240 s.
+
+## 2026-12-10 — Tokens inventados em vez dos do design system do time
+
+- **O que aconteceu:** o agente criou `libs/design-tokens` com uma paleta inventada, quando o time já tinha um design system completo (artifact "Rotininha" no claude.ai).
+- **Por que o harness não pegou:** nenhum guide dizia onde estava a fonte dos tokens, e nenhum sensor comparava o código com ela.
+- **Guide criado ou ajustado:** [ADR-0011](../adr/0011-tokens-gerados-do-design-system-rotininha.md) e [convenções de código](../guias/convencoes-de-codigo.md). **Regra:** antes de inventar um valor de produto (cor, texto, regra), pergunte se já existe uma fonte.
+- **Sensor criado ou ajustado:** `tokens.spec.ts` falha se `generated.ts` divergir do `tokens.json` ou se algum par de cor perder contraste.

@@ -1,38 +1,48 @@
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
+import { useMemo } from 'react';
 import { SafeAreaView, StyleSheet, Text } from 'react-native';
-import { nativeTheme as t } from '@rotininha/design-tokens';
+import { fontSources } from '../theme/fonts';
+import { ThemeProvider, useTheme } from '../theme/theme-provider';
 
 export function App() {
+  const [fontsLoaded] = useFonts(fontSources);
+  if (!fontsLoaded) return null;
+
   return (
-    <SafeAreaView style={styles.page}>
-      <StatusBar style="dark" />
-      <Text style={styles.title}>Rotininha</Text>
-      <Text style={styles.subtitle}>Em construção.</Text>
-    </SafeAreaView>
+    <ThemeProvider themeId="sol">
+      <Home />
+    </ThemeProvider>
   );
 }
 
-// Estilos só com tokens (ADR-0005).
-const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: t.spacing.sm,
-    padding: t.spacing.xl,
-    backgroundColor: t.colors.background,
-  },
-  title: {
-    fontSize: t.fontSizes.xxl,
-    fontWeight: t.fontWeights.bold,
-    lineHeight: t.lineHeight(t.fontSizes.xxl, 'tight'),
-    color: t.colors.primary,
-  },
-  subtitle: {
-    fontSize: t.fontSizes.md,
-    lineHeight: t.lineHeight(t.fontSizes.md),
-    color: t.colors.textMuted,
-  },
-});
+function Home() {
+  const t = useTheme();
+  // Estilos só com tokens do design system (ADR-0005, ADR-0011).
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        page: {
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: t.spacing['space-2'],
+          padding: t.spacing['space-5'],
+          backgroundColor: t.colors.bg,
+        },
+        title: { ...t.text.display, color: t.colors.primary },
+        subtitle: { ...t.text['body-lg'], color: t.colors['ink-muted'] },
+      }),
+    [t],
+  );
+
+  return (
+    <SafeAreaView style={styles.page}>
+      <StatusBar style="dark" />
+      <Text style={styles.title}>rotininha</Text>
+      <Text style={styles.subtitle}>Um passo de cada vez.</Text>
+    </SafeAreaView>
+  );
+}
 
 export default App;

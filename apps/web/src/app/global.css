@@ -1,17 +1,45 @@
-/* Só variáveis de token aqui (ADR-0005). As variáveis vêm de @rotininha/design-tokens, injetadas no layout. */
+/*
+ * Base da web. Só variáveis do design system (ADR-0005, ADR-0011); elas vêm de @rotininha/design-tokens via layout.tsx.
+ * Os modos de acessibilidade seguem o guia do DS (seção 8): data-theme, data-font-size, data-font, data-motion, data-mode.
+ */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-html,
 body {
   margin: 0;
-  padding: 0;
-  background: var(--color-background);
-  color: var(--color-text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-normal);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: var(--type-body-weight);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-font='leitura'] body {
+  line-height: 1.7;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html[data-motion='reduced'] * {
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-mode='simples'] .rt-hide-simple {
+  display: none !important;
 }
