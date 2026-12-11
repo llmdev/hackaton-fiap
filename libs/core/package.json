@@ -1,5 +1,5 @@
 {
-  "name": "@rotininha/domain",
+  "name": "@rotininha/core",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -14,10 +14,10 @@
     "./package.json": "./package.json"
   },
   "nx": {
-    "name": "domain",
+    "name": "core",
     "tags": [
       "scope:shared",
-      "type:domain"
+      "type:core"
     ]
   },
   "dependencies": {}

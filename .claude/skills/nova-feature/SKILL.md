@@ -22,11 +22,13 @@ Leia `AGENTS.md`, `docs/ARQUITETURA.md`, os ADRs relacionados e `docs/harness/ap
 - Se precisar de algo em "Decisões em aberto", pare e use `/registrar-decisao` ou pergunte.
 
 ## 4. Implementação, de dentro para fora
-1. `libs/core/domain` + testes (um ou mais por critério de aceitação).
-2. `libs/core/contracts` (schemas Zod).
-3. Serviço em `apps/web/src/server` e Route Handler em `apps/web/src/app/api`.
-4. `libs/core/api-client`.
-5. UI web e mobile, só com tokens de `libs/design-tokens`.
+Camadas de Clean Architecture (ADR-0012); dependências sempre apontam para dentro.
+1. `libs/core/src/domain`: entidades e regras + testes (um ou mais por critério de aceitação).
+2. `libs/core/src/application`: caso de uso e portas + testes com portas em memória.
+3. `libs/contracts`: schemas Zod.
+4. Adaptadores: portas em `apps/web/src/server/infrastructure`, montagem em `apps/web/src/server`, Route Handler em `apps/web/src/app/api`.
+5. `libs/api-client`.
+6. UI web e mobile: invoque a skill `frontend-design` antes de codar (ADR-0013), com o design system como briefing fixo; implemente só com tokens de `libs/design-tokens` e critique o resultado.
 
 Rode os sensores ao fim de cada etapa, não só no final.
 

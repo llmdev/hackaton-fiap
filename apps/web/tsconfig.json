@@ -50,10 +50,10 @@
   ],
   "references": [
     {
-      "path": "../../libs/core/domain"
+      "path": "../../libs/core"
     },
     {
-      "path": "../../libs/core/contracts"
+      "path": "../../libs/contracts"
     },
     {
       "path": "../../libs/design-tokens"

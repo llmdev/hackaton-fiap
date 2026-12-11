@@ -13,8 +13,8 @@ Precisamos de um app web e de um backend. O app mobile também consome esse back
 - `apps/web` é um app **Next.js (App Router)** que serve a interface web **e** o backend.
 - Toda funcionalidade que o mobile usa é exposta como **API HTTP em Route Handlers** (`apps/web/src/app/api/**/route.ts`).
 - **Server Actions** podem ser usadas apenas para interações exclusivas da web, e devem chamar a mesma camada de serviço que os Route Handlers, nunca duplicar regra de negócio.
-- Entradas e saídas da API são validadas com os schemas Zod de `libs/core/contracts` (ver [ADR-0006](0006-libs-core-compartilhadas.md)).
-- Regra de negócio não fica em `route.ts` nem em componentes: fica em serviços de domínio (`libs/core/domain` ou `apps/web/src/server`).
+- Entradas e saídas da API são validadas com os schemas Zod de `libs/contracts` (ver [ADR-0012](0012-clean-architecture-com-nucleo-em-libs-core.md)).
+- Regra de negócio não fica em `route.ts` nem em componentes: fica no núcleo `libs/core` (entidades e casos de uso), montado em `apps/web/src/server`.
 
 ## Alternativas consideradas
 

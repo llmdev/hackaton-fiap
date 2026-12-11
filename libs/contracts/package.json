@@ -21,7 +21,7 @@
     ]
   },
   "dependencies": {
-    "@rotininha/domain": "workspace:*",
+    "@rotininha/core": "workspace:*",
     "zod": "^4.6.7"
   }
 }

@@ -27,8 +27,10 @@ O que esta feature deliberadamente **não** faz.
 
 | Camada | Mudança |
 |---|---|
-| `libs/core/domain` | |
-| `libs/core/contracts` | |
+| `libs/core/src/domain` (entidades, regras) | |
+| `libs/core/src/application` (casos de uso, portas) | |
+| `libs/contracts` | |
+| Adaptadores (`apps/web/src/server`) | |
 | API (`apps/web/src/app/api`) | |
 | UI web | |
 | UI mobile | |

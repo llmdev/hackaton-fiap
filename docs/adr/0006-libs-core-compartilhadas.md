@@ -1,8 +1,10 @@
 # ADR-0006: Núcleo compartilhado em libs/core
 
-- **Status:** Aceita
+- **Status:** Substituída por ADR-0012
 - **Data:** 2026-12-10
 - **Decisores:** time do Rotininha
+
+> Substituído pelo [ADR-0012](0012-clean-architecture-com-nucleo-em-libs-core.md): o núcleo virou o pacote `libs/core` (`@rotininha/core`) com as camadas `domain` e `application`, e `contracts` e `api-client` foram para `libs/contracts` e `libs/api-client`.
 
 ## Contexto
 

@@ -37,10 +37,10 @@
   ],
   "references": [
     {
-      "path": "../../libs/core/contracts/tsconfig.lib.json"
+      "path": "../../libs/contracts/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/core/api-client/tsconfig.lib.json"
+      "path": "../../libs/api-client/tsconfig.lib.json"
     },
     {
       "path": "../../libs/design-tokens/tsconfig.lib.json"

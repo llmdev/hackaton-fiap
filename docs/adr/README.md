@@ -11,9 +11,11 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0003](0003-web-e-backend-nextjs.md) | Web e backend em Next.js, API via Route Handlers | Aceita |
 | [0004](0004-mobile-react-native-expo.md) | Mobile em React Native com Expo | Aceita |
 | [0005](0005-design-system-somente-tokens-compartilhados.md) | Design system compartilha apenas tokens | Aceita |
-| [0006](0006-libs-core-compartilhadas.md) | Núcleo compartilhado em libs/core | Aceita |
+| [0006](0006-libs-core-compartilhadas.md) | Núcleo compartilhado em libs/core | Substituída por ADR-0012 |
 | [0007](0007-harness-engineering-guides-e-sensors.md) | Harness engineering com guides e sensors | Aceita |
 | [0008](0008-typescript-strict-e-pnpm.md) | TypeScript strict e pnpm | Aceita |
 | [0009](0009-vitest-para-testes-unitarios.md) | Vitest para testes unitários das libs | Aceita |
 | [0010](0010-estilizacao-inicial-css-modules-e-stylesheet.md) | Estilização inicial com CSS Modules na web e StyleSheet no mobile | Aceita |
 | [0011](0011-tokens-gerados-do-design-system-rotininha.md) | Tokens gerados a partir do design system Rotininha | Aceita |
+| [0012](0012-clean-architecture-com-nucleo-em-libs-core.md) | Clean Architecture com o núcleo de negócio em libs/core | Aceita |
+| [0013](0013-interfaces-com-a-skill-frontend-design.md) | Interfaces desenvolvidas com a skill frontend-design | Aceita |

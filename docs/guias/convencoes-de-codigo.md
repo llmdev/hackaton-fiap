@@ -11,17 +11,23 @@ Convenções que valem para todo o monorepo. As que puderem ser verificadas por 
 - Cada lib expõe sua API pública por um único `src/index.ts`. Não importe caminhos internos de outra lib.
 - Imports relativos dentro das libs usam a extensão **`.ts`** (`import { x } from './lib/x.ts'`), nunca `.js`: o Turbopack (web) e o Metro (mobile) leem o código-fonte das libs direto. Entre libs, importe pelo nome do pacote (`@rotininha/contracts`).
 
-## Domínio
+## Core (Clean Architecture, [ADR-0012](../adr/0012-clean-architecture-com-nucleo-em-libs-core.md))
 
-- Funções puras sempre que possível; datas e horários recebidos como parâmetro (nada de `new Date()` escondido em regra de negócio), para que os testes sejam determinísticos.
-- Erros de domínio são tipos explícitos, não strings soltas.
+- `libs/core` só tem imports relativos: nada de pacotes externos, `node:*` ou outras libs. `src/domain` não importa `src/application`.
+- Organize por contexto de negócio dentro de cada camada: `src/domain/<contexto>/`, `src/application/<contexto>/`.
+- Funções puras sempre que possível; datas e horários recebidos como parâmetro ou por uma porta `Clock` (nada de `new Date()` escondido em regra de negócio), para que os testes sejam determinísticos.
+- Erros de domínio são `DomainError` com `code` estável (`<contexto>.<regra>`), não strings soltas. A tradução para HTTP ou texto de UI acontece nos adaptadores.
+- Casos de uso recebem as dependências (portas) por parâmetro; nunca instanciam repositórios.
+- Entidades nunca são serializadas direto para a API: o Route Handler converte para o DTO de `libs/contracts`.
 
 ## API
 
 - Um Route Handler por recurso, em `apps/web/src/app/api/<recurso>/route.ts`.
-- Toda entrada é validada com `schema.safeParse` de `libs/core/contracts`; resposta de erro com formato padronizado (a definir em ADR quando a primeira rota for criada).
+- Toda entrada é validada com `schema.safeParse` de `libs/contracts`; resposta de erro com formato padronizado (a definir em ADR quando a primeira rota for criada).
 
 ## UI
+
+- Toda tela, página ou componente visual nasce de um plano feito com a skill `frontend-design` ([ADR-0013](../adr/0013-interfaces-com-a-skill-frontend-design.md)). O plano escolhe tokens do DS (nunca inventa cores ou fontes), define layout e hierarquia e é revisado antes do código; depois do código, critique o resultado (screenshot quando possível).
 
 - Componentes não buscam dados diretamente nem contêm regra de negócio.
 - Valores visuais vêm de `libs/design-tokens`, que é gerado do design system Rotininha ([ADR-0011](../adr/0011-tokens-gerados-do-design-system-rotininha.md)). Na web use as variáveis com os nomes do DS (`var(--primary)`, `var(--space-5)`, `var(--type-body-size)`); no mobile use `useTheme()`. Antes de escolher uma cor, leia o uso dela em `colorUsage` (ex.: `danger` só para erro de sistema, nunca para tarefa não feita).

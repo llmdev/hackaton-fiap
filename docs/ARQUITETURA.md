@@ -12,14 +12,37 @@ O Rotininha é um produto com app web e app mobile, desenvolvido de forma **AI-f
                  ┌───────────────────────────┐
                  │  apps/web  (Next.js)      │
   navegador ───▶ │  UI web  +  API HTTP      │ ◀─── apps/mobile (Expo / React Native)
-                 │  app/api/**/route.ts      │        via libs/core/api-client
+                 │  app/api/**/route.ts      │        via libs/api-client
                  └─────────────┬─────────────┘
                                │ usa
         ┌──────────────────────┼────────────────────────┐
         ▼                      ▼                        ▼
- libs/core/domain     libs/core/contracts      libs/design-tokens
- (regras puras)       (schemas Zod da API)     (cores, espaço, tipografia)
+ libs/core            libs/contracts           libs/design-tokens
+ (núcleo de negócio:  (schemas Zod da API)     (cores, espaço, tipografia)
+  domain + application)
 ```
+
+## Camadas (Clean Architecture)
+
+Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). As dependências **sempre apontam para dentro**:
+
+```
+ Frameworks e drivers      apps/web (Next.js), apps/mobile (Expo), banco, UI
+        │
+ Adaptadores de interface  Route Handlers (controladores), libs/contracts (DTOs),
+        │                  apps/web/src/server/infrastructure (implementações das portas),
+        │                  libs/api-client (gateway HTTP do mobile)
+        ▼
+ Aplicação                 libs/core/src/application: casos de uso + portas (interfaces)
+        │
+        ▼
+ Domínio                   libs/core/src/domain: entidades, objetos de valor, regras, DomainError
+```
+
+- `libs/core` é TypeScript puro: nenhum pacote externo, módulo do Node ou outra lib.
+- `domain` não importa `application`.
+- O que é externo (banco, relógio, ids, notificações) entra por uma **porta** declarada em `application` e implementada nos adaptadores.
+- Casos de uso são montados com as implementações reais em `apps/web/src/server` (raiz de composição); Route Handlers e Server Actions só chamam casos de uso.
 
 ## Stack
 
@@ -30,7 +53,7 @@ O Rotininha é um produto com app web e app mobile, desenvolvido de forma **AI-f
 | Mobile | React Native com Expo e Expo Router | [0004](adr/0004-mobile-react-native-expo.md) | Aceita |
 | Design system | Só tokens compartilhados; componentes por plataforma | [0005](adr/0005-design-system-somente-tokens-compartilhados.md) | Aceita |
 | Origem dos tokens | Gerados do `tokens.json` do design system Rotininha (artifact no claude.ai), 8 temas | [0011](adr/0011-tokens-gerados-do-design-system-rotininha.md) | Aceita |
-| Núcleo | `domain`, `contracts` (Zod), `api-client` | [0006](adr/0006-libs-core-compartilhadas.md) | Aceita |
+| Arquitetura | Clean Architecture; núcleo de negócio em `libs/core` (`domain` + `application`) | [0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md) | Aceita |
 | Linguagem e pacotes | TypeScript strict, pnpm, Node 24 | [0008](adr/0008-typescript-strict-e-pnpm.md) | Aceita |
 | Testes unitários | Vitest nas libs | [0009](adr/0009-vitest-para-testes-unitarios.md) | Aceita |
 | Estilização | CSS Modules + variáveis CSS (web), StyleSheet (mobile) | [0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) | Aceita |
@@ -46,7 +69,8 @@ apps/
   web/                 Next.js: UI web e API HTTP
     src/app/           rotas (App Router)
     src/app/api/       Route Handlers (a API usada pelo mobile); exemplo: health/
-    src/server/        serviços de aplicação e acesso a dados (só servidor) (a criar)
+    src/server/        raiz de composição: monta os casos de uso do core com os adaptadores (a criar)
+    src/server/infrastructure/  implementações das portas: repositórios, relógio etc. (a criar)
     src/components/    componentes da web (a criar)
   mobile/              Expo / React Native
     src/app/App.tsx    tela inicial (Expo Router ainda não configurado; ver ADR-0004)
@@ -54,10 +78,11 @@ apps/
     src/components/    componentes do mobile (a criar)
 libs/
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
-  core/
-    domain/            entidades e regras puras
-    contracts/         schemas Zod de request/response
-    api-client/        cliente HTTP tipado
+  core/                núcleo de negócio (@rotininha/core), TypeScript puro
+    src/domain/        entidades, objetos de valor, regras e erros de domínio
+    src/application/   casos de uso e portas
+  contracts/           schemas Zod de request/response (adaptador HTTP)
+  api-client/          cliente HTTP tipado (adaptador do mobile)
 docs/                  conhecimento do projeto (este diretório)
 scripts/harness/       sensores computacionais próprios e ponte com os hooks
 .githooks/             pre-commit (ativado por `pnpm install` via script `prepare`)
@@ -76,22 +101,23 @@ Impostas pela regra `@nx/enforce-module-boundaries` via tags. Um import fora des
 | `apps/web` | `scope:web`, `type:app` | `scope:shared` |
 | `apps/mobile` | `scope:mobile`, `type:app` | `scope:shared` |
 | `libs/design-tokens` | `scope:shared`, `type:tokens` | nada |
-| `libs/core/domain` | `scope:shared`, `type:domain` | nada |
-| `libs/core/contracts` | `scope:shared`, `type:contracts` | `type:domain` |
-| `libs/core/api-client` | `scope:shared`, `type:api-client` | `type:contracts`, `type:domain` |
+| `libs/core` | `scope:shared`, `type:core` | nada (nem pacotes externos) |
+| `libs/contracts` | `scope:shared`, `type:contracts` | `type:core` |
+| `libs/api-client` | `scope:shared`, `type:api-client` | `type:contracts`, `type:core` |
 
 Regras adicionais:
 
 - `scope:web` e `scope:mobile` nunca importam um do outro.
 - Libs `scope:shared` não importam `react`, `react-native`, `next`, `expo` nem módulos de Node específicos de servidor.
-- Componentes não contêm regra de negócio; chamam `domain` (direto ou via serviço/API).
+- Dentro de `libs/core`: `domain` não importa `application`, e nenhum arquivo importa algo não relativo (ESLint do próprio projeto).
+- Componentes não contêm regra de negócio; usam casos de uso (via Server Action ou API) ou regras puras do `core`.
 - Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)). Os valores vêm do design system Rotininha e nunca são editados à mão ([ADR-0011](adr/0011-tokens-gerados-do-design-system-rotininha.md)).
 
 ## Fluxo de dados
 
-1. **Web:** Server Component ou Server Action → serviço em `apps/web/src/server` → `domain`.
-2. **Mobile:** tela → `api-client` → Route Handler em `apps/web` (valida com `contracts`) → serviço → `domain`.
-3. Route Handlers e Server Actions chamam **os mesmos serviços**: regra de negócio nunca é duplicada.
+1. **Web:** Server Component ou Server Action → caso de uso de `libs/core` (montado em `apps/web/src/server`) → entidades do `domain`; portas implementadas em `apps/web/src/server/infrastructure`.
+2. **Mobile:** tela → `api-client` → Route Handler em `apps/web` (valida com `contracts`, converte em entrada do caso de uso) → caso de uso → `domain`.
+3. Route Handlers e Server Actions chamam **os mesmos casos de uso**: regra de negócio nunca é duplicada.
 
 ## Decisões em aberto
 

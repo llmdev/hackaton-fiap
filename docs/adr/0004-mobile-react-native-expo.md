@@ -11,7 +11,7 @@ O app mobile será React Native. O Expo é o caminho recomendado pela própria c
 ## Decisão
 
 - `apps/mobile` é um app **React Native com Expo** (Expo Router para navegação).
-- O mobile conversa com o backend **apenas** pela API HTTP de `apps/web`, usando `libs/core/api-client`.
+- O mobile conversa com o backend **apenas** pela API HTTP de `apps/web`, usando `libs/api-client`.
 - A versão do SDK do Expo define a versão do React do monorepo; o Next.js é alinhado a ela.
 
 ## Alternativas consideradas

@@ -2,9 +2,9 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: '../../../node_modules/.vite/libs/core/contracts',
+  cacheDir: '../../node_modules/.vite/libs/api-client',
   test: {
-    name: 'contracts',
+    name: 'api-client',
     watch: false,
     globals: true,
     environment: 'node',

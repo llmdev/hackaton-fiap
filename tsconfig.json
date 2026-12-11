@@ -13,13 +13,13 @@
       "path": "./libs/design-tokens"
     },
     {
-      "path": "./libs/core/domain"
+      "path": "./libs/core"
     },
     {
-      "path": "./libs/core/contracts"
+      "path": "./libs/contracts"
     },
     {
-      "path": "./libs/core/api-client"
+      "path": "./libs/api-client"
     }
   ],
   "compilerOptions": {}

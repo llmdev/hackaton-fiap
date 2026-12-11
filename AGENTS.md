@@ -13,9 +13,10 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 
 - **Não tome decisões de arquitetura em silêncio.** Se a tarefa exige algo listado em "Decisões em aberto" ou que contradiz um ADR, pare e pergunte, ou proponha um ADR com status `Proposta` (skill `/registrar-decisao`).
 - **Respeite as fronteiras de módulo** da [tabela de fronteiras](docs/ARQUITETURA.md#fronteiras-entre-módulos). `apps/web` e `apps/mobile` nunca importam um do outro; libs `scope:shared` não importam React, Next.js, React Native nem Expo.
-- **Regra de negócio fica em `libs/core/domain`**, com teste unitário. Nunca em componente, `route.ts` ou tela.
-- **A API usada pelo mobile é HTTP** (Route Handlers em `apps/web/src/app/api`), validada com schemas de `libs/core/contracts`.
+- **Clean Architecture** ([ADR-0012](docs/adr/0012-clean-architecture-com-nucleo-em-libs-core.md)): entidades e regras ficam em `libs/core/src/domain`, casos de uso e portas em `libs/core/src/application`, sempre com teste unitário. Nunca em componente, `route.ts` ou tela. O core é TypeScript puro: o que é externo entra por uma porta.
+- **A API usada pelo mobile é HTTP** (Route Handlers em `apps/web/src/app/api`), validada com schemas de `libs/contracts`.
 - **Estilo só com tokens** de `libs/design-tokens`. Nenhuma cor hex ou tamanho literal em componentes.
+- **Toda interface passa pela skill `frontend-design`** ([ADR-0013](docs/adr/0013-interfaces-com-a-skill-frontend-design.md)): antes de escrever código de tela, página ou componente visual (web ou mobile), use a skill para planejar e depois criticar o design (Claude Code: plugin `frontend-design`; outros agentes: `.agents/skills/frontend-design/SKILL.md`). O design system é o briefing fixo: cor, tipografia e espaço vêm só dos tokens, e voz e acessibilidade seguem o guia do DS.
 - **TypeScript strict**, sem `any`, sem `@ts-ignore` e sem desabilitar regras de lint para fazer um sensor passar.
 - **Não enfraqueça o harness.** Não remova, pule nem afrouxe hooks, testes ou regras de lint. Se um sensor parece errado, explique ao humano e proponha a mudança.
 
@@ -35,12 +36,13 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 | `apps/web` | Next.js: UI web e API HTTP |
 | `apps/mobile` | Expo / React Native |
 | `libs/design-tokens` | tokens de design e adaptadores por plataforma |
-| `libs/core/domain` | entidades e regras de negócio puras |
-| `libs/core/contracts` | schemas Zod da API |
-| `libs/core/api-client` | cliente HTTP tipado |
+| `libs/core` | núcleo de negócio: `src/domain` (entidades, regras) e `src/application` (casos de uso, portas) |
+| `libs/contracts` | schemas Zod da API |
+| `libs/api-client` | cliente HTTP tipado |
 | `docs/` | arquitetura, ADRs, features, guias e harness |
 | `scripts/harness/` | sensores próprios do projeto |
 | `.claude/` | hooks e skills do Claude Code |
+| `.agents/skills/` | skills para qualquer agente (ex.: `frontend-design`), travadas em `skills-lock.json` |
 
 ## 5. Sensores (rode antes de terminar)
 
@@ -58,7 +60,7 @@ No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada
 
 - Sempre `pnpm nx …` (nunca um `nx` global), e prefira `nx affected` a rodar ferramentas direto.
 - Crie projetos com geradores, sempre com `--no-interactive` e as tags da [tabela de fronteiras](docs/ARQUITETURA.md#fronteiras-entre-módulos). Exemplo de lib:
-  `pnpm nx g @nx/js:lib libs/core/<nome> --name=<nome> --importPath=@rotininha/<nome> --bundler=none --linter=eslint --unitTestRunner=vitest --testEnvironment=node --tags="scope:shared,type:<tipo>" --no-interactive`
+  `pnpm nx g @nx/js:lib libs/<nome> --name=<nome> --importPath=@rotininha/<nome> --bundler=none --linter=eslint --unitTestRunner=vitest --testEnvironment=node --tags="scope:shared,type:<tipo>" --no-interactive`
 - Depois de adicionar uma dependência entre projetos, rode `pnpm nx sync` (os hooks já fazem isso).
 - No Windows, rode comandos do Nx com `NX_DAEMON=false` em contextos não interativos; o daemon pode travar (ver [aprendizados](docs/harness/aprendizados.md)).
 - Instalar pacote com script de build: o pnpm 12 bloqueia e pede `pnpm approve-builds <pacote>`. Só aprove pacotes conhecidos e diga ao humano quais aprovou.

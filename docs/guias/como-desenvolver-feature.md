@@ -16,11 +16,40 @@ No Claude Code, a skill `/nova-feature` executa estes passos.
 
 ## 3. Implementação (de dentro para fora)
 
-1. **Domínio:** entidades e regras em `libs/core/domain`, com testes unitários cobrindo cada critério de aceitação.
-2. **Contratos:** schemas Zod em `libs/core/contracts`.
-3. **Serviço e API:** serviço em `apps/web/src/server`; Route Handler em `apps/web/src/app/api` validando com o schema.
-4. **Cliente:** função em `libs/core/api-client`.
-5. **UI web e mobile:** componentes usando apenas tokens de `libs/design-tokens`.
+Siga as camadas do [ADR-0012](../adr/0012-clean-architecture-com-nucleo-em-libs-core.md): as dependências apontam para dentro.
+
+1. **Domínio:** entidades, objetos de valor e regras em `libs/core/src/domain`, com testes unitários cobrindo cada critério de aceitação. Regra violada → `DomainError` com `code` estável.
+2. **Aplicação:** caso de uso em `libs/core/src/application/<contexto>/`, recebendo as portas (interfaces) que precisa por injeção. Teste com implementações em memória das portas.
+3. **Contratos:** schemas Zod de entrada e saída em `libs/contracts`.
+4. **Adaptadores:** implementação das portas em `apps/web/src/server/infrastructure`; montagem do caso de uso em `apps/web/src/server`; Route Handler em `apps/web/src/app/api` que valida com o schema, chama o caso de uso e converte o resultado ou o `DomainError` em resposta.
+5. **Cliente:** função em `libs/api-client`.
+6. **UI web e mobile:** primeiro use a skill `frontend-design` ([ADR-0013](../adr/0013-interfaces-com-a-skill-frontend-design.md)) para o plano de design (tokens do DS escolhidos, layout, hierarquia, textos e estados vazios/erro); depois implemente os componentes usando apenas tokens de `libs/design-tokens` e critique o resultado.
+
+Exemplo de formato (ilustrativo, não é uma feature validada):
+
+```ts
+// libs/core/src/domain/task/task.ts
+export class Task {
+  private constructor(readonly id: string, readonly title: string) {}
+  static create(id: string, title: string): Task {
+    if (!title.trim()) throw new DomainError('task.title-required', 'A tarefa precisa de um título.');
+    return new Task(id, title.trim());
+  }
+}
+
+// libs/core/src/application/task/ports.ts
+export interface TaskRepository { save(task: Task): Promise<void> }
+export interface IdGenerator { next(): string }
+
+// libs/core/src/application/task/create-task.ts
+export function createTask(deps: { tasks: TaskRepository; ids: IdGenerator }) {
+  return async (input: { title: string }) => {
+    const task = Task.create(deps.ids.next(), input.title);
+    await deps.tasks.save(task);
+    return task;
+  };
+}
+```
 
 ## 4. Verificação
 

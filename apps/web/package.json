@@ -16,6 +16,6 @@
     "react-dom": "^19.0.0",
     "@rotininha/design-tokens": "workspace:*",
     "@rotininha/contracts": "workspace:*",
-    "@rotininha/domain": "workspace:*"
+    "@rotininha/core": "workspace:*"
   }
 }

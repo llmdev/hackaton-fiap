@@ -25,6 +25,7 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Erros que não devem se repetir | inferencial | [aprendizados.md](aprendizados.md) | ✅ |
 | Skill `/registrar-decisao` | inferencial | `.claude/skills/registrar-decisao` | ✅ |
 | Skill `/nova-feature` | inferencial | `.claude/skills/nova-feature` | ✅ |
+| Skill `frontend-design` para toda interface (ADR-0013) | inferencial | plugin em `.claude/settings.json` | ✅ |
 | Geradores Nx (`nx g`) para apps e libs, com o comando padrão no AGENTS.md | computacional | plugins Nx | ✅ |
 | Geradores próprios (feature, Route Handler, componente) | computacional | `tools/` | 🕓 |
 | Tipos TypeScript (strict + `noUncheckedIndexedAccess`) | computacional | `tsconfig.base.json` | ✅ |
@@ -37,6 +38,7 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Checagem de docs e ADRs | computacional | hook pós-edição em `docs/`, fim de turno, pre-commit | ✅ |
 | ESLint no arquivo editado | computacional | hook pós-edição | ✅ |
 | Fronteiras de módulo e imports proibidos em libs compartilhadas | computacional | lint (todos os momentos) | ✅ |
+| Camadas do core: `domain` não importa `application`; core sem imports externos | computacional | lint de `libs/core` | ✅ |
 | Cores literais em TS/TSX fora de `design-tokens` | computacional | lint | ✅ |
 | Cores literais em arquivos `.css` (Stylelint) | computacional | lint | 🕓 |
 | Tokens gerados em dia com o `tokens.json` do design system | computacional | testes de `design-tokens` | ✅ |

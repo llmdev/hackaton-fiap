@@ -319,10 +319,10 @@ importers:
         version: 15.1.1(expo-font@56.0.7(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.17(supports-color@7.2.0))(@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1))(react-native@0.85.3(@babel/core@7.29.17(supports-color@7.2.0))(@react-native/jest-preset@0.88.2(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)
       '@rotininha/api-client':
         specifier: workspace:*
-        version: link:../../libs/core/api-client
+        version: link:../../libs/api-client
       '@rotininha/contracts':
         specifier: workspace:*
-        version: link:../../libs/core/contracts
+        version: link:../../libs/contracts
       '@rotininha/design-tokens':
         specifier: workspace:*
         version: link:../../libs/design-tokens
@@ -367,13 +367,13 @@ importers:
     dependencies:
       '@rotininha/contracts':
         specifier: workspace:*
-        version: link:../../libs/core/contracts
+        version: link:../../libs/contracts
+      '@rotininha/core':
+        specifier: workspace:*
+        version: link:../../libs/core
       '@rotininha/design-tokens':
         specifier: workspace:*
         version: link:../../libs/design-tokens
-      '@rotininha/domain':
-        specifier: workspace:*
-        version: link:../../libs/core/domain
       next:
         specifier: ~16.4.1
         version: 16.4.6(@babel/core@7.29.17(supports-color@7.2.0))(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -384,22 +384,22 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
 
-  libs/core/api-client:
+  libs/api-client:
     dependencies:
       '@rotininha/contracts':
         specifier: workspace:*
         version: link:../contracts
 
-  libs/core/contracts:
+  libs/contracts:
     dependencies:
-      '@rotininha/domain':
+      '@rotininha/core':
         specifier: workspace:*
-        version: link:../domain
+        version: link:../core
       zod:
         specifier: ^4.6.7
         version: 4.6.7
 
-  libs/core/domain: {}
+  libs/core: {}
 
   libs/design-tokens: {}
 
