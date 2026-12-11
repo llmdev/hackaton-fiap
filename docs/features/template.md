@@ -32,8 +32,8 @@ O que esta feature deliberadamente **não** faz.
 | `libs/contracts` | |
 | Adaptadores (`apps/web/src/server`) | |
 | API (`apps/web/src/app/api`) | |
-| UI web | |
-| UI mobile | |
+| UI web (`libs/ui-web` + telas em `apps/web`) | |
+| UI mobile (`libs/ui-mobile` + telas em `apps/mobile`) | |
 
 ## Perguntas em aberto
 

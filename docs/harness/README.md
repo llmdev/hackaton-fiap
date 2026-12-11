@@ -39,6 +39,7 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | ESLint no arquivo editado | computacional | hook pós-edição | ✅ |
 | Fronteiras de módulo e imports proibidos em libs compartilhadas | computacional | lint (todos os momentos) | ✅ |
 | Camadas do core: `domain` não importa `application`; core sem imports externos | computacional | lint de `libs/core` | ✅ |
+| Libs de UI (`type:ui`) só importam tokens e não importam `next`/`expo-router` (ADR-0014) | computacional | lint | 🕓 regra já no ESLint; fazer o teste negativo ao criar `ui-web`/`ui-mobile` |
 | Cores literais em TS/TSX fora de `design-tokens` | computacional | lint | ✅ |
 | Cores literais em arquivos `.css` (Stylelint) | computacional | lint | 🕓 |
 | Tokens gerados em dia com o `tokens.json` do design system | computacional | testes de `design-tokens` | ✅ |

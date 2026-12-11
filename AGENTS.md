@@ -36,6 +36,7 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 | `apps/web` | Next.js: UI web e API HTTP |
 | `apps/mobile` | Expo / React Native |
 | `libs/design-tokens` | tokens de design e adaptadores por plataforma |
+| `libs/ui-web` / `libs/ui-mobile` | componentes de UI por plataforma, só com tokens ([ADR-0014](docs/adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)); a criar no primeiro componente |
 | `libs/core` | núcleo de negócio: `src/domain` (entidades, regras) e `src/application` (casos de uso, portas) |
 | `libs/contracts` | schemas Zod da API |
 | `libs/api-client` | cliente HTTP tipado |

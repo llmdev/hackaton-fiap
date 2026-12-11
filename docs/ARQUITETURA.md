@@ -57,6 +57,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Linguagem e pacotes | TypeScript strict, pnpm, Node 24 | [0008](adr/0008-typescript-strict-e-pnpm.md) | Aceita |
 | Testes unitários | Vitest nas libs | [0009](adr/0009-vitest-para-testes-unitarios.md) | Aceita |
 | Estilização | CSS Modules + variáveis CSS (web), StyleSheet (mobile) | [0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) | Aceita |
+| Componentes de UI | `libs/ui-web` (React DOM) e `libs/ui-mobile` (React Native), ambos só com tokens do DS | [0014](adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md) | Aceita |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta.
 
@@ -71,12 +72,14 @@ apps/
     src/app/api/       Route Handlers (a API usada pelo mobile); exemplo: health/
     src/server/        raiz de composição: monta os casos de uso do core com os adaptadores (a criar)
     src/server/infrastructure/  implementações das portas: repositórios, relógio etc. (a criar)
-    src/components/    componentes da web (a criar)
+    src/components/    só composição específica de uma tela; componentes reutilizáveis vão para libs/ui-web
   mobile/              Expo / React Native
     src/app/App.tsx    tela inicial (Expo Router ainda não configurado; ver ADR-0004)
     src/theme/         ThemeProvider/useTheme e registro das fontes
-    src/components/    componentes do mobile (a criar)
+    src/components/    só composição específica de uma tela; componentes reutilizáveis vão para libs/ui-mobile
 libs/
+  ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web) (a criar)
+  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile) (a criar)
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
     src/domain/        entidades, objetos de valor, regras e erros de domínio
@@ -101,6 +104,8 @@ Impostas pela regra `@nx/enforce-module-boundaries` via tags. Um import fora des
 | `apps/web` | `scope:web`, `type:app` | `scope:shared` |
 | `apps/mobile` | `scope:mobile`, `type:app` | `scope:shared` |
 | `libs/design-tokens` | `scope:shared`, `type:tokens` | nada |
+| `libs/ui-web` *(a criar)* | `scope:web`, `type:ui` | `type:tokens` |
+| `libs/ui-mobile` *(a criar)* | `scope:mobile`, `type:ui` | `type:tokens` |
 | `libs/core` | `scope:shared`, `type:core` | nada (nem pacotes externos) |
 | `libs/contracts` | `scope:shared`, `type:contracts` | `type:core` |
 | `libs/api-client` | `scope:shared`, `type:api-client` | `type:contracts`, `type:core` |

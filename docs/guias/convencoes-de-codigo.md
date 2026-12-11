@@ -29,7 +29,8 @@ Convenções que valem para todo o monorepo. As que puderem ser verificadas por 
 
 - Toda tela, página ou componente visual nasce de um plano feito com a skill `frontend-design` ([ADR-0013](../adr/0013-interfaces-com-a-skill-frontend-design.md)). O plano escolhe tokens do DS (nunca inventa cores ou fontes), define layout e hierarquia e é revisado antes do código; depois do código, critique o resultado (screenshot quando possível).
 
-- Componentes não buscam dados diretamente nem contêm regra de negócio.
+- Componentes reutilizáveis ficam em `libs/ui-web` (React DOM, CSS Modules) e `libs/ui-mobile` (React Native, `useTheme()`), com o mesmo nome e a mesma API de props nas duas plataformas quando existirem nas duas ([ADR-0014](../adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)). Eles só importam `@rotininha/design-tokens`.
+- Componentes não buscam dados diretamente nem contêm regra de negócio: recebem dados e callbacks por props.
 - Valores visuais vêm de `libs/design-tokens`, que é gerado do design system Rotininha ([ADR-0011](../adr/0011-tokens-gerados-do-design-system-rotininha.md)). Na web use as variáveis com os nomes do DS (`var(--primary)`, `var(--space-5)`, `var(--type-body-size)`); no mobile use `useTheme()`. Antes de escolher uma cor, leia o uso dela em `colorUsage` (ex.: `danger` só para erro de sistema, nunca para tarefa não feita).
 - Nunca edite `libs/design-tokens/src/lib/generated.ts` nem os valores do `tokens.json`: atualize o design system, copie o JSON e rode `pnpm nx run design-tokens:generate`.
 

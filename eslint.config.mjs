@@ -15,7 +15,7 @@ const eslintConfig = [
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
-      // Fronteiras de módulo: docs/ARQUITETURA.md#fronteiras-entre-módulos (ADR-0002, ADR-0012)
+      // Fronteiras de módulo: docs/ARQUITETURA.md#fronteiras-entre-módulos (ADR-0002, ADR-0012, ADR-0014)
       '@nx/enforce-module-boundaries': [
         'error',
         {
@@ -27,6 +27,8 @@ const eslintConfig = [
             { sourceTag: 'scope:shared', onlyDependOnLibsWithTags: ['scope:shared'], bannedExternalImports: SHARED_BANNED },
             { sourceTag: 'type:tokens', onlyDependOnLibsWithTags: [] },
             { sourceTag: 'type:core', onlyDependOnLibsWithTags: [] },
+            // Componentes de UI (ADR-0014): apresentação pura, só tokens do design system
+            { sourceTag: 'type:ui', onlyDependOnLibsWithTags: ['type:tokens'], bannedExternalImports: ['next', 'next/*', 'expo-router', 'expo-router/*'] },
             { sourceTag: 'type:contracts', onlyDependOnLibsWithTags: ['type:core'] },
             { sourceTag: 'type:api-client', onlyDependOnLibsWithTags: ['type:contracts', 'type:core'] },
           ],

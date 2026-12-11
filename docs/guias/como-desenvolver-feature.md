@@ -23,7 +23,7 @@ Siga as camadas do [ADR-0012](../adr/0012-clean-architecture-com-nucleo-em-libs-
 3. **Contratos:** schemas Zod de entrada e saída em `libs/contracts`.
 4. **Adaptadores:** implementação das portas em `apps/web/src/server/infrastructure`; montagem do caso de uso em `apps/web/src/server`; Route Handler em `apps/web/src/app/api` que valida com o schema, chama o caso de uso e converte o resultado ou o `DomainError` em resposta.
 5. **Cliente:** função em `libs/api-client`.
-6. **UI web e mobile:** primeiro use a skill `frontend-design` ([ADR-0013](../adr/0013-interfaces-com-a-skill-frontend-design.md)) para o plano de design (tokens do DS escolhidos, layout, hierarquia, textos e estados vazios/erro); depois implemente os componentes usando apenas tokens de `libs/design-tokens` e critique o resultado.
+6. **UI web e mobile:** primeiro use a skill `frontend-design` ([ADR-0013](../adr/0013-interfaces-com-a-skill-frontend-design.md)) para o plano de design (tokens do DS escolhidos, layout, hierarquia, textos e estados vazios/erro); depois implemente os componentes reutilizáveis em `libs/ui-web` e `libs/ui-mobile` ([ADR-0014](../adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)), só com tokens de `libs/design-tokens`, componha as telas nos apps e critique o resultado.
 
 Exemplo de formato (ilustrativo, não é uma feature validada):
 

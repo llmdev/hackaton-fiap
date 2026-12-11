@@ -19,3 +19,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0011](0011-tokens-gerados-do-design-system-rotininha.md) | Tokens gerados a partir do design system Rotininha | Aceita |
 | [0012](0012-clean-architecture-com-nucleo-em-libs-core.md) | Clean Architecture com o núcleo de negócio em libs/core | Aceita |
 | [0013](0013-interfaces-com-a-skill-frontend-design.md) | Interfaces desenvolvidas com a skill frontend-design | Aceita |
+| [0014](0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md) | Bibliotecas de componentes ui-web e ui-mobile | Aceita |
