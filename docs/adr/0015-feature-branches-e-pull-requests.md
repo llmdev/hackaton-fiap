@@ -1,8 +1,8 @@
 # ADR-0015: Feature branches com integração por pull request
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-10
-- **Decisores:** agente + revisão humana (pedido do time em 2026-12-10)
+- **Decisores:** time (aceitou em 2026-12-10), redigido por agente
 
 ## Contexto
 
