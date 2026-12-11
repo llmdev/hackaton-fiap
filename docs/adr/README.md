@@ -16,4 +16,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0008](0008-typescript-strict-e-pnpm.md) | TypeScript strict e pnpm | Aceita |
 | [0009](0009-vitest-para-testes-unitarios.md) | Vitest para testes unitários das libs | Aceita |
 | [0010](0010-estilizacao-inicial-css-modules-e-stylesheet.md) | Estilização inicial com CSS Modules na web e StyleSheet no mobile | Aceita |
-| [0011](0011-tokens-gerados-do-design-system-rotininha.md) | Tokens gerados a partir do design system Rotininha | Proposta |
+| [0011](0011-tokens-gerados-do-design-system-rotininha.md) | Tokens gerados a partir do design system Rotininha | Aceita |

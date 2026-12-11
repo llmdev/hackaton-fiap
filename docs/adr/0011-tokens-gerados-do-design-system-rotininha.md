@@ -1,8 +1,8 @@
 # ADR-0011: Tokens gerados a partir do design system Rotininha
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-10
-- **Decisores:** time (pediu a troca em 2026-12-10); detalhes de implementação propostos pelo agente
+- **Decisores:** time (pediu a troca e aceitou em 2026-12-10); detalhes de implementação propostos pelo agente
 
 ## Contexto
 
