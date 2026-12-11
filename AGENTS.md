@@ -26,14 +26,14 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 2. **Especificar:** para features, garantir a spec em `docs/features/` com critérios de aceitação (skill `/nova-feature`).
 3. **Planejar:** listar os arquivos e libs que serão tocados e conferir com as fronteiras.
 4. **Implementar em passos pequenos**, começando por `domain` + testes, depois `contracts`, API, e por fim a UI.
-5. **Rodar os sensores** (seção 5) e corrigir tudo antes de dizer que terminou.
+5. **Rodar os sensores** (seção 6) e corrigir tudo antes de dizer que terminou.
 6. **Registrar:** toda decisão nova vira ADR; se a arquitetura mudou, atualizar `docs/ARQUITETURA.md`; se você errou algo que um sensor ou guide poderia ter evitado, registrar em `docs/harness/aprendizados.md`.
 
 ## 4. Mapa do repositório
 
 | Caminho | O que é |
 |---|---|
-| `apps/web` | Next.js: UI web e API HTTP |
+| `apps/web` | Next.js: UI web e API HTTP. `apps/web/AGENTS.md` é gerado pelo `next dev` e aponta para a documentação da versão instalada do Next: leia antes de usar APIs do Next |
 | `apps/mobile` | Expo / React Native |
 | `libs/design-tokens` | tokens de design e adaptadores por plataforma |
 | `libs/ui-web` / `libs/ui-mobile` | componentes de UI por plataforma, só com tokens ([ADR-0014](docs/adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)); a criar no primeiro componente |
@@ -45,7 +45,17 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 | `.claude/` | hooks e skills do Claude Code |
 | `.agents/skills/` | skills para qualquer agente (ex.: `frontend-design`), travadas em `skills-lock.json` |
 
-## 5. Sensores (rode antes de terminar)
+## 5. Rodando localmente
+
+| Comando | O que sobe |
+|---|---|
+| `pnpm dev` | web e mobile juntos (`nx run-many -t dev`) |
+| `pnpm web` | só a web e a API: Next.js em http://localhost:3000 |
+| `pnpm mobile` | só o mobile: Expo/Metro em http://localhost:8081 (abra no Expo Go ou num emulador) |
+
+São servidores contínuos: um agente só deve subi-los em segundo plano e precisa derrubá-los ao terminar.
+
+## 6. Sensores (rode antes de terminar)
 
 | Comando | O que verifica |
 |---|---|
@@ -57,7 +67,7 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 
 No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada edição, tudo no fim do turno. O `git commit` também roda tudo pelo pre-commit. Quando um sensor falhar, leia a mensagem: ela diz o que corrigir e por quê.
 
-## 6. Trabalhando com Nx
+## 7. Trabalhando com Nx
 
 - Sempre `pnpm nx …` (nunca um `nx` global), e prefira `nx affected` a rodar ferramentas direto.
 - Crie projetos com geradores, sempre com `--no-interactive` e as tags da [tabela de fronteiras](docs/ARQUITETURA.md#fronteiras-entre-módulos). Exemplo de lib:
@@ -66,14 +76,12 @@ No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada
 - No Windows, rode comandos do Nx com `NX_DAEMON=false` em contextos não interativos; o daemon pode travar (ver [aprendizados](docs/harness/aprendizados.md)).
 - Instalar pacote com script de build: o pnpm 12 bloqueia e pede `pnpm approve-builds <pacote>`. Só aprove pacotes conhecidos e diga ao humano quais aprovou.
 
-## 7. Guias de como fazer
-
-## 6. Guias de como fazer
+## 8. Guias de como fazer
 
 - [Como registrar uma decisão](docs/guias/como-registrar-decisao.md)
 - [Como desenvolver uma feature](docs/guias/como-desenvolver-feature.md)
 - [Convenções de código](docs/guias/convencoes-de-codigo.md)
 
-## 8. Idioma
+## 9. Idioma
 
 Documentação, ADRs, specs e mensagens de commit em **português**. Nomes de código (variáveis, funções, arquivos) em **inglês**.

@@ -53,7 +53,7 @@ export function createTask(deps: { tasks: TaskRepository; ids: IdGenerator }) {
 
 ## 4. Verificação
 
-1. Rode os sensores listados no [AGENTS.md](../../AGENTS.md#5-sensores-rode-antes-de-terminar).
+1. Rode os sensores listados no [AGENTS.md](../../AGENTS.md#6-sensores-rode-antes-de-terminar).
 2. Para mudanças grandes, rode a skill `/revisao-arquitetural`.
 3. Marque os critérios de aceitação atendidos na spec e mude o status.
 

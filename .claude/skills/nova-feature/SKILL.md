@@ -33,7 +33,7 @@ Camadas de Clean Architecture (ADR-0012); dependências sempre apontam para dent
 Rode os sensores ao fim de cada etapa, não só no final.
 
 ## 5. Verificação e registro
-- Rode todos os sensores do `AGENTS.md` (seção 5) e corrija as falhas.
+- Rode todos os sensores do `AGENTS.md` (seção 6) e corrija as falhas.
 - Para mudanças grandes, rode `/revisao-arquitetural`.
 - Marque os critérios atendidos e atualize o status da spec.
 - Decisões novas → ADR. Erros que um sensor poderia ter pego → `docs/harness/aprendizados.md`.

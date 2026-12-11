@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "dev": "nx run-many -t dev -p web mobile",
+    "web": "nx dev web",
+    "mobile": "nx dev mobile",
     "harness": "node scripts/harness/hook.mjs pre-commit",
     "lint": "nx run-many -t lint",
     "typecheck": "nx run-many -t typecheck",

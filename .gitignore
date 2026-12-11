@@ -73,3 +73,6 @@ vitest.config.*.timestamp*
 
 # harness
 .claude/settings.local.json
+
+# Gerado pelo Next.js a cada dev/build (muda entre os dois)
+apps/web/next-env.d.ts
