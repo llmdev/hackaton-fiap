@@ -58,6 +58,12 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Testes unitários | Vitest nas libs | [0009](adr/0009-vitest-para-testes-unitarios.md) | Aceita |
 | Estilização | CSS Modules + variáveis CSS (web), StyleSheet (mobile) | [0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) | Aceita |
 | Componentes de UI | `libs/ui-web` (React DOM) e `libs/ui-mobile` (React Native), ambos só com tokens do DS | [0014](adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md) | Aceita |
+| Banco e ORM | PostgreSQL no Neon (Docker no local), Drizzle; isolamento por família na aplicação | [0016](adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md) | Aceita |
+| Autenticação | Better Auth; criança com papel `crianca`, aparelho vinculado e padrão de desenho | [0017](adr/0017-autenticacao-com-better-auth-e-acesso-da-crianca.md) | Aceita |
+| Arquivos | Vercel Blob privado | [0018](adr/0018-uploads-no-vercel-blob-privado.md) | Aceita |
+| Organização da UI | Feature-Sliced Design dentro dos apps; `core` intocado | [0019](adr/0019-feature-sliced-design-na-ui-dos-apps.md) | Aceita |
+| Deploy e CI | Vercel (só produção), APK via EAS, GitHub Actions com Playwright | [0020](adr/0020-deploy-ci-e-ambientes.md) | Aceita |
+| Erros e atualização | `application/problem+json`; polling no chat e nos alertas | [0021](adr/0021-erros-problem-json-e-atualizacao-por-polling.md) | Aceita |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta.
 
@@ -128,16 +134,12 @@ Regras adicionais:
 
 Estas decisões ainda **não foram tomadas**. Agentes não devem escolher por conta própria: pergunte ao humano ou proponha um ADR com status `Proposta`.
 
-- Banco de dados e ORM.
-- Autenticação (provedor, sessão na web e token no mobile).
-- Hospedagem e deploy (web/API e distribuição do mobile).
-- Estilização definitiva: manter o [ADR-0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) ou migrar para Tailwind/NativeWind consumindo os tokens.
-- Testes de componente e E2E: web (Playwright?) e mobile (Maestro ou Detox?).
+- Testes de componente (web e mobile). O E2E foi decidido no [ADR-0020](adr/0020-deploy-ci-e-ambientes.md).
 - Navegação do mobile: configurar Expo Router, como prevê o ADR-0004.
-- Formato padrão de erro da API.
-- Se o **produto** terá funcionalidades de IA (LLM) para o usuário final, e com qual provedor.
 - Escopo funcional do produto (o que é uma "rotina", quem são os usuários). O guia do design system descreve um ponto de partida (responsável no web, criança de 6 a 18 anos no app, sementes, habilidades, nenhuma punição), mas isso ainda não virou spec.
 - Persistência das preferências de acessibilidade por criança (tema, tamanho de fonte, fonte facilitada).
+
+Fechadas no grilling de 2026-12-14 (ADRs 0016 a 0021): banco e ORM, autenticação, hospedagem e deploy, E2E e formato de erro. Também ficou decidido manter a estilização do [ADR-0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) (CSS Modules e StyleSheet, sem Tailwind) e **não** ter funcionalidades de IA para o usuário final no MVP.
 
 ## Harness
 
