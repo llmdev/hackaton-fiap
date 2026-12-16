@@ -38,6 +38,8 @@ Regras de autenticação no [ADR-0017](../adr/0017-autenticacao-com-better-auth-
 
 O CRUD de Tarefas, Família, Recompensas e Preferências fica só no web.
 
+Conta do Responsável no mobile: só entrar, com e-mail e senha. Criar conta, aceitar Convite e recuperar senha ficam só no web, e a tela de login do app avisa isso e leva o Responsável até o web.
+
 ### Alertas
 
 - **Tipos:** pedido de ajuda, Ocorrência aguardando confirmação, Pedido de troca, login por padrão pausado, nova mensagem e tempo esgotado (Tarefa com tempo máximo, ver [spec 001](001-regras-de-tarefas-e-gamificacao.md)).
@@ -70,6 +72,7 @@ O CRUD de Tarefas, Família, Recompensas e Preferências fica só no web.
 - [ ] **CA-002-11** **Dado** preferências salvas para uma Criança, **quando** ela entra em outro Aparelho vinculado, **então** as mesmas preferências são aplicadas.
 - [ ] **CA-002-12** **Dado** uma sessão de Criança, **quando** ela tenta mudar o tamanho da fonte, **então** a ação é recusada; **quando** muda a paleta ou o som, **então** a mudança é salva.
 - [ ] **CA-002-13** **Dado** 23h50 em São Paulo, **quando** o dia é avaliado, **então** vale a data de São Paulo, qualquer que seja o fuso do aparelho.
+- [ ] **CA-002-14** **Dado** o app mobile, **quando** um Responsável sem conta ou que esqueceu a senha abre a tela de login, **então** não há cadastro nem recuperação de senha no app, e a tela indica que isso é feito no web.
 
 ## Fora do escopo
 
