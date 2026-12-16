@@ -13,7 +13,7 @@ Os [requisitos](../requisitos/visao-do-produto-e-requisitos.md) pedem um motor d
 ### Tarefa
 
 - Toda **Tarefa** pertence a **uma única Criança**. "Criar para todas as crianças" gera uma cópia independente para cada uma.
-- Campos: título, ícone ou imagem, **Habilidade** (lista fixa), etapas opcionais, recorrência, período, horário opcional, forma de confirmação, valor em sementes e permissão de reordenar.
+- Campos: título, ícone ou imagem, **Habilidade** (lista fixa), etapas opcionais, recorrência, período, horário opcional, **tempo da tarefa**, forma de confirmação, valor em sementes e permissão de reordenar.
 - **Recorrência:** data única, todo dia, ou dias da semana escolhidos. Mensal fica fora do MVP.
 - **Período** (manhã, tarde ou noite) é obrigatório. O **horário** (início e fim) é opcional.
 - **Valor:** de 1 a 10 sementes.
@@ -29,6 +29,33 @@ Escolhida no cadastro da Tarefa:
 - **Por nível** (padrão, com nível 3): o responsável escolhe o nível a partir do qual a criança faz sozinha. O nível atual da criança naquela Habilidade é avaliado a cada Ocorrência. Abaixo do nível escolhido, pede confirmação.
 
 **Qualquer Responsável** da Família pode confirmar. O histórico registra quem confirmou e quando.
+
+### Tempo da tarefa e Modo Foco
+
+Escolhido no cadastro da Tarefa, um entre três:
+
+- **Sem tempo** (padrão): no "Meu dia", a Tarefa tem só o botão "Terminei". As etapas, se houver, aparecem como lista para marcar.
+- **Tarefa guiada:** o responsável define uma **duração** (1 a 120 minutos). "Começar" abre a Tarefa direto no **Modo Foco**.
+- **Com tempo máximo:** para atividades como videogame. "Começar" mostra uma contagem simples, sem Modo Foco. Quando o tempo acaba, a criança vê um aviso gentil e os Responsáveis recebem o Alerta "tempo esgotado". Nada é bloqueado e nenhuma semente é tirada.
+
+**Modo Foco** (só em Tarefa guiada):
+
+- Mostra o relógio que esvazia e **uma etapa por vez**.
+- Esconde o menu, os avisos de mensagem e de Alertas e as animações de sementes. As mensagens que chegam esperam e aparecem ao sair. O "Preciso de ajuda" fica sempre visível.
+- **Pausar** para o relógio. O tempo conta só enquanto a criança está em foco. Ao sair e voltar no mesmo dia, o relógio continua de onde parou.
+- A criança pode **sair** a qualquer momento, sem penalidade e sem aviso ao responsável.
+- **Tempo mínimo:** opção da Tarefa guiada, marcada pelo responsável. Com ela, a Ocorrência só pode ser concluída depois que a duração inteira rodou. Sem ela, a criança conclui quando terminar.
+- Quando o relógio chega ao fim, a tela pergunta "Terminou ou quer mais tempo?". Mais tempo soma 5 minutos.
+- O Modo Foco **não rende sementes** nem pontos de domínio. Quem rende é a Tarefa concluída.
+
+### Sessão de foco
+
+- Um Pomodoro livre que a criança usa quando quiser, sem estar ligado a uma Tarefa.
+- A criança escolhe o tamanho do **Bloco de foco** entre 3 opções, conforme a idade: até 9 anos, 5, 10 ou 15 minutos; de 10 a 13, 10, 15 ou 25; a partir de 14, 15, 25 ou 40.
+- Entre os blocos há uma **pausa guiada** de 5 minutos (respiração ou alongamento curto).
+- Um bloco só conta quando o relógio rodou inteiro. A tela mostra o relógio e, embaixo, os blocos já feitos no dia. A contagem zera à meia-noite.
+- Segue as mesmas regras de esconder avisos do Modo Foco.
+- Não rende sementes. Os Responsáveis veem o total de blocos do dia no painel e podem dar um **Brinde**.
 
 ### Ocorrência
 
@@ -57,6 +84,7 @@ Fim do dia sem conclusão ──▶ Não realizada
 
 - São creditadas **uma única vez** por Ocorrência, ao chegar a Concluída ou Confirmada.
 - **Ajuste de sementes:** crédito ou débito manual feito por um responsável, só para corrigir engano, com motivo obrigatório, autor e data. Nunca é punição.
+- **Brinde:** crédito surpresa que um responsável dá por esforço, como blocos de foco conseguidos. De 1 a 10 sementes, com autor e data e motivo opcional. A criança não sabe antes que pode ganhar. Quando o Brinde chega, ela vê "Você ganhou um brinde!". É diferente do Ajuste, que só corrige engano.
 - O saldo nunca fica negativo.
 - **Pedido de troca:**
   1. a criança pede uma Recompensa;
@@ -109,6 +137,14 @@ Fim do dia sem conclusão ──▶ Não realizada
 - [ ] **Dado** uma Escolha com 3 Tarefas, **quando** a criança escolhe uma, **então** só ela vira Ocorrência naquele dia e as outras não aparecem como Não realizadas.
 - [ ] **Dado** uma Tarefa com horário, **quando** a criança tenta reordená-la, **então** a ação é recusada. Uma Tarefa sem horário e sem a permissão de reordenar também é recusada.
 - [ ] **Dado** uma criança com 30 dias não consecutivos de tarefas concluídas, **quando** as conquistas são avaliadas, **então** ela tem as conquistas de 10 e de 30 dias, mesmo sem nenhuma sequência.
+- [ ] **Dado** uma Tarefa guiada de 20 minutos com tempo mínimo e 12 minutos já em foco, **quando** a criança tenta concluir, **então** a ação é recusada e a tela mostra quanto falta.
+- [ ] **Dado** a mesma Tarefa sem tempo mínimo, **quando** a criança conclui aos 12 minutos, **então** a Ocorrência segue a forma de confirmação normal.
+- [ ] **Dado** uma Tarefa guiada pausada aos 8 minutos, **quando** a criança sai do Modo Foco e volta no mesmo dia, **então** o relógio continua dos 8 minutos.
+- [ ] **Dado** uma Tarefa com tempo máximo de 60 minutos, **quando** o tempo acaba, **então** a criança vê um aviso, os Responsáveis recebem o Alerta "tempo esgotado", e o saldo não muda.
+- [ ] **Dado** uma Sessão de foco de 15 minutos interrompida aos 10, **quando** os blocos do dia são contados, **então** ela não conta como bloco feito.
+- [ ] **Dado** 3 blocos de foco feitos ontem, **quando** chega a meia-noite em America/Sao_Paulo, **então** a contagem do dia volta a 0.
+- [ ] **Dado** um responsável que dá um Brinde de 5 sementes, **quando** ele é registrado, **então** o saldo aumenta 5, com autor e data, e a criança vê o aviso do brinde.
+- [ ] **Dado** um Brinde de 0 ou de 11 sementes, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
 
 ## Fora do escopo
 
@@ -120,8 +156,8 @@ Fim do dia sem conclusão ──▶ Não realizada
 
 | Camada | Mudança |
 |---|---|
-| `libs/core/src/domain` (entidades, regras) | Tarefa, Ocorrência (máquina de estados), Habilidade e Nível, cálculo de domínio, saldo de sementes com reserva, Pedido de troca, Ajuste, Escolha e Conquistas |
-| `libs/core/src/application` (casos de uso, portas) | Casos de uso de criar e editar tarefa, gerar ocorrências, iniciar, pausar, concluir, confirmar, pedir revisão, encerrar o dia, pedir, aprovar e recusar troca, e ajustar sementes; portas de repositório, relógio e idempotência |
+| `libs/core/src/domain` (entidades, regras) | Tarefa (com tempo da tarefa), Ocorrência (máquina de estados e tempo em foco), Habilidade e Nível, cálculo de domínio, saldo de sementes com reserva, Pedido de troca, Ajuste, Brinde, Escolha, Sessão de foco e Conquistas |
+| `libs/core/src/application` (casos de uso, portas) | Casos de uso de criar e editar tarefa, gerar ocorrências, iniciar, pausar, concluir, confirmar, pedir revisão, encerrar o dia, pedir, aprovar e recusar troca, ajustar sementes, dar brinde, registrar tempo em foco, avisar tempo esgotado e registrar bloco de foco; portas de repositório, relógio e idempotência |
 | `libs/contracts` | — (nas specs das telas) |
 | Adaptadores (`apps/web/src/server`) | — (nas specs das telas) |
 | API (`apps/web/src/app/api`) | — |

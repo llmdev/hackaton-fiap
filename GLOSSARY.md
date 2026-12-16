@@ -62,10 +62,6 @@ _Evite_: categoria, skill, competência
 Como uma **Ocorrência** é dada por terminada: pela confirmação de um **Responsável**, pela própria **Criança** (autônoma), ou por nível, quando a criança já atingiu o **Nível de habilidade** escolhido na **Tarefa**.
 _Evite_: aprovação, validação
 
-**Escolha**:
-Conjunto de 2 ou 3 **Tarefas** oferecido para um dia e período, do qual a **Criança** escolhe uma.
-_Evite_: opção, sorteio
-
 **Pedido de ajuda**:
 Aviso da **Criança** aos **Responsáveis** durante uma **Ocorrência**. Nunca tira **Sementes**.
 _Evite_: SOS, reclamação, alerta da criança
@@ -83,8 +79,32 @@ Conjunto de 2 ou 3 **Tarefas** que o **Responsável** oferece para um dia e per�
 _Evite_: opção, sorteio, "Eu escolho" (é o nome da tela)
 
 **Alerta**:
-Aviso da **Família** a todos os **Responsáveis** sobre algo que pede ação (pedido de ajuda, confirmação, **Pedido de troca**, login pausado, mensagem). Some sozinho quando qualquer responsável age.
+Aviso da **Família** a todos os **Responsáveis** sobre algo que pede ação (pedido de ajuda, confirmação, **Pedido de troca**, login pausado, mensagem, tempo esgotado). Some sozinho quando qualquer responsável age.
 _Evite_: notificação, aviso, pendência
+
+**Tarefa guiada**:
+**Tarefa** com duração definida pelo **Responsável**, que a **Criança** faz no **Modo Foco**.
+_Evite_: tarefa com timer, pomodoro
+
+**Tempo mínimo**:
+Opção de uma **Tarefa guiada** em que a **Ocorrência** só pode ser concluída depois que a duração inteira rodou em foco.
+_Evite_: tempo obrigatório, trava
+
+**Tempo máximo**:
+Limite de duração de uma **Tarefa**, como videogame. Ao acabar, gera um aviso para a **Criança** e um **Alerta** aos **Responsáveis**, sem bloquear nem tirar **Sementes**.
+_Evite_: limite de tela, bloqueio
+
+**Modo Foco**:
+Tela sem distrações de uma **Tarefa guiada** ou de uma **Sessão de foco**: relógio que esvazia, uma etapa por vez e avisos do app guardados até sair. Não rende **Sementes**.
+_Evite_: pomodoro (é a técnica), modo concentração
+
+**Sessão de foco**:
+Uso livre do foco pela **Criança**, sem **Tarefa**, feito em **Blocos de foco** com pausas guiadas.
+_Evite_: pomodoro, timer livre
+
+**Bloco de foco**:
+Período de foco da **Sessão de foco**, de tamanho escolhido pela **Criança** conforme a idade. Só conta se o relógio rodou inteiro.
+_Evite_: pomodoro, ciclo, rodada
 
 ### Sementes e loja
 
@@ -103,3 +123,7 @@ _Evite_: compra, resgate, troca
 **Ajuste de sementes**:
 Crédito ou débito manual de **Sementes** feito por um **Responsável** para corrigir um engano, com motivo. Nunca é punição.
 _Evite_: multa, desconto, correção
+
+**Brinde**:
+Crédito surpresa de **Sementes** que um **Responsável** dá por esforço, como **Blocos de foco** feitos. A **Criança** não sabe antes que pode ganhar.
+_Evite_: bônus, prêmio, gorjeta

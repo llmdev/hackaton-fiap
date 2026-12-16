@@ -40,7 +40,7 @@ O CRUD de Tarefas, Família, Recompensas e Preferências fica só no web.
 
 ### Alertas
 
-- **Tipos:** pedido de ajuda, Ocorrência aguardando confirmação, Pedido de troca, login por padrão pausado e nova mensagem.
+- **Tipos:** pedido de ajuda, Ocorrência aguardando confirmação, Pedido de troca, login por padrão pausado, nova mensagem e tempo esgotado (Tarefa com tempo máximo, ver [spec 001](001-regras-de-tarefas-e-gamificacao.md)).
 - Os Alertas são da Família, e todos os Responsáveis veem os mesmos.
 - Um Alerta se resolve sozinho quando qualquer Responsável faz a ação correspondente.
 - A contagem aparece como selo no menu, no web e no mobile. Sem notificação push.
