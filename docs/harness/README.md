@@ -47,15 +47,21 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Contraste WCAG dos pares de cor nos 8 temas | computacional | testes de `design-tokens` | ✅ |
 | `any` explícito e `@ts-ignore` | computacional | lint | ✅ |
 | Typecheck | computacional | fim de turno, pre-commit | ✅ |
-| Testes unitários (Vitest nas libs) | computacional | fim de turno, pre-commit | ✅ |
+| Testes unitários (Vitest nas libs) | computacional | fim de turno, pre-commit, CI | ✅ |
+| Cobertura mínima do `libs/core` (90% linhas, funções e statements; 85% branches) (ADR-0023) | computacional | testes do core | ✅ |
+| Critério de aceitação ligado a teste: `check-acceptance` (ADR-0023) | computacional | edição de spec, fim de turno, pre-commit, CI | ✅ |
+| Camadas do FSD nos apps com `eslint-plugin-boundaries` (ADR-0019, ADR-0023) | computacional | lint | 🕓 entra com a 1ª tela de cada app |
+| Testes de componente com Testing Library + Vitest (ADR-0023) | computacional | fim de turno, pre-commit, CI | 🕓 entra com o 1º componente |
+| Testes de integração contra Postgres em Docker: isolamento por família (ADR-0016, ADR-0023) | computacional | CI, local sob demanda | 🕓 entra com o 1º repositório |
 | Referências de projeto TS em dia (`nx sync`) | computacional | fim de turno, pre-commit | ✅ |
 | Teste de contrato: todo Route Handler valida com `contracts` | computacional | lint ou teste estrutural | 🕓 |
 | Skill `/revisao-arquitetural` | inferencial | sob demanda, antes de PRs grandes | ✅ |
 | Pre-commit (docs + lint, typecheck, testes e build do afetado) | computacional | `git commit` | ✅ |
 | Empacotamento do mobile (`nx export mobile`) | computacional | manual | 🕓 |
-| CI no PR | computacional + inferencial | push / PR | 🕓 |
-| Bloqueio de commit direto na `main` e nome de branch `<tipo>/<descricao>` (ADR-0015) | computacional | pre-commit | 🕓 |
-| Proteção da `main` no GitHub: PR obrigatório, aprovação humana e status checks (ADR-0015) | computacional | push / PR | 🕓 |
+| CI no GitHub Actions (`.github/workflows/ci.yml`): os sensores do pre-commit num ambiente limpo (ADR-0020) | computacional | push / PR | ✅ |
+| Revisão por IA no PR | inferencial | PR | 💤 |
+| Bloqueio de commit direto na `main` e nome de branch `<tipo>/<descricao>` (ADR-0015) | computacional | pre-commit; nome da branch também no CI | ✅ |
+| Proteção da `main` no GitHub: PR obrigatório, aprovação humana e o job `sensores` do CI obrigatório (ADR-0015) | computacional | push / PR | 🕓 configuração manual do dono do repositório |
 | E2E web e mobile | computacional | CI pós-integração | 💤 |
 | Mutation testing do `domain` | computacional | CI pós-integração | 💤 |
 | Código morto e dependências desatualizadas | computacional | contínuo (agendado) | 💤 |
@@ -65,9 +71,9 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Momento | O que roda | Custo |
 |---|---|---|
 | **Após cada edição** (hook `PostToolUse`) | docs/ADRs se for `.md`; ESLint se for código | segundos |
-| **Fim de cada turno do agente** (hook `Stop`) | docs; `nx sync`; `nx affected -t lint typecheck test` desde o último commit | ~20 s |
-| **Pre-commit** (`.githooks/pre-commit`) | o mesmo do fim de turno + `nx affected -t build` (sem o mobile) | ~1 min |
-| **CI no PR** | tudo acima + testes de contrato + revisão por IA | minutos |
+| **Fim de cada turno do agente** (hook `Stop`) | docs; critérios de aceitação; `nx sync`; `nx affected -t lint typecheck test` desde o último commit | ~20 s |
+| **Pre-commit** (`.githooks/pre-commit`) | nome da branch (nunca `main`) + o mesmo do fim de turno + `nx affected -t build` (sem o mobile) | ~1 min |
+| **CI** (push e PR) | nome da branch, docs, critérios, `nx sync:check` e `nx affected -t lint typecheck test build`; depois: testes de integração com Postgres, Playwright e revisão por IA | minutos |
 | **Pós-integração / agendado** | E2E, mutation testing, drift | minutos a horas |
 
 Implementação: [`.claude/settings.json`](../../.claude/settings.json) e [`.githooks/pre-commit`](../../.githooks/pre-commit) chamam [`scripts/harness/hook.mjs`](../../scripts/harness/hook.mjs), nos modos `post-edit`, `stop` e `pre-commit`. As regras de lint ficam em [`eslint.config.mjs`](../../eslint.config.mjs). O pre-commit é ativado pelo script `prepare` do `package.json` (`git config core.hooksPath .githooks`).

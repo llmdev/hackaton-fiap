@@ -1,0 +1,62 @@
+# CI do Rotininha (ADR-0020): os mesmos sensores do pre-commit, num ambiente limpo.
+# Roda em todo push e em todo PR para a main. A proteção da main exige que o job "sensores" passe.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sensores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NX_DAEMON: 'false'
+      NX_TUI: 'false'
+      NX_NO_CLOUD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Base e head do `nx affected`: último commit da main que passou no CI.
+      - uses: nrwl/nx-set-shas@v4
+
+      - name: Nome da branch (ADR-0015)
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "$BRANCH" | grep -Eq '^(feature|fix|docs|chore|refactor)/[a-z0-9]+(-[a-z0-9]+)*$' || {
+            echo "::error::A branch \"$BRANCH\" não segue o padrão <tipo>/<descricao> (ADR-0015)."
+            exit 1
+          }
+
+      - name: Docs e ADRs
+        run: node scripts/harness/check-docs.mjs
+
+      - name: Critérios de aceitação ligados a testes (ADR-0023)
+        run: node scripts/harness/check-acceptance.mjs
+
+      - name: Referências de projeto em dia (nx sync)
+        run: pnpm nx sync:check
+
+      - name: Lint, typecheck, testes e build do que mudou
+        run: pnpm nx affected -t lint typecheck test build --exclude=mobile --outputStyle=static

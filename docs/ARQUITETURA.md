@@ -65,6 +65,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Deploy e CI | Vercel (só produção), APK via EAS, GitHub Actions com Playwright | [0020](adr/0020-deploy-ci-e-ambientes.md) | Aceita |
 | Erros e atualização | `application/problem+json`; polling no chat e nos alertas | [0021](adr/0021-erros-problem-json-e-atualizacao-por-polling.md) | Aceita |
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
+| Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta.
 
@@ -75,15 +76,20 @@ Itens marcados com *(a criar)* ainda não existem; os demais já estão no repos
 ```
 apps/
   web/                 Next.js: UI web e API HTTP
-    src/app/           rotas (App Router)
-    src/app/api/       Route Handlers (a API usada pelo mobile); exemplo: health/
+    src/app/           roteador do App Router: rotas só compõem pages; api/ tem os Route Handlers (exemplo: health/)
+    src/providers/     camada app do FSD: providers, tema e estilos globais (a criar)
+    src/pages/         FSD: uma tela por slice (a criar)
+    src/widgets/       FSD: blocos grandes de uma tela, ex.: agenda da semana (a criar)
+    src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action (a criar)
+    src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (a criar)
+    src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web (a criar)
     src/server/        raiz de composição: monta os casos de uso do core com os adaptadores (a criar)
-    src/server/infrastructure/  implementações das portas: repositórios, relógio etc. (a criar)
-    src/components/    só composição específica de uma tela; componentes reutilizáveis vão para libs/ui-web
+    src/server/infrastructure/  implementações das portas: schema Drizzle, repositórios, relógio etc. (a criar)
   mobile/              Expo / React Native
-    src/app/App.tsx    tela inicial (Expo Router ainda não configurado; ver ADR-0004)
-    src/theme/         ThemeProvider/useTheme e registro das fontes
-    src/components/    só composição específica de uma tela; componentes reutilizáveis vão para libs/ui-mobile
+    src/app/           roteador do Expo Router: rotas só compõem pages (hoje só App.tsx; Expo Router entra na 1ª tela, ADR-0023)
+    src/providers/     camada app do FSD; hoje o tema está em src/theme/ e muda para cá na 1ª tela
+    src/pages/, src/widgets/, src/features/, src/entities/, src/shared/
+                       mesmas camadas do FSD do web; features chamam a API pelo api-client (a criar)
 libs/
   ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web) (a criar)
   ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile) (a criar)
@@ -123,6 +129,23 @@ Regras adicionais:
 - Libs `scope:shared` não importam `react`, `react-native`, `next`, `expo` nem módulos de Node específicos de servidor.
 - Dentro de `libs/core`: `domain` não importa `application`, e nenhum arquivo importa algo não relativo (ESLint do próprio projeto).
 - Componentes não contêm regra de negócio; usam casos de uso (via Server Action ou API) ou regras puras do `core`.
+
+### Camadas de apresentação: Feature-Sliced Design
+
+A UI de cada app segue o FSD ([ADR-0019](adr/0019-feature-sliced-design-na-ui-dos-apps.md), [ADR-0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md)). O FSD é só a camada de apresentação da Clean Architecture: o domínio e os casos de uso continuam em `libs/core`.
+
+| Camada FSD | Pasta | Pode importar |
+|---|---|---|
+| app | `src/providers` | todas abaixo |
+| pages | `src/pages` | widgets, features, entities, shared |
+| widgets | `src/widgets` | features, entities, shared |
+| features | `src/features` | entities, shared |
+| entities | `src/entities` | shared |
+| shared | `src/shared` | nada do app (só libs) |
+
+- Uma *slice* não importa outra da mesma camada (ex.: `features/confirmar-tarefa` não importa `features/pedir-troca`).
+- `src/app` é o roteador do framework e só compõe `pages`.
+- Sensor: `eslint-plugin-boundaries` no lint de cada app, ligado na primeira tela.
 - Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)). Os valores vêm do design system Rotininha e nunca são editados à mão ([ADR-0011](adr/0011-tokens-gerados-do-design-system-rotininha.md)).
 
 ## Fluxo de dados
@@ -135,8 +158,9 @@ Regras adicionais:
 
 Estas decisões ainda **não foram tomadas**. Agentes não devem escolher por conta própria: pergunte ao humano ou proponha um ADR com status `Proposta`.
 
-- Testes de componente (web e mobile). O E2E foi decidido no [ADR-0020](adr/0020-deploy-ci-e-ambientes.md).
-- Navegação do mobile: configurar Expo Router, como prevê o ADR-0004.
+- Nenhuma no momento. Novas dúvidas de arquitetura entram aqui antes de virar ADR.
+
+Fechadas em 2026-12-16 ([ADR-0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md)): testes de componente (Testing Library com Vitest), momento de configurar o Expo Router, sensor do FSD e Postgres em Docker nos testes de integração.
 Fechadas no grilling de 2026-12-14 a 2026-12-16 (ADRs 0016 a 0022): banco e ORM, autenticação, hospedagem e deploy, E2E, formato de erro e persistência das preferências de acessibilidade. O escopo funcional do produto está nos [requisitos](requisitos/visao-do-produto-e-requisitos.md), no [GLOSSARY.md](../GLOSSARY.md) e nas specs [001](features/001-regras-de-tarefas-e-gamificacao.md) e [002](features/002-familia-acesso-e-alertas.md). Também ficou decidido manter a estilização do [ADR-0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) (CSS Modules e StyleSheet, sem Tailwind) e **não** ter funcionalidades de IA para o usuário final no MVP.
 
 ## Harness

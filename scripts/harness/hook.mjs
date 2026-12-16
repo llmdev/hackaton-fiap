@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkDocs, formatErrors } from './check-docs.mjs';
+import { checkAcceptance, formatErrors as formatAcceptance } from './check-acceptance.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const mode = process.argv[2];
@@ -52,6 +53,28 @@ function docsSensor() {
   }
 }
 
+// Critérios de aceitação ligados a testes (ADR-0023).
+function acceptanceSensor() {
+  const errors = checkAcceptance(root);
+  if (errors.length) {
+    fail(`check-acceptance encontrou ${errors.length} problema(s). Corrija antes de continuar:`, formatAcceptance(errors));
+  }
+}
+
+// Commit só em feature branch <tipo>/<descricao> (ADR-0015).
+const BRANCH = /^(feature|fix|docs|chore|refactor)\/[a-z0-9]+(-[a-z0-9]+)*$/;
+function branchSensor() {
+  const r = run('git', ['symbolic-ref', '--short', '-q', 'HEAD']);
+  const branch = r.output.trim();
+  if (!r.ok || !branch) return; // HEAD destacado (rebase, bisect): nada a checar
+  if (branch === 'main') {
+    fail('Commit direto na `main` é proibido (ADR-0015).', 'COMO CORRIGIR: crie uma branch antes de commitar: `git switch -c <tipo>/<descricao-em-kebab-case>` (tipo: feature, fix, docs, chore ou refactor). As mudanças não commitadas vão junto.');
+  }
+  if (!BRANCH.test(branch)) {
+    fail(`O nome da branch "${branch}" não segue o padrão <tipo>/<descricao> (ADR-0015).`, 'COMO CORRIGIR: renomeie com `git branch -m <tipo>/<descricao-em-kebab-case>`, com tipo feature, fix, docs, chore ou refactor.');
+  }
+}
+
 function postEdit(input) {
   const file = input.tool_input?.file_path ?? input.tool_response?.filePath;
   if (!file) return;
@@ -60,6 +83,7 @@ function postEdit(input) {
 
   if (rel.endsWith('.md') && (rel.startsWith('docs/') || rel === 'AGENTS.md' || rel === 'CLAUDE.md')) {
     docsSensor();
+    if (rel.startsWith('docs/features/')) acceptanceSensor();
     return;
   }
 
@@ -74,7 +98,7 @@ function postEdit(input) {
 function stop(input) {
   if (input.stop_hook_active) return; // evita loop: o agente já está reagindo a este hook
   docsSensor();
-
+  acceptanceSensor();
   nxSensors('Corrija antes de encerrar o turno');
 }
 
@@ -105,7 +129,9 @@ const input = mode === 'pre-commit' ? {} : readInput();
 if (mode === 'post-edit') postEdit(input);
 else if (mode === 'stop') stop(input);
 else if (mode === 'pre-commit') {
+  branchSensor();
   docsSensor();
+  acceptanceSensor();
   nxSensors('Corrija antes de commitar');
   buildSensor();
 } else {
