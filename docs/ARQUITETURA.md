@@ -64,6 +64,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Organização da UI | Feature-Sliced Design dentro dos apps; `core` intocado | [0019](adr/0019-feature-sliced-design-na-ui-dos-apps.md) | Aceita |
 | Deploy e CI | Vercel (só produção), APK via EAS, GitHub Actions com Playwright | [0020](adr/0020-deploy-ci-e-ambientes.md) | Aceita |
 | Erros e atualização | `application/problem+json`; polling no chat e nos alertas | [0021](adr/0021-erros-problem-json-e-atualizacao-por-polling.md) | Aceita |
+| Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta.
 
@@ -136,10 +137,7 @@ Estas decisões ainda **não foram tomadas**. Agentes não devem escolher por co
 
 - Testes de componente (web e mobile). O E2E foi decidido no [ADR-0020](adr/0020-deploy-ci-e-ambientes.md).
 - Navegação do mobile: configurar Expo Router, como prevê o ADR-0004.
-- Escopo funcional do produto (o que é uma "rotina", quem são os usuários). O guia do design system descreve um ponto de partida (responsável no web, criança de 6 a 18 anos no app, sementes, habilidades, nenhuma punição), mas isso ainda não virou spec.
-- Persistência das preferências de acessibilidade por criança (tema, tamanho de fonte, fonte facilitada).
-
-Fechadas no grilling de 2026-12-14 (ADRs 0016 a 0021): banco e ORM, autenticação, hospedagem e deploy, E2E e formato de erro. Também ficou decidido manter a estilização do [ADR-0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) (CSS Modules e StyleSheet, sem Tailwind) e **não** ter funcionalidades de IA para o usuário final no MVP.
+Fechadas no grilling de 2026-12-14 a 2026-12-16 (ADRs 0016 a 0022): banco e ORM, autenticação, hospedagem e deploy, E2E, formato de erro e persistência das preferências de acessibilidade. O escopo funcional do produto está nos [requisitos](requisitos/visao-do-produto-e-requisitos.md), no [GLOSSARY.md](../GLOSSARY.md) e nas specs [001](features/001-regras-de-tarefas-e-gamificacao.md) e [002](features/002-familia-acesso-e-alertas.md). Também ficou decidido manter a estilização do [ADR-0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) (CSS Modules e StyleSheet, sem Tailwind) e **não** ter funcionalidades de IA para o usuário final no MVP.
 
 ## Harness
 

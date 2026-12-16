@@ -18,6 +18,14 @@ _Evite_: pai, mãe, gestor, administrador, tutor
 Membro da **Família** de 6 a 18 anos que executa a rotina pelo app e nunca realiza ações administrativas.
 _Evite_: filho, dependente, aluno, usuário
 
+**Convite**:
+Código ou link de uso único, válido por 7 dias, com que um **Responsável** traz outro para a **Família** com as mesmas permissões.
+_Evite_: convite por e-mail, compartilhamento
+
+**Preferências de acessibilidade**:
+Ajustes de leitura, cor, movimento e som de uma **Criança**, guardados com ela e reaplicados em qualquer **Aparelho vinculado**.
+_Evite_: configurações, tema (o conjunto)
+
 ### Acesso
 
 **Aparelho vinculado**:
@@ -69,6 +77,14 @@ _Evite_: medalha, troféu, badge
 **Nível de habilidade**:
 Estágio de uma **Criança** numa **Habilidade**: Broto, Muda, Arbusto, Árvore e Floresta. Só sobe, nunca cai.
 _Evite_: level, XP, rank, semente (o nível)
+
+**Escolha**:
+Conjunto de 2 ou 3 **Tarefas** que o **Responsável** oferece para um dia e período, das quais a **Criança** escolhe uma.
+_Evite_: opção, sorteio, "Eu escolho" (é o nome da tela)
+
+**Alerta**:
+Aviso da **Família** a todos os **Responsáveis** sobre algo que pede ação (pedido de ajuda, confirmação, **Pedido de troca**, login pausado, mensagem). Some sozinho quando qualquer responsável age.
+_Evite_: notificação, aviso, pendência
 
 ### Sementes e loja
 

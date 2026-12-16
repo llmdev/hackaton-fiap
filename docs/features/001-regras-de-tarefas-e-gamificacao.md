@@ -130,4 +130,4 @@ Fim do dia sem conclusão ──▶ Não realizada
 
 ## Perguntas em aberto
 
-- Fuso horário de referência para o "fim do dia": o da família ou um fixo (America/Sao_Paulo)? A resposta vem no bloco (c) do grilling.
+- Nenhuma. O fuso de referência para o "fim do dia" e para os períodos é **America/Sao_Paulo**, fixo para todas as famílias (decidido no bloco (c) do grilling).
