@@ -31,3 +31,59 @@ _Evite_: senha, PIN, pattern
 **Entrar sem desenho**:
 Preferência de uma **Criança** em que o app abre direto na área dela num **Aparelho vinculado**, sem pedir o **Padrão de desenho**.
 _Evite_: login automático, sessão do pai
+
+### Rotina
+
+**Tarefa**:
+Definição de algo que uma única **Criança** executa, com **Habilidade**, recorrência, horário, nível de confirmação e valor em **Sementes**. Não tem estado próprio: quem tem estado é cada **Ocorrência**. Criar "para todas as crianças" gera uma cópia independente para cada uma.
+_Evite_: atividade, missão, item, to-do
+
+**Ocorrência**:
+Uma vez concreta em que uma **Tarefa** acontece, num dia, para uma **Criança**, com estado próprio. Mudar a **Tarefa** afeta só as ocorrências futuras.
+_Evite_: instância, execução, tarefa do dia
+
+**Evento**:
+Compromisso informativo na linha do tempo (prova, entrega, evento escolar ou da **Família**) que a **Criança** não executa e que não rende **Sementes**.
+_Evite_: atividade, tarefa escolar, lembrete
+
+**Habilidade**:
+Área de desenvolvimento a que toda **Tarefa** pertence, numa lista fixa: Autocuidado, Organização, Estudos, Casa, Convivência e Corpo em movimento. Evolui por constância e autonomia, não por volume.
+_Evite_: categoria, skill, competência
+
+**Forma de confirmação**:
+Como uma **Ocorrência** é dada por terminada: pela confirmação de um **Responsável**, pela própria **Criança** (autônoma), ou por nível, quando a criança já atingiu o **Nível de habilidade** escolhido na **Tarefa**.
+_Evite_: aprovação, validação
+
+**Escolha**:
+Conjunto de 2 ou 3 **Tarefas** oferecido para um dia e período, do qual a **Criança** escolhe uma.
+_Evite_: opção, sorteio
+
+**Pedido de ajuda**:
+Aviso da **Criança** aos **Responsáveis** durante uma **Ocorrência**. Nunca tira **Sementes**.
+_Evite_: SOS, reclamação, alerta da criança
+
+**Conquista**:
+Marco automático e permanente no progresso da **Criança**. Não rende **Sementes**.
+_Evite_: medalha, troféu, badge
+
+**Nível de habilidade**:
+Estágio de uma **Criança** numa **Habilidade**: Broto, Muda, Arbusto, Árvore e Floresta. Só sobe, nunca cai.
+_Evite_: level, XP, rank, semente (o nível)
+
+### Sementes e loja
+
+**Semente**:
+A moeda que a **Criança** ganha ao concluir **Ocorrências** e troca por **Recompensas**. Nunca é retirada como punição.
+_Evite_: ponto, moeda, crédito, estrela
+
+**Recompensa**:
+Experiência ou item oferecido pela **Família** na loja, com custo em **Sementes**.
+_Evite_: prêmio, produto, experiência
+
+**Pedido de troca**:
+Solicitação de uma **Criança** por uma **Recompensa**. Reserva as **Sementes** até um **Responsável** aprovar (débito) ou recusar (devolução).
+_Evite_: compra, resgate, troca
+
+**Ajuste de sementes**:
+Crédito ou débito manual de **Sementes** feito por um **Responsável** para corrigir um engano, com motivo. Nunca é punição.
+_Evite_: multa, desconto, correção

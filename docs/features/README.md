@@ -8,4 +8,4 @@ Cada feature começa com uma especificação escrita **antes** do código. Ela �
 
 | Nº | Feature | Status |
 |---|---|---|
-| — | nenhuma ainda | — |
+| [001](001-regras-de-tarefas-e-gamificacao.md) | Regras de tarefas e gamificação (motor no `core`) | Rascunho |
