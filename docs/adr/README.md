@@ -21,3 +21,10 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0013](0013-interfaces-com-a-skill-frontend-design.md) | Interfaces desenvolvidas com a skill frontend-design | Aceita |
 | [0014](0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md) | Bibliotecas de componentes ui-web e ui-mobile | Aceita |
 | [0015](0015-feature-branches-e-pull-requests.md) | Feature branches com integração por pull request | Aceita |
+| [0016](0016-postgres-neon-drizzle-e-isolamento-por-familia.md) | Postgres no Neon com Drizzle e isolamento por família na aplicação | Aceita |
+| [0017](0017-autenticacao-com-better-auth-e-acesso-da-crianca.md) | Autenticação com Better Auth e acesso da criança por aparelho vinculado | Aceita |
+| [0018](0018-uploads-no-vercel-blob-privado.md) | Uploads de imagem no Vercel Blob privado | Aceita |
+| [0019](0019-feature-sliced-design-na-ui-dos-apps.md) | Feature-Sliced Design na UI dos apps | Aceita |
+| [0020](0020-deploy-ci-e-ambientes.md) | Deploy na Vercel, APK via EAS e CI no GitHub Actions | Aceita |
+| [0021](0021-erros-problem-json-e-atualizacao-por-polling.md) | Erros da API em problem+json e atualização por polling | Aceita |
+| [0022](0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Preferências de acessibilidade persistidas por criança no servidor | Aceita |
