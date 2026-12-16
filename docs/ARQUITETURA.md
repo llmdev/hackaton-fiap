@@ -65,7 +65,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Deploy e CI | Vercel (só produção), APK via EAS, GitHub Actions com Playwright | [0020](adr/0020-deploy-ci-e-ambientes.md) | Aceita |
 | Erros e atualização | `application/problem+json`; polling no chat e nos alertas | [0021](adr/0021-erros-problem-json-e-atualizacao-por-polling.md) | Aceita |
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
-| Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Proposta |
+| Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta.
 

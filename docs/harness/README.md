@@ -61,7 +61,7 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | CI no GitHub Actions (`.github/workflows/ci.yml`): os sensores do pre-commit num ambiente limpo (ADR-0020) | computacional | push / PR | ✅ |
 | Revisão por IA no PR | inferencial | PR | 💤 |
 | Bloqueio de commit direto na `main` e nome de branch `<tipo>/<descricao>` (ADR-0015) | computacional | pre-commit; nome da branch também no CI | ✅ |
-| Proteção da `main` no GitHub: PR obrigatório, aprovação humana e o job `sensores` do CI obrigatório (ADR-0015) | computacional | push / PR | 🕓 configuração manual do dono do repositório |
+| Proteção da `main` no GitHub: PR obrigatório, aprovação humana e o job `sensores` do CI obrigatório (ADR-0015) | computacional | push / PR | 💤 desligada por decisão do time em 2026-12-16: o repositório é privado no plano gratuito do GitHub, que não aplica proteção de branch. A barreira é o pre-commit e o CI vermelho no PR |
 | E2E web e mobile | computacional | CI pós-integração | 💤 |
 | Mutation testing do `domain` | computacional | CI pós-integração | 💤 |
 | Código morto e dependências desatualizadas | computacional | contínuo (agendado) | 💤 |
