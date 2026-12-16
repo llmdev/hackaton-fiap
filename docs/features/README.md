@@ -5,8 +5,9 @@ Cada feature começa com uma especificação escrita **antes** do código. Ela �
 - Arquivo: `NNN-slug.md` (ex.: `001-criar-rotina.md`), a partir do [template](template.md).
 - Status: `Rascunho` → `Validada` (humano aprovou) → `Em andamento` → `Concluída`.
 - Um agente só implementa uma spec com status `Validada` ou posterior.
+- Cada critério de aceitação tem um id `CA-NNN-XX`. O teste que o cobre cita o id no nome (ex.: `it('CA-001-06: …')`), e o critério só é marcado `[x]` quando esse teste existe. O sensor `scripts/harness/check-acceptance.mjs` confere isso ([ADR-0023](../adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md)).
 
 | Nº | Feature | Status |
 |---|---|---|
-| [001](001-regras-de-tarefas-e-gamificacao.md) | Regras de tarefas e gamificação (motor no `core`) | Rascunho |
-| [002](002-familia-acesso-e-alertas.md) | Família, acesso e alertas | Rascunho |
+| [001](001-regras-de-tarefas-e-gamificacao.md) | Regras de tarefas e gamificação (motor no `core`) | Validada |
+| [002](002-familia-acesso-e-alertas.md) | Família, acesso e alertas | Validada |

@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { printReport } from './report.mjs';
 
 const ADR_STATUS = /^- \*\*Status:\*\* (Proposta|Aceita|Descontinuada|Substituída por ADR-\d{4})\s*$/m;
 const FEATURE_STATUS = /^- \*\*Status:\*\* (Rascunho|Validada|Em andamento|Concluída)\s*$/m;
@@ -203,9 +204,50 @@ export function formatErrors(errors) {
     .join('\n\n');
 }
 
+// Relatório do que foi conferido, regra por regra (terminal e resumo do GitHub Actions).
+function report(root, errors) {
+  const adrs = readdirSync(join(root, 'docs', 'adr')).filter((n) => /^\d{4}-.*\.md$/.test(n)).length;
+  const specs = readdirSync(join(root, 'docs', 'features')).filter((n) => /^\d{3}-.*\.md$/.test(n)).length;
+  const files = [join(root, 'AGENTS.md'), join(root, 'CLAUDE.md'), ...walkMarkdown(join(root, 'docs'))].filter(existsSync);
+  const links = files.reduce((n, f) => n + [...stripCode(readFileSync(f, 'utf8')).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)]
+    .filter((m) => !/^(https?:|mailto:|#)/.test(m[1])).length, 0);
+
+  const row = (rules, label, total, unit) => {
+    const bad = new Set(errors.filter((e) => rules.includes(e.rule)).map((e) => e.file));
+    return { ok: bad.size === 0, label, detail: total === undefined ? '' : `${total - bad.size} de ${total} ${unit}` };
+  };
+  return [
+    { title: `ADRs em docs/adr (${adrs} decisões)`, rows: [
+      row(['adr-nome', 'adr-numero-duplicado'], 'Nome no padrão NNNN-slug.md e número único', adrs, 'ADRs'),
+      row(['adr-sequencia'], `Numeração em sequência, de 0001 a ${String(adrs).padStart(4, '0')}, sem buracos`),
+      row(['adr-titulo'], 'Título "# ADR-NNNN: …" com o mesmo número do arquivo', adrs, 'ADRs'),
+      row(['adr-status', 'adr-substituta-inexistente'], 'Status válido (Proposta, Aceita, Descontinuada ou Substituída por um ADR que existe)', adrs, 'ADRs'),
+      row(['adr-secao'], 'Seções Contexto, Decisão e Consequências presentes', adrs, 'ADRs'),
+      row(['adr-fora-do-indice', 'adr-status-divergente'], 'Listado no índice docs/adr/README.md com o mesmo status', adrs, 'ADRs'),
+    ] },
+    { title: `Specs em docs/features (${specs} specs)`, rows: [
+      row(['feature-nome'], 'Nome no padrão NNN-slug.md', specs, 'specs'),
+      row(['feature-titulo'], 'Título "# Feature NNN: …" com o mesmo número do arquivo', specs, 'specs'),
+      row(['feature-status'], 'Status válido (Rascunho, Validada, Em andamento ou Concluída)', specs, 'specs'),
+      row(['feature-criterios'], 'Tem a seção "Critérios de aceitação"', specs, 'specs'),
+      row(['feature-fora-do-indice'], 'Listada no índice docs/features/README.md', specs, 'specs'),
+    ] },
+    { title: `Links entre documentos (${files.length} arquivos .md)`, rows: [
+      (() => {
+        const broken = errors.filter((e) => e.rule === 'link-quebrado').length;
+        return { ok: broken === 0, label: 'Todo link relativo aponta para um arquivo que existe', detail: `${links - broken} de ${links} links` };
+      })(),
+      row(['agents-ausente'], 'AGENTS.md existe na raiz (ponto de entrada dos agentes)'),
+    ] },
+  ];
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const errors = checkDocs(root);
+  printReport('check-docs: documentação que guia os agentes',
+    'Confere se ADRs, specs e links estão no formato que os agentes usam para achar decisões e regras (ADR-0001, ADR-0007).',
+    report(root, errors));
   if (errors.length) {
     console.error(`check-docs: ${errors.length} problema(s) na documentação\n\n${formatErrors(errors)}`);
     process.exit(1);

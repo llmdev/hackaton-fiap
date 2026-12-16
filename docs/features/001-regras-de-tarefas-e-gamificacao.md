@@ -1,6 +1,6 @@
 # Feature 001: Regras de tarefas e gamificação
 
-- **Status:** Rascunho
+- **Status:** Validada
 - **Plataformas:** web, mobile (regras no `core`, usadas pelas duas)
 - **ADRs relacionados:** [0012](../adr/0012-clean-architecture-com-nucleo-em-libs-core.md), [0016](../adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md)
 
@@ -116,35 +116,35 @@ Fim do dia sem conclusão ──▶ Não realizada
 
 ## Critérios de aceitação
 
-- [ ] **Dado** uma Tarefa recorrente às segundas, quartas e sextas, **quando** o calendário de uma semana é gerado, **então** existem exatamente 3 Ocorrências, nesses dias.
-- [ ] **Dado** uma Tarefa editada hoje, **quando** consulto Ocorrências passadas e futuras, **então** só as futuras refletem a edição.
-- [ ] **Dado** uma Tarefa criada "para todas as crianças" numa família com 2 crianças, **quando** ela é salva, **então** existem 2 Tarefas independentes, uma por criança.
-- [ ] **Dado** uma Tarefa com forma de confirmação "Por nível" no nível 3 e uma criança em Muda naquela Habilidade, **quando** ela conclui a Ocorrência, **então** o estado vai para Aguardando confirmação.
-- [ ] **Dado** a mesma Tarefa e uma criança em Arbusto, **quando** ela conclui, **então** o estado vai para Concluída e as sementes são creditadas.
-- [ ] **Dado** uma Ocorrência Aguardando confirmação, **quando** dois responsáveis confirmam ao mesmo tempo, **então** as sementes são creditadas uma única vez e o histórico registra uma confirmação.
-- [ ] **Dado** uma Ocorrência Aguardando confirmação, **quando** um responsável pede revisão com comentário, **então** ela volta para Pendente com o comentário e nenhuma semente é creditada nem retirada.
-- [ ] **Dado** uma Ocorrência Pendente no fim do dia, **quando** o dia se encerra, **então** ela vira Não realizada e o saldo e os níveis não mudam.
-- [ ] **Dado** uma Ocorrência concluída depois do horário, **quando** as sementes são creditadas, **então** o valor é o mesmo da Tarefa.
-- [ ] **Dado** uma criança que conclui 5 Ocorrências de Casa num dia, sem confirmação e sem ajuda, **quando** o domínio do dia é calculado, **então** ela ganha 2 pontos de domínio em Casa, não 10.
-- [ ] **Dado** uma criança que pediu ajuda na única Ocorrência de Estudos do dia, **quando** a conclui, **então** recebe as sementes completas e 1 ponto de domínio em Estudos.
-- [ ] **Dado** uma criança com 20 pontos de domínio, **quando** ganha mais 1, **então** sobe para Arbusto e recebe a conquista de subir de nível.
-- [ ] **Dado** saldo de 10 sementes, **quando** a criança pede uma Recompensa de 8, **então** 8 ficam reservadas e o saldo disponível vira 2.
-- [ ] **Dado** saldo disponível de 2, **quando** a criança pede uma Recompensa de 8, **então** o pedido é recusado por saldo insuficiente, com mensagem acolhedora.
-- [ ] **Dado** um Pedido de troca enviado duas vezes com a mesma chave de idempotência, **quando** processado, **então** existe um único pedido e uma única reserva.
-- [ ] **Dado** um Pedido de troca recusado, **quando** a recusa é registrada, **então** as sementes reservadas voltam ao saldo disponível.
-- [ ] **Dado** um ajuste de débito maior que o saldo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
-- [ ] **Dado** um ajuste sem motivo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
-- [ ] **Dado** uma Escolha com 3 Tarefas, **quando** a criança escolhe uma, **então** só ela vira Ocorrência naquele dia e as outras não aparecem como Não realizadas.
-- [ ] **Dado** uma Tarefa com horário, **quando** a criança tenta reordená-la, **então** a ação é recusada. Uma Tarefa sem horário e sem a permissão de reordenar também é recusada.
-- [ ] **Dado** uma criança com 30 dias não consecutivos de tarefas concluídas, **quando** as conquistas são avaliadas, **então** ela tem as conquistas de 10 e de 30 dias, mesmo sem nenhuma sequência.
-- [ ] **Dado** uma Tarefa guiada de 20 minutos com tempo mínimo e 12 minutos já em foco, **quando** a criança tenta concluir, **então** a ação é recusada e a tela mostra quanto falta.
-- [ ] **Dado** a mesma Tarefa sem tempo mínimo, **quando** a criança conclui aos 12 minutos, **então** a Ocorrência segue a forma de confirmação normal.
-- [ ] **Dado** uma Tarefa guiada pausada aos 8 minutos, **quando** a criança sai do Modo Foco e volta no mesmo dia, **então** o relógio continua dos 8 minutos.
-- [ ] **Dado** uma Tarefa com tempo máximo de 60 minutos, **quando** o tempo acaba, **então** a criança vê um aviso, os Responsáveis recebem o Alerta "tempo esgotado", e o saldo não muda.
-- [ ] **Dado** uma Sessão de foco de 15 minutos interrompida aos 10, **quando** os blocos do dia são contados, **então** ela não conta como bloco feito.
-- [ ] **Dado** 3 blocos de foco feitos ontem, **quando** chega a meia-noite em America/Sao_Paulo, **então** a contagem do dia volta a 0.
-- [ ] **Dado** um responsável que dá um Brinde de 5 sementes, **quando** ele é registrado, **então** o saldo aumenta 5, com autor e data, e a criança vê o aviso do brinde.
-- [ ] **Dado** um Brinde de 0 ou de 11 sementes, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
+- [ ] **CA-001-01** **Dado** uma Tarefa recorrente às segundas, quartas e sextas, **quando** o calendário de uma semana é gerado, **então** existem exatamente 3 Ocorrências, nesses dias.
+- [ ] **CA-001-02** **Dado** uma Tarefa editada hoje, **quando** consulto Ocorrências passadas e futuras, **então** só as futuras refletem a edição.
+- [ ] **CA-001-03** **Dado** uma Tarefa criada "para todas as crianças" numa família com 2 crianças, **quando** ela é salva, **então** existem 2 Tarefas independentes, uma por criança.
+- [ ] **CA-001-04** **Dado** uma Tarefa com forma de confirmação "Por nível" no nível 3 e uma criança em Muda naquela Habilidade, **quando** ela conclui a Ocorrência, **então** o estado vai para Aguardando confirmação.
+- [ ] **CA-001-05** **Dado** a mesma Tarefa e uma criança em Arbusto, **quando** ela conclui, **então** o estado vai para Concluída e as sementes são creditadas.
+- [ ] **CA-001-06** **Dado** uma Ocorrência Aguardando confirmação, **quando** dois responsáveis confirmam ao mesmo tempo, **então** as sementes são creditadas uma única vez e o histórico registra uma confirmação.
+- [ ] **CA-001-07** **Dado** uma Ocorrência Aguardando confirmação, **quando** um responsável pede revisão com comentário, **então** ela volta para Pendente com o comentário e nenhuma semente é creditada nem retirada.
+- [ ] **CA-001-08** **Dado** uma Ocorrência Pendente no fim do dia, **quando** o dia se encerra, **então** ela vira Não realizada e o saldo e os níveis não mudam.
+- [ ] **CA-001-09** **Dado** uma Ocorrência concluída depois do horário, **quando** as sementes são creditadas, **então** o valor é o mesmo da Tarefa.
+- [ ] **CA-001-10** **Dado** uma criança que conclui 5 Ocorrências de Casa num dia, sem confirmação e sem ajuda, **quando** o domínio do dia é calculado, **então** ela ganha 2 pontos de domínio em Casa, não 10.
+- [ ] **CA-001-11** **Dado** uma criança que pediu ajuda na única Ocorrência de Estudos do dia, **quando** a conclui, **então** recebe as sementes completas e 1 ponto de domínio em Estudos.
+- [ ] **CA-001-12** **Dado** uma criança com 20 pontos de domínio, **quando** ganha mais 1, **então** sobe para Arbusto e recebe a conquista de subir de nível.
+- [ ] **CA-001-13** **Dado** saldo de 10 sementes, **quando** a criança pede uma Recompensa de 8, **então** 8 ficam reservadas e o saldo disponível vira 2.
+- [ ] **CA-001-14** **Dado** saldo disponível de 2, **quando** a criança pede uma Recompensa de 8, **então** o pedido é recusado por saldo insuficiente, com mensagem acolhedora.
+- [ ] **CA-001-15** **Dado** um Pedido de troca enviado duas vezes com a mesma chave de idempotência, **quando** processado, **então** existe um único pedido e uma única reserva.
+- [ ] **CA-001-16** **Dado** um Pedido de troca recusado, **quando** a recusa é registrada, **então** as sementes reservadas voltam ao saldo disponível.
+- [ ] **CA-001-17** **Dado** um ajuste de débito maior que o saldo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
+- [ ] **CA-001-18** **Dado** um ajuste sem motivo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
+- [ ] **CA-001-19** **Dado** uma Escolha com 3 Tarefas, **quando** a criança escolhe uma, **então** só ela vira Ocorrência naquele dia e as outras não aparecem como Não realizadas.
+- [ ] **CA-001-20** **Dado** uma Tarefa com horário, **quando** a criança tenta reordená-la, **então** a ação é recusada. Uma Tarefa sem horário e sem a permissão de reordenar também é recusada.
+- [ ] **CA-001-21** **Dado** uma criança com 30 dias não consecutivos de tarefas concluídas, **quando** as conquistas são avaliadas, **então** ela tem as conquistas de 10 e de 30 dias, mesmo sem nenhuma sequência.
+- [ ] **CA-001-22** **Dado** uma Tarefa guiada de 20 minutos com tempo mínimo e 12 minutos já em foco, **quando** a criança tenta concluir, **então** a ação é recusada e a tela mostra quanto falta.
+- [ ] **CA-001-23** **Dado** a mesma Tarefa sem tempo mínimo, **quando** a criança conclui aos 12 minutos, **então** a Ocorrência segue a forma de confirmação normal.
+- [ ] **CA-001-24** **Dado** uma Tarefa guiada pausada aos 8 minutos, **quando** a criança sai do Modo Foco e volta no mesmo dia, **então** o relógio continua dos 8 minutos.
+- [ ] **CA-001-25** **Dado** uma Tarefa com tempo máximo de 60 minutos, **quando** o tempo acaba, **então** a criança vê um aviso, os Responsáveis recebem o Alerta "tempo esgotado", e o saldo não muda.
+- [ ] **CA-001-26** **Dado** uma Sessão de foco de 15 minutos interrompida aos 10, **quando** os blocos do dia são contados, **então** ela não conta como bloco feito.
+- [ ] **CA-001-27** **Dado** 3 blocos de foco feitos ontem, **quando** chega a meia-noite em America/Sao_Paulo, **então** a contagem do dia volta a 0.
+- [ ] **CA-001-28** **Dado** um responsável que dá um Brinde de 5 sementes, **quando** ele é registrado, **então** o saldo aumenta 5, com autor e data, e a criança vê o aviso do brinde.
+- [ ] **CA-001-29** **Dado** um Brinde de 0 ou de 11 sementes, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
 
 ## Fora do escopo
 

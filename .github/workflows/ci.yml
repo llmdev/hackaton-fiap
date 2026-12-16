@@ -1,0 +1,82 @@
+# CI do Rotininha (ADR-0020): os mesmos sensores do pre-commit, num ambiente limpo.
+# Roda em todo push e em todo PR para a main. A proteção da main exige que o job "sensores" passe.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read # nx-set-shas consulta o último CI verde da main
+
+jobs:
+  sensores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NX_DAEMON: 'false'
+      NX_TUI: 'false'
+      NX_NO_CLOUD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Base e head do `nx affected`: último commit da main que passou no CI.
+      - uses: nrwl/nx-set-shas@v4
+
+      - name: Nome da branch (ADR-0015)
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "$BRANCH" | grep -Eq '^(feature|fix|docs|chore|refactor)/[a-z0-9]+(-[a-z0-9]+)*$' || {
+            echo "::error::A branch \"$BRANCH\" não segue o padrão <tipo>/<descricao> (ADR-0015)."
+            exit 1
+          }
+
+      # Cada passo imprime o que conferiu (✓/✗) e publica uma tabela no resumo da execução (aba Summary).
+      - name: Docs e ADRs (formato, índices e links que guiam os agentes)
+        run: node scripts/harness/check-docs.mjs
+
+      - name: Critérios de aceitação ligados a testes (ADR-0023)
+        run: node scripts/harness/check-acceptance.mjs
+
+      # Cada projeto do monorepo tem um tsconfig com "references" para os projetos que ele importa.
+      # O `nx sync` gera essas referências a partir dos imports; se alguém importou uma lib nova e não
+      # rodou o sync, o typecheck pode passar localmente e quebrar em outro lugar.
+      - name: Referências entre projetos do TypeScript em dia (nx sync:check)
+        run: |
+          echo "Confere se os tsconfig.json de cada projeto apontam para as libs que ele importa."
+          echo "Se falhar: rode 'pnpm nx sync' e commite os tsconfig.json alterados."
+          pnpm nx sync:check
+
+      - name: Projetos afetados por este PR
+        run: |
+          echo "Projetos que mudaram desde a base ($NX_BASE) ou dependem de algo que mudou:"
+          pnpm nx show projects --affected --exclude=mobile --json=false | sed 's/^/  - /'
+          {
+            echo '### Projetos afetados'
+            echo ''
+            echo 'Lint, typecheck, testes e build rodam só nestes projetos:'
+            echo ''
+            pnpm nx show projects --affected --exclude=mobile --json=false | sed 's/^/- `/; s/$/`/'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lint, typecheck, testes e build dos projetos afetados
+        run: pnpm nx affected -t lint typecheck test build --exclude=mobile --outputStyle=static

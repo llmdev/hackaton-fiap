@@ -76,3 +76,6 @@ vitest.config.*.timestamp*
 
 # Gerado pelo Next.js a cada dev/build (muda entre os dois)
 apps/web/next-env.d.ts
+
+# Relatórios de teste e cobertura do Vitest
+test-output

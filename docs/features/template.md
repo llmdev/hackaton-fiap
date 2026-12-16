@@ -14,10 +14,10 @@ Descrição do que o usuário consegue fazer quando a feature estiver pronta.
 
 ## Critérios de aceitação
 
-Escritos de forma testável. Cada critério vira pelo menos um teste.
+Escritos de forma testável. Cada critério tem um id `CA-NNN-XX` (NNN é o número desta spec) e vira pelo menos um teste que cita esse id no nome. Marque `[x]` quando o teste existir: o sensor `check-acceptance` confere ([ADR-0023](../adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md)).
 
-- [ ] **Dado** …, **quando** …, **então** ….
-- [ ] **Dado** …, **quando** …, **então** ….
+- [ ] **CA-NNN-01** **Dado** …, **quando** …, **então** ….
+- [ ] **CA-NNN-02** **Dado** …, **quando** …, **então** ….
 
 ## Fora do escopo
 
