@@ -12,6 +12,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { printReport } from './report.mjs';
 
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|js|jsx|mts|cts|mjs)$/;
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.next', '.expo', '.nx', 'out-tsc', 'test-output', '.git']);
@@ -49,25 +50,31 @@ function readSpecs(root) {
         if (/^## /.test(line)) inSection = /^## Critérios de aceitação/.test(line);
         if (!inSection) return;
         const m = line.match(CRITERION);
-        if (m) criteria.push({ done: m[1] === 'x', id: m[2], line: i + 1 });
+        if (m) criteria.push({ done: m[1] === 'x', id: m[2], line: i + 1, text: m[3] });
       });
-      return { file: relative(root, file).replaceAll('\\', '/'), number, status, criteria };
+      const title = text.match(/^# Feature \d{3}: (.+)$/m)?.[1] ?? name;
+      return { file: relative(root, file).replaceAll('\\', '/'), number, title, status, criteria };
     });
 }
 
-export function checkAcceptance(root) {
-  const errors = [];
-  const specs = readSpecs(root);
-
+function citedIds(root) {
   const tests = [...walkTests(join(root, 'libs')), ...walkTests(join(root, 'apps'))];
   const cited = new Map(); // id -> arquivos de teste
   for (const file of tests) {
     for (const m of readFileSync(file, 'utf8').matchAll(/\bCA-\d{3}-\d{2}\b/g)) {
       const list = cited.get(m[0]) ?? [];
-      list.push(relative(root, file).replaceAll('\\', '/'));
+      const rel = relative(root, file).replaceAll('\\', '/');
+      if (!list.includes(rel)) list.push(rel);
       cited.set(m[0], list);
     }
   }
+  return { tests: tests.length, cited };
+}
+
+export function checkAcceptance(root) {
+  const errors = [];
+  const specs = readSpecs(root);
+  const { cited } = citedIds(root);
 
   const known = new Set();
   for (const spec of specs) {
@@ -122,9 +129,38 @@ export function formatErrors(errors) {
     .join('\n\n');
 }
 
+// Relatório critério por critério (terminal e resumo do GitHub Actions).
+function report(root, errors) {
+  const specs = readSpecs(root);
+  const { tests, cited } = citedIds(root);
+  const short = (t) => {
+    const plain = t.replaceAll('**', '');
+    return plain.length > 90 ? `${plain.slice(0, 89)}…` : plain;
+  };
+  const sections = specs.map((spec) => {
+    const done = spec.criteria.filter((c) => c.done).length;
+    const rows = spec.criteria.map((c) => {
+      const files = c.id ? cited.get(c.id) : undefined;
+      if (!c.id) return { ok: false, label: `(sem id) ${short(c.text)}`, detail: 'falta o id CA-NNN-XX' };
+      if (c.done) return { ok: Boolean(files), label: `${c.id} ${short(c.text)}`, detail: files ? `feito, testado em ${files.join(', ')}` : 'marcado [x] sem teste' };
+      if (spec.status === 'Concluída') return { ok: false, label: `${c.id} ${short(c.text)}`, detail: 'spec Concluída com critério aberto' };
+      return { ok: null, label: `${c.id} ${short(c.text)}`, detail: files ? `a fazer (já citado em ${files.join(', ')})` : 'a fazer' };
+    });
+    return { title: `Spec ${spec.number}: ${spec.title} (${spec.status}; ${done} de ${spec.criteria.length} critérios feitos)`, rows };
+  });
+  const unknown = errors.filter((e) => e.rule === 'teste-cita-criterio-inexistente').length;
+  sections.push({ title: `Testes em libs/ e apps/ (${tests} arquivos)`, rows: [
+    { ok: unknown === 0, label: 'Todo id CA-NNN-XX citado num teste existe numa spec', detail: `${cited.size} ids citados` },
+  ] });
+  return sections;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const errors = checkAcceptance(root);
+  printReport('check-acceptance: critérios de aceitação ligados a testes',
+    '✓ critério feito e com teste que cita o id · ○ critério ainda a fazer (permitido enquanto a spec não está Concluída) · ✗ problema (ADR-0023).',
+    report(root, errors));
   if (errors.length) {
     process.stderr.write(`${formatErrors(errors)}\n\ncheck-acceptance: ${errors.length} problema(s).\n`);
     process.exit(1);
