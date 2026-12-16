@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read # nx-set-shas consulta o último CI verde da main
 
 jobs:
   sensores:
