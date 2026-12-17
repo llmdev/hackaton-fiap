@@ -1,8 +1,8 @@
 # ADR-0023: Ferramentas da camada de apresentação e sensores para começar a codar
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-16
-- **Decisores:** time (decidiu em 2026-12-16 os itens 1, 2, 3 e 5), redigido por agente; itens 4, 6 e 7 propostos pelo agente
+- **Decisores:** time (decidiu os itens 1, 2, 3 e 5 e aceitou o ADR com o merge do PR #3 em 2026-12-16), redigido por agente
 
 ## Contexto
 
