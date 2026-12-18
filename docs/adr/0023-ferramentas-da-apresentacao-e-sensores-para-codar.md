@@ -41,4 +41,5 @@ Antes da primeira linha de código de produto, revisamos o harness contra o arti
 - Fecham "Testes de componente" e "Navegação do mobile" em `docs/ARQUITETURA.md`.
 - As specs passam a ter ids estáveis por critério; renumerar um critério exige atualizar os testes.
 - Um agente não consegue marcar um critério como feito sem um teste que o cite.
+- **Nota de implementação (2026-12-17, issue #13, aprovada pelo time):** no mobile, o Vitest roda o React Native com o plugin [`vitest-native`](https://danfry1.github.io/vitest-native/), fixado na versão 0.14.1, a última que aceita o React Native 0.85. Ele exige `@babel/core` 7 e avisa que o Expo SDK 56 não tem suporte oficial, o que só afeta testes que carregam módulos do Expo (nas telas, mockamos o `expo-router`). Se ele deixar de servir, a alternativa é o `jest-expo`, com um novo ADR.
 - Sensores: `check-acceptance` (novo, no fim de turno, no pre-commit e no CI); limite de cobertura nos testes do core; `eslint-plugin-boundaries` no lint dos apps; testes de integração com Postgres no CI. Ver [harness](../harness/README.md).

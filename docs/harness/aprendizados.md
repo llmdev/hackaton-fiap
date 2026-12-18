@@ -41,3 +41,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** nenhum guide dizia onde estava a fonte dos tokens, e nenhum sensor comparava o código com ela.
 - **Guide criado ou ajustado:** [ADR-0011](../adr/0011-tokens-gerados-do-design-system-rotininha.md) e [convenções de código](../guias/convencoes-de-codigo.md). **Regra:** antes de inventar um valor de produto (cor, texto, regra), pergunte se já existe uma fonte.
 - **Sensor criado ou ajustado:** `tokens.spec.ts` falha se `generated.ts` divergir do `tokens.json` ou se algum par de cor perder contraste.
+
+## 2026-12-17 — Sensor do FSD verde no teste, mas sem checar slices
+
+- **O que aconteceu:** o teste negativo do `eslint-plugin-boundaries` (import entre duas slices de `widgets`) passava sem erro quando rodava dentro do Vitest, embora o `nx lint` e o hook pegassem a mesma violação. A causa é o `NODE_PATH` que o pnpm passa para o Vitest (com `node_modules/.pnpm/node_modules`): com ele, o plugin ignora a captura da slice (`{{ from.element.captured.slice }}`) e libera o import.
+- **Por que o harness não pegou:** o sensor não estava quebrado; o teste dele é que rodava num ambiente diferente do lint de verdade. Sem o teste negativo, a regra das slices teria sido marcada como ativa sem prova.
+- **Guide criado ou ajustado:** comentário em `apps/mobile/src/fsd-boundaries.spec.ts`. **Regra:** o teste negativo de um sensor roda a ferramenta como o harness roda (processo e ambiente próprios), não importada no processo de teste.
+- **Sensor criado ou ajustado:** o teste executa o ESLint num processo Node à parte, com o ambiente limpo. Também: o `vitest-native` exige `@babel/core` 7; com o Babel 8 ele falha logo ao carregar o React Native.

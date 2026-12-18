@@ -2,7 +2,7 @@
 
 > Visão consolidada e **atual** da arquitetura. Cada afirmação aqui é justificada por um ADR em [`docs/adr`](adr/README.md). Se este documento e um ADR aceito discordarem, o ADR vale, e este documento deve ser corrigido.
 
-Última revisão: 2026-12-10
+Última revisão: 2026-12-17
 
 ## Visão geral
 
@@ -85,14 +85,16 @@ apps/
     src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web (a criar)
     src/server/        raiz de composição: monta os casos de uso do core com os adaptadores (a criar)
     src/server/infrastructure/  implementações das portas: schema Drizzle, repositórios, relógio etc. (a criar)
-  mobile/              Expo / React Native
-    src/app/           roteador do Expo Router: rotas só compõem pages (hoje só App.tsx; Expo Router entra na 1ª tela, ADR-0023)
-    src/providers/     camada app do FSD; hoje o tema está em src/theme/ e muda para cá na 1ª tela
-    src/pages/, src/widgets/, src/features/, src/entities/, src/shared/
+  mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
+    src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
+    src/providers/     camada app do FSD: AppProviders (área segura, tema do DS, status bar) e registro das fontes (expo-font)
+    src/pages/         FSD: uma tela por slice (hoje home, tela de exemplo)
+    src/widgets/       FSD: blocos grandes de uma tela (hoje app-header: cabeçalho com menu hambúrguer e gaveta de navegação)
+    src/features/, src/entities/, src/shared/
                        mesmas camadas do FSD do web; features chamam a API pelo api-client (a criar)
 libs/
   ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web) (a criar)
-  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile) (a criar)
+  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
     src/domain/        entidades, objetos de valor, regras e erros de domínio
@@ -118,7 +120,7 @@ Impostas pela regra `@nx/enforce-module-boundaries` via tags. Um import fora des
 | `apps/mobile` | `scope:mobile`, `type:app` | `scope:shared` |
 | `libs/design-tokens` | `scope:shared`, `type:tokens` | nada |
 | `libs/ui-web` *(a criar)* | `scope:web`, `type:ui` | `type:tokens` |
-| `libs/ui-mobile` *(a criar)* | `scope:mobile`, `type:ui` | `type:tokens` |
+| `libs/ui-mobile` | `scope:mobile`, `type:ui` | `type:tokens` |
 | `libs/core` | `scope:shared`, `type:core` | nada (nem pacotes externos) |
 | `libs/contracts` | `scope:shared`, `type:contracts` | `type:core` |
 | `libs/api-client` | `scope:shared`, `type:api-client` | `type:contracts`, `type:core` |
@@ -145,7 +147,7 @@ A UI de cada app segue o FSD ([ADR-0019](adr/0019-feature-sliced-design-na-ui-do
 
 - Uma *slice* não importa outra da mesma camada (ex.: `features/confirmar-tarefa` não importa `features/pedir-troca`).
 - `src/app` é o roteador do framework e só compõe `pages`.
-- Sensor: `eslint-plugin-boundaries` no lint de cada app, ligado na primeira tela.
+- Sensor: `eslint-plugin-boundaries` no lint de cada app, ligado na primeira tela. No mobile, as regras estão em `apps/mobile/eslint.config.mjs` e o teste negativo em `apps/mobile/src/fsd-boundaries.spec.ts`.
 - Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)). Os valores vêm do design system Rotininha e nunca são editados à mão ([ADR-0011](adr/0011-tokens-gerados-do-design-system-rotininha.md)).
 
 ## Fluxo de dados

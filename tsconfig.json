@@ -20,6 +20,9 @@
     },
     {
       "path": "./libs/api-client"
+    },
+    {
+      "path": "./libs/ui-mobile"
     }
   ],
   "compilerOptions": {}
