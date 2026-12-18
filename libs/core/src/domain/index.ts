@@ -1,10 +1,12 @@
-// Camada de domínio (entidades e regras de negócio da empresa). Ver ADR-0012.
-// Não importa nada de fora de src/domain: nem application, nem pacotes externos.
+// Camada de domínio (entidades e regras de negócio da empresa). Ver ADR-0012 e ADR-0024.
+// Não importa nada de fora de src/domain: nem application, nem adapters, nem pacotes externos.
+// Organização: domain/<contexto>/entities (entidades e objetos de valor) e domain/<contexto>/rules
+// (regras que não pertencem a uma única entidade). domain/shared tem o que todos os contextos usam.
 export * from './shared/domain-error.ts';
 export * from './shared/calendar-date.ts';
-export * from './task/skill.ts';
-export * from './task/recurrence.ts';
-export * from './task/task.ts';
-export * from './task/choice.ts';
-export * from './task/occurrence-schedule.ts';
-export * from './task/task-order.ts';
+export * from './task/entities/skill.ts';
+export * from './task/entities/recurrence.ts';
+export * from './task/entities/task.ts';
+export * from './task/entities/choice.ts';
+export * from './task/rules/occurrence-schedule.ts';
+export * from './task/rules/task-order.ts';
