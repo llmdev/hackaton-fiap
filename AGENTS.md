@@ -88,4 +88,6 @@ No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada
 
 ## 9. Idioma
 
-Documentação, ADRs, specs e mensagens de commit em **português**. Nomes de código (variáveis, funções, arquivos) em **inglês**.
+- **Converse sempre em português do Brasil (pt-BR)** com o time: respostas, perguntas, planos, resumos e mensagens entre agentes. Vale mesmo quando a ferramenta, o erro ou a documentação lida estiver em inglês.
+- Documentação, ADRs, specs, issues, descrições de PR e mensagens de commit em **português do Brasil**.
+- Nomes de código (variáveis, funções, arquivos) em **inglês**.
