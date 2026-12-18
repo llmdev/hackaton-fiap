@@ -3,6 +3,13 @@
 // Organização: domain/<contexto>/entities (entidades e objetos de valor) e domain/<contexto>/rules
 // (regras que não pertencem a uma única entidade). domain/shared tem o que todos os contextos usam.
 export * from './shared/domain-error.ts';
+export * from './shared/calendar-date.ts';
+export * from './task/entities/skill.ts';
+export * from './task/entities/recurrence.ts';
+export * from './task/entities/task.ts';
+export * from './task/entities/choice.ts';
+export * from './task/rules/occurrence-schedule.ts';
+export * from './task/rules/task-order.ts';
 export * from './access/entities/actor.ts';
 export * from './access/rules/permissions.ts';
 export * from './family/entities/family.ts';

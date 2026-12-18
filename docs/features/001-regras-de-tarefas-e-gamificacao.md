@@ -1,6 +1,6 @@
 # Feature 001: Regras de tarefas e gamificação
 
-- **Status:** Validada
+- **Status:** Em andamento
 - **Plataformas:** web, mobile (regras no `core`, usadas pelas duas)
 - **ADRs relacionados:** [0012](../adr/0012-clean-architecture-com-nucleo-em-libs-core.md), [0016](../adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md)
 
@@ -18,7 +18,7 @@ Os [requisitos](../requisitos/visao-do-produto-e-requisitos.md) pedem um motor d
 - **Período** (manhã, tarde ou noite) é obrigatório. O **horário** (início e fim) é opcional.
 - **Valor:** de 1 a 10 sementes.
 - **Habilidades** (lista fixa, sem cadastro de novas): Autocuidado, Organização, Estudos, Casa, Convivência e Corpo em movimento.
-- Editar uma Tarefa muda só as Ocorrências futuras. Excluir uma Tarefa encerra as futuras e preserva o histórico.
+- Editar uma Tarefa muda só as Ocorrências futuras, a partir do dia seguinte: a de hoje fica como estava, porque pode já estar em andamento. Excluir uma Tarefa encerra as futuras, também a partir do dia seguinte, e preserva o histórico.
 
 ### Forma de confirmação
 
@@ -77,8 +77,8 @@ Fim do dia sem conclusão ──▶ Não realizada
 
 - A ordem das Tarefas dentro de cada período é definida pelo **responsável**.
 - As Tarefas com horário ficam fixas na linha do tempo.
-- Uma Tarefa **sem horário** pode ter a permissão "a criança pode mudar a ordem". Só essas a criança arrasta.
-- **Escolha:** o responsável oferece 2 ou 3 Tarefas para um dia e um período. A criança escolhe uma, que vira Ocorrência normal. As outras somem daquele dia, sem virar Não realizada.
+- Uma Tarefa **sem horário** pode ter a permissão "a criança pode mudar a ordem". Só essas a criança arrasta. O responsável reordena qualquer Tarefa sem horário.
+- **Escolha:** o responsável oferece 2 ou 3 Tarefas para um dia e um período. A criança escolhe uma, que vira Ocorrência normal. As outras somem daquele dia, sem virar Não realizada. As Tarefas oferecidas são Tarefas comuns da criança, com recorrência própria, que acontecem naquele dia e período. Enquanto a criança não escolhe, nenhuma delas vira Ocorrência.
 
 ### Sementes
 
@@ -116,9 +116,9 @@ Fim do dia sem conclusão ──▶ Não realizada
 
 ## Critérios de aceitação
 
-- [ ] **CA-001-01** **Dado** uma Tarefa recorrente às segundas, quartas e sextas, **quando** o calendário de uma semana é gerado, **então** existem exatamente 3 Ocorrências, nesses dias.
-- [ ] **CA-001-02** **Dado** uma Tarefa editada hoje, **quando** consulto Ocorrências passadas e futuras, **então** só as futuras refletem a edição.
-- [ ] **CA-001-03** **Dado** uma Tarefa criada "para todas as crianças" numa família com 2 crianças, **quando** ela é salva, **então** existem 2 Tarefas independentes, uma por criança.
+- [x] **CA-001-01** **Dado** uma Tarefa recorrente às segundas, quartas e sextas, **quando** o calendário de uma semana é gerado, **então** existem exatamente 3 Ocorrências, nesses dias.
+- [x] **CA-001-02** **Dado** uma Tarefa editada hoje, **quando** consulto Ocorrências passadas e futuras, **então** só as futuras refletem a edição.
+- [x] **CA-001-03** **Dado** uma Tarefa criada "para todas as crianças" numa família com 2 crianças, **quando** ela é salva, **então** existem 2 Tarefas independentes, uma por criança.
 - [ ] **CA-001-04** **Dado** uma Tarefa com forma de confirmação "Por nível" no nível 3 e uma criança em Muda naquela Habilidade, **quando** ela conclui a Ocorrência, **então** o estado vai para Aguardando confirmação.
 - [ ] **CA-001-05** **Dado** a mesma Tarefa e uma criança em Arbusto, **quando** ela conclui, **então** o estado vai para Concluída e as sementes são creditadas.
 - [ ] **CA-001-06** **Dado** uma Ocorrência Aguardando confirmação, **quando** dois responsáveis confirmam ao mesmo tempo, **então** as sementes são creditadas uma única vez e o histórico registra uma confirmação.
@@ -134,8 +134,8 @@ Fim do dia sem conclusão ──▶ Não realizada
 - [ ] **CA-001-16** **Dado** um Pedido de troca recusado, **quando** a recusa é registrada, **então** as sementes reservadas voltam ao saldo disponível.
 - [ ] **CA-001-17** **Dado** um ajuste de débito maior que o saldo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
 - [ ] **CA-001-18** **Dado** um ajuste sem motivo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
-- [ ] **CA-001-19** **Dado** uma Escolha com 3 Tarefas, **quando** a criança escolhe uma, **então** só ela vira Ocorrência naquele dia e as outras não aparecem como Não realizadas.
-- [ ] **CA-001-20** **Dado** uma Tarefa com horário, **quando** a criança tenta reordená-la, **então** a ação é recusada. Uma Tarefa sem horário e sem a permissão de reordenar também é recusada.
+- [x] **CA-001-19** **Dado** uma Escolha com 3 Tarefas, **quando** a criança escolhe uma, **então** só ela vira Ocorrência naquele dia e as outras não aparecem como Não realizadas.
+- [x] **CA-001-20** **Dado** uma Tarefa com horário, **quando** a criança tenta reordená-la, **então** a ação é recusada. Uma Tarefa sem horário e sem a permissão de reordenar também é recusada.
 - [ ] **CA-001-21** **Dado** uma criança com 30 dias não consecutivos de tarefas concluídas, **quando** as conquistas são avaliadas, **então** ela tem as conquistas de 10 e de 30 dias, mesmo sem nenhuma sequência.
 - [ ] **CA-001-22** **Dado** uma Tarefa guiada de 20 minutos com tempo mínimo e 12 minutos já em foco, **quando** a criança tenta concluir, **então** a ação é recusada e a tela mostra quanto falta.
 - [ ] **CA-001-23** **Dado** a mesma Tarefa sem tempo mínimo, **quando** a criança conclui aos 12 minutos, **então** a Ocorrência segue a forma de confirmação normal.

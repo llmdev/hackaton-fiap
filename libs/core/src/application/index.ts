@@ -5,6 +5,17 @@
 // application/<contexto>/ports (uma porta por arquivo) e application/<contexto>/use-cases.
 export * from './ports/clock.ts';
 export * from './ports/id-generator.ts';
+export * from './task/ports/task-repository.ts';
+export * from './task/ports/choice-repository.ts';
+export * from './task/ports/child-directory.ts';
+export * from './task/use-cases/get-today.ts';
+export * from './task/use-cases/create-task.ts';
+export * from './task/use-cases/edit-task.ts';
+export * from './task/use-cases/delete-task.ts';
+export * from './task/use-cases/list-occurrences.ts';
+export * from './task/use-cases/offer-choice.ts';
+export * from './task/use-cases/choose-task.ts';
+export * from './task/use-cases/reorder-tasks.ts';
 export * from './family/ports/family-repository.ts';
 export * from './family/ports/invite-repository.ts';
 export * from './family/ports/family-history-repository.ts';

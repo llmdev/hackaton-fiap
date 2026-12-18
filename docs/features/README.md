@@ -9,5 +9,5 @@ Cada feature começa com uma especificação escrita **antes** do código. Ela �
 
 | Nº | Feature | Status |
 |---|---|---|
-| [001](001-regras-de-tarefas-e-gamificacao.md) | Regras de tarefas e gamificação (motor no `core`) | Validada |
+| [001](001-regras-de-tarefas-e-gamificacao.md) | Regras de tarefas e gamificação (motor no `core`) | Em andamento |
 | [002](002-familia-acesso-e-alertas.md) | Família, acesso e alertas | Em andamento |
