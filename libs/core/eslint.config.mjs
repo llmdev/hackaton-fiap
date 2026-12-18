@@ -15,6 +15,12 @@ const domainMustNotImportApplication = {
     'A camada domain não pode importar application (ADR-0012): as dependências apontam para dentro, e entidades não conhecem casos de uso. COMO CORRIGIR: mova a regra para a entidade ou objeto de valor em src/domain, ou faça o caso de uso em src/application chamar o domínio.',
 };
 
+const innerLayersMustNotImportAdapters = {
+  group: ['**/adapters', '**/adapters/**'],
+  message:
+    'domain e application não importam adapters (ADR-0012, ADR-0024): adaptadores implementam as portas e dependem das camadas de dentro, nunca o contrário. COMO CORRIGIR: dependa da porta (interface em application/<contexto>/ports) e receba a implementação por parâmetro; adaptadores em memória só entram nos arquivos .spec.ts.',
+};
+
 const eslintConfig = [
   ...baseConfig,
   {
@@ -28,10 +34,17 @@ const eslintConfig = [
     },
   },
   {
+    files: ['src/application/**/*.ts'],
+    ignores: ['src/**/*.spec.ts', 'src/**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [noExternalImports, innerLayersMustNotImportAdapters] }],
+    },
+  },
+  {
     files: ['src/domain/**/*.ts'],
     ignores: ['src/**/*.spec.ts', 'src/**/*.test.ts'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [noExternalImports, domainMustNotImportApplication] }],
+      'no-restricted-imports': ['error', { patterns: [noExternalImports, domainMustNotImportApplication, innerLayersMustNotImportAdapters] }],
     },
   },
 ];

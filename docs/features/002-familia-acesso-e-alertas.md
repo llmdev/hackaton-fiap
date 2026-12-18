@@ -1,6 +1,6 @@
 # Feature 002: Família, acesso e alertas
 
-- **Status:** Validada
+- **Status:** Em andamento
 - **Plataformas:** web, mobile
 - **ADRs relacionados:** [0016](../adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md), [0017](../adr/0017-autenticacao-com-better-auth-e-acesso-da-crianca.md), [0018](../adr/0018-uploads-no-vercel-blob-privado.md), [0022](../adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md)
 
@@ -59,13 +59,13 @@ Conta do Responsável no mobile: só entrar, com e-mail e senha. Criar conta, ac
 
 ## Critérios de aceitação
 
-- [ ] **CA-002-01** **Dado** um Responsável sem família, **quando** cria uma Família, **então** ele é o único Responsável dela e não recebe nenhuma permissão a mais que os futuros.
-- [ ] **CA-002-02** **Dado** um Convite usado uma vez, **quando** alguém tenta usá-lo de novo, **então** o uso é recusado.
-- [ ] **CA-002-03** **Dado** um Convite criado há 8 dias, **quando** alguém tenta usá-lo, **então** o uso é recusado por expiração.
-- [ ] **CA-002-04** **Dado** um Responsável que aceitou um Convite, **quando** consulta o histórico, **então** vê as ações feitas antes da entrada dele.
-- [ ] **CA-002-05** **Dado** uma Família com 1 Responsável, **quando** ele tenta se remover, **então** a remoção é recusada.
-- [ ] **CA-002-06** **Dado** um Responsável removido, **quando** o histórico é consultado, **então** as ações dele continuam com o nome dele.
-- [ ] **CA-002-07** **Dado** uma sessão de Criança, **quando** ela tenta cadastrar, editar ou excluir qualquer Criança, Tarefa ou Recompensa, **então** a ação é recusada.
+- [x] **CA-002-01** **Dado** um Responsável sem família, **quando** cria uma Família, **então** ele é o único Responsável dela e não recebe nenhuma permissão a mais que os futuros.
+- [x] **CA-002-02** **Dado** um Convite usado uma vez, **quando** alguém tenta usá-lo de novo, **então** o uso é recusado.
+- [x] **CA-002-03** **Dado** um Convite criado há 8 dias, **quando** alguém tenta usá-lo, **então** o uso é recusado por expiração.
+- [x] **CA-002-04** **Dado** um Responsável que aceitou um Convite, **quando** consulta o histórico, **então** vê as ações feitas antes da entrada dele.
+- [x] **CA-002-05** **Dado** uma Família com 1 Responsável, **quando** ele tenta se remover, **então** a remoção é recusada.
+- [x] **CA-002-06** **Dado** um Responsável removido, **quando** o histórico é consultado, **então** as ações dele continuam com o nome dele.
+- [x] **CA-002-07** **Dado** uma sessão de Criança, **quando** ela tenta cadastrar, editar ou excluir qualquer Criança, Tarefa ou Recompensa, **então** a ação é recusada.
 - [ ] **CA-002-08** **Dado** um Responsável da Família A, **quando** tenta ler ou alterar dados da Família B, **então** a ação é recusada.
 - [ ] **CA-002-09** **Dado** a exclusão confirmada de uma Criança, **quando** concluída, **então** não resta nenhum dado, histórico ou foto dela.
 - [ ] **CA-002-10** **Dado** uma Ocorrência aguardando confirmação com um Alerta, **quando** qualquer Responsável a confirma, **então** o Alerta some para todos.
