@@ -1,6 +1,6 @@
 # Feature 002: Família, acesso e alertas
 
-- **Status:** Validada
+- **Status:** Em andamento
 - **Plataformas:** web, mobile
 - **ADRs relacionados:** [0016](../adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md), [0017](../adr/0017-autenticacao-com-better-auth-e-acesso-da-crianca.md), [0018](../adr/0018-uploads-no-vercel-blob-privado.md), [0022](../adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md)
 
@@ -71,7 +71,7 @@ Conta do Responsável no mobile: só entrar, com e-mail e senha. Criar conta, ac
 - [ ] **CA-002-10** **Dado** uma Ocorrência aguardando confirmação com um Alerta, **quando** qualquer Responsável a confirma, **então** o Alerta some para todos.
 - [ ] **CA-002-11** **Dado** preferências salvas para uma Criança, **quando** ela entra em outro Aparelho vinculado, **então** as mesmas preferências são aplicadas.
 - [ ] **CA-002-12** **Dado** uma sessão de Criança, **quando** ela tenta mudar o tamanho da fonte, **então** a ação é recusada; **quando** muda a paleta ou o som, **então** a mudança é salva.
-- [ ] **CA-002-13** **Dado** 23h50 em São Paulo, **quando** o dia é avaliado, **então** vale a data de São Paulo, qualquer que seja o fuso do aparelho.
+- [x] **CA-002-13** **Dado** 23h50 em São Paulo, **quando** o dia é avaliado, **então** vale a data de São Paulo, qualquer que seja o fuso do aparelho.
 - [ ] **CA-002-14** **Dado** o app mobile, **quando** um Responsável sem conta ou que esqueceu a senha abre a tela de login, **então** não há cadastro nem recuperação de senha no app, e a tela indica que isso é feito no web.
 
 ## Fora do escopo
