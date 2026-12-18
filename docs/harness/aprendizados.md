@@ -48,3 +48,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** o sensor não estava quebrado; o teste dele é que rodava num ambiente diferente do lint de verdade. Sem o teste negativo, a regra das slices teria sido marcada como ativa sem prova.
 - **Guide criado ou ajustado:** comentário em `apps/mobile/src/fsd-boundaries.spec.ts`. **Regra:** o teste negativo de um sensor roda a ferramenta como o harness roda (processo e ambiente próprios), não importada no processo de teste.
 - **Sensor criado ou ajustado:** o teste executa o ESLint num processo Node à parte, com o ambiente limpo. Também: o `vitest-native` exige `@babel/core` 7; com o Babel 8 ele falha logo ao carregar o React Native.
+
+## 2026-12-17 — CI pulava lint, typecheck e testes do mobile
+
+- **O que aconteceu:** para não rodar o `build` do mobile (que é o EAS na nuvem), o CI usava `--exclude=mobile` no mesmo comando de `lint typecheck test build`, e assim tirava o app mobile de todos os sensores. Enquanto o mobile não tinha testes, ninguém notou.
+- **Por que o harness não pegou:** a exclusão valia para o projeto inteiro, não só para o alvo `build`, e o resumo do CI também escondia o mobile da lista de afetados.
+- **Guide criado ou ajustado:** comentário no `.github/workflows/ci.yml`.
+- **Sensor criado ou ajustado:** o CI roda `lint typecheck test` em todos os afetados e só o `build` com `--exclude=mobile`, como o pre-commit (`scripts/harness/hook.mjs`).
