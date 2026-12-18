@@ -27,7 +27,7 @@ Camadas de Clean Architecture (ADR-0012); dependências sempre apontam para dent
 1. `libs/core/src/domain`: entidades e regras + testes (um ou mais por critério de aceitação, com o id `CA-NNN-XX` no nome do teste).
 2. `libs/core/src/application`: caso de uso e portas + testes com portas em memória.
 3. `libs/contracts`: schemas Zod.
-4. Adaptadores: portas em `apps/web/src/server/infrastructure`, montagem em `apps/web/src/server`, Route Handler em `apps/web/src/app/api`.
+4. Adaptadores: portas em `apps/web/src/server/infrastructure`, montagem em `apps/web/src/server`, Route Handler em `apps/web/app/api`.
 5. `libs/api-client`.
 6. UI web e mobile: invoque a skill `frontend-design` antes de codar (ADR-0013), com o design system como briefing fixo; implemente só com tokens de `libs/design-tokens` e critique o resultado.
 

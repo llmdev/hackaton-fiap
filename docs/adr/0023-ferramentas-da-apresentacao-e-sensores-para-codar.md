@@ -4,6 +4,8 @@
 - **Data:** 2026-12-16
 - **Decisores:** time (decidiu os itens 1, 2, 3 e 5 e aceitou o ADR com o merge do PR #3 em 2026-12-16), redigido por agente
 
+> No web, o roteador do App Router fica em `apps/web/app`, e não em `src/app`, porque `src/pages` colide com o Pages Router do Next.js ([ADR-0025](0025-roteador-do-web-na-raiz-do-projeto.md)).
+
 ## Contexto
 
 Antes da primeira linha de código de produto, revisamos o harness contra o artigo [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html). Ficaram pendências:

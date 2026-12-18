@@ -4,6 +4,8 @@
 - **Data:** 2026-12-10
 - **Decisores:** time (decidiu adotar Clean Architecture com o núcleo em `libs/core` em 2026-12-10); organização interna e sensores propostos pelo agente
 
+> Os Route Handlers ficam em `apps/web/app/api` desde o [ADR-0025](0025-roteador-do-web-na-raiz-do-projeto.md).
+
 ## Contexto
 
 O [ADR-0006](0006-libs-core-compartilhadas.md) separou o "core" em três libs dentro de `libs/core/`: `domain`, `contracts` e `api-client`. Só `domain` era regra de negócio. `contracts` (schemas da API HTTP) e `api-client` (cliente HTTP) são detalhes de entrega, e não núcleo. Faltava também um lugar para os casos de uso e uma regra clara de direção das dependências.

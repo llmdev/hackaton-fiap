@@ -89,7 +89,7 @@ Conta do Responsável no mobile: só entrar, com e-mail e senha. Criar conta, ac
 | `libs/core/src/application` (casos de uso, portas) | Criar família, convidar, aceitar convite, remover responsável, CRUD de criança, gerar e resolver alertas, salvar preferências; portas de repositório, relógio e arquivos |
 | `libs/contracts` | Schemas de família, convite, criança, alerta e preferências |
 | Adaptadores (`apps/web/src/server`) | Repositórios Drizzle, adaptador do Better Auth para `Actor`, Vercel Blob |
-| API (`apps/web/src/app/api`) | Rotas usadas pelo mobile: alertas, confirmação, trocas, padrão, preferências |
+| API (`apps/web/app/api`) | Rotas usadas pelo mobile: alertas, confirmação, trocas, padrão, preferências |
 | UI web (`libs/ui-web` + telas em `apps/web`) | Nas specs de interface |
 | UI mobile (`libs/ui-mobile` + telas em `apps/mobile`) | Nas specs de interface |
 

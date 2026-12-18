@@ -160,7 +160,7 @@ Fim do dia sem conclusão ──▶ Não realizada
 | `libs/core/src/application` (casos de uso, portas) | Casos de uso de criar e editar tarefa, gerar ocorrências, iniciar, pausar, concluir, confirmar, pedir revisão, encerrar o dia, pedir, aprovar e recusar troca, ajustar sementes, dar brinde, registrar tempo em foco, avisar tempo esgotado e registrar bloco de foco; portas de repositório, relógio e idempotência |
 | `libs/contracts` | — (nas specs das telas) |
 | Adaptadores (`apps/web/src/server`) | — (nas specs das telas) |
-| API (`apps/web/src/app/api`) | — |
+| API (`apps/web/app/api`) | — |
 | UI web (`libs/ui-web` + telas em `apps/web`) | — |
 | UI mobile (`libs/ui-mobile` + telas em `apps/mobile`) | — |
 

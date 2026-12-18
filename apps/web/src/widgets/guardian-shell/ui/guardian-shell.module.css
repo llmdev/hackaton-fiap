@@ -1,0 +1,177 @@
+/*
+ * Layout do responsável (protótipo Painel). Só tokens do DS (ADR-0005).
+ * Medidas de layout que o DS não tem viram múltiplos da escala de espaço, declaradas uma vez aqui.
+ * Bordas de 1.5px como nos painéis do DS (não há token de espessura).
+ * O ponto de quebra (60rem) é literal porque media queries não aceitam var().
+ */
+.shell {
+  --shell-nav-width: calc(var(--space-8) * 4);
+  --shell-content-max: calc(var(--space-8) * 18);
+
+  display: grid;
+  grid-template-columns: var(--shell-nav-width) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.skipLink {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 2;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--primary-ink);
+  font-weight: var(--type-label-weight);
+  transform: translateY(calc(-100% - var(--space-4)));
+}
+
+/* Só aparece (com a sombra de destaque) quando recebe o foco do teclado. */
+.skipLink:focus {
+  box-shadow: var(--shadow-2);
+  transform: none;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--space-5) var(--space-4);
+  border-right: 1.5px solid var(--line);
+  background: var(--surface);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-left: var(--space-2);
+}
+
+.brandLink {
+  display: inline-flex;
+  min-height: var(--target-min);
+  align-items: center;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.menuButton {
+  display: none;
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-weight: var(--type-label-weight);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.navLink:hover {
+  background: var(--surface-sunken);
+}
+
+.navLink[aria-current='page'] {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Contador do que espera o responsável: tom de espera, nunca vermelho (guia do DS, seção 4). */
+.badge {
+  min-width: var(--icon-md);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--attention-soft);
+  color: var(--attention);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-label-weight);
+  text-align: center;
+}
+
+.main {
+  width: 100%;
+  max-width: var(--shell-content-max);
+  padding: var(--space-6);
+}
+
+.main:focus {
+  outline: none;
+}
+
+@media (max-width: 60rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .sidebar {
+    z-index: 1;
+    height: auto;
+    gap: 0;
+    padding: var(--space-2) var(--space-4);
+    border-right: 0;
+    border-bottom: 1.5px solid var(--line);
+    overflow: visible;
+  }
+
+  .menuButton {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding: 0 var(--space-4);
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: var(--type-label-weight);
+    cursor: pointer;
+  }
+
+  .menuButton[aria-expanded='true'] {
+    background: var(--surface-sunken);
+  }
+
+  .nav {
+    display: none;
+    padding: var(--space-3) 0 var(--space-2);
+  }
+
+  .nav[data-open='true'] {
+    display: block;
+  }
+
+  .main {
+    padding: var(--space-5);
+  }
+}

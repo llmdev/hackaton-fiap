@@ -23,6 +23,9 @@
     },
     {
       "path": "./libs/ui-mobile"
+    },
+    {
+      "path": "./libs/ui-web"
     }
   ],
   "compilerOptions": {}

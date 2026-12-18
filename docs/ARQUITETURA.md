@@ -67,6 +67,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Erros e atualização | `application/problem+json`; polling no chat e nos alertas | [0021](adr/0021-erros-problem-json-e-atualizacao-por-polling.md) | Aceita |
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
 | Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
+| Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta.
 
@@ -77,13 +78,16 @@ Itens marcados com *(a criar)* ainda não existem; os demais já estão no repos
 ```
 apps/
   web/                 Next.js: UI web e API HTTP
-    src/app/           roteador do App Router: rotas só compõem pages; api/ tem os Route Handlers (exemplo: health/)
-    src/providers/     camada app do FSD: providers, tema e estilos globais (a criar)
-    src/pages/         FSD: uma tela por slice (a criar)
-    src/widgets/       FSD: blocos grandes de uma tela, ex.: agenda da semana (a criar)
-    src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action (a criar)
-    src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (a criar)
-    src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web (a criar)
+    app/               roteador do App Router, fora do src (ADR-0025): rotas só compõem pages e providers;
+                       (responsavel)/ é a área autenticada do responsável; api/ tem os Route Handlers (exemplo: health/)
+    pages/             vazia de propósito: faz o Next ignorar src/pages (ADR-0025)
+    sensors/           testes negativos dos sensores do FSD e do Stylelint
+    src/providers/     camada app do FSD: fontes, tokens (toCss) e estilos globais
+    src/pages/         FSD: uma tela por slice (guardian-area = layout do responsável; week-preview = Semana)
+    src/widgets/       FSD: blocos grandes de uma tela (guardian-shell = menu lateral do responsável)
+    src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action (vazia)
+    src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (vazia)
+    src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web (vazia)
     src/server/        raiz de composição: monta os casos de uso do core com os adaptadores (a criar)
     src/server/infrastructure/  implementações das portas: schema Drizzle, repositórios, relógio etc. (a criar)
   mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
@@ -94,7 +98,7 @@ apps/
     src/features/, src/entities/, src/shared/
                        mesmas camadas do FSD do web; features chamam a API pelo api-client (a criar)
 libs/
-  ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web) (a criar)
+  ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web): Button, TextField, Notice, Card, Icon, Logo
   ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
@@ -121,7 +125,7 @@ Impostas pela regra `@nx/enforce-module-boundaries` via tags. Um import fora des
 | `apps/web` | `scope:web`, `type:app` | `scope:shared` |
 | `apps/mobile` | `scope:mobile`, `type:app` | `scope:shared` |
 | `libs/design-tokens` | `scope:shared`, `type:tokens` | nada |
-| `libs/ui-web` *(a criar)* | `scope:web`, `type:ui` | `type:tokens` |
+| `libs/ui-web` | `scope:web`, `type:ui` | `type:tokens` |
 | `libs/ui-mobile` | `scope:mobile`, `type:ui` | `type:tokens` |
 | `libs/core` | `scope:shared`, `type:core` | nada (nem pacotes externos) |
 | `libs/contracts` | `scope:shared`, `type:contracts` | `type:core` |
@@ -140,6 +144,7 @@ A UI de cada app segue o FSD ([ADR-0019](adr/0019-feature-sliced-design-na-ui-do
 
 | Camada FSD | Pasta | Pode importar |
 |---|---|---|
+| roteador | `app/` no web, `src/app` no mobile | pages e providers; no web também `src/server` (Route Handlers) |
 | app | `src/providers` | todas abaixo |
 | pages | `src/pages` | widgets, features, entities, shared |
 | widgets | `src/widgets` | features, entities, shared |
@@ -148,9 +153,10 @@ A UI de cada app segue o FSD ([ADR-0019](adr/0019-feature-sliced-design-na-ui-do
 | shared | `src/shared` | nada do app (só libs) |
 
 - Uma *slice* não importa outra da mesma camada (ex.: `features/confirmar-tarefa` não importa `features/pedir-troca`).
-- `src/app` é o roteador do framework e só compõe `pages`.
-- Sensor: `eslint-plugin-boundaries` no lint de cada app, ligado na primeira tela. No mobile, as regras estão em `apps/mobile/eslint.config.mjs` e o teste negativo em `apps/mobile/src/fsd-boundaries.spec.ts`.
-- Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)). Os valores vêm do design system Rotininha e nunca são editados à mão ([ADR-0011](adr/0011-tokens-gerados-do-design-system-rotininha.md)).
+- O roteador do framework só compõe `pages` (e usa `providers` no layout raiz). No web ele fica em `apps/web/app`, fora do `src` ([ADR-0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md)); no mobile, em `src/app`.
+- `src/server` (raiz de composição) pode ser importado pelo roteador (Route Handlers) e por `features` (Server Actions).
+- Sensor: `eslint-plugin-boundaries` no lint de cada app. No web, as regras ficam em `apps/web/eslint.config.mjs` e os testes negativos em `apps/web/sensors/fsd-boundaries.spec.ts`; todo arquivo de `app/` e `src/` precisa pertencer a uma camada. No mobile, as regras ficam em `apps/mobile/eslint.config.mjs` e o teste negativo em `apps/mobile/src/fsd-boundaries.spec.ts`.
+- Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)). Os valores vêm do design system Rotininha e nunca são editados à mão ([ADR-0011](adr/0011-tokens-gerados-do-design-system-rotininha.md)). No CSS, o Stylelint (`stylelint.config.mjs`) barra cor hex, por nome e funções de cor; a única medida literal aceita é a espessura de borda (1.5px e 2px, como no CSS do DS, que não tem token para isso) e o ponto de quebra das media queries.
 
 ## Fluxo de dados
 
