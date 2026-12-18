@@ -1,0 +1,25 @@
+/* Painel dos protótipos do responsável. Borda de 1.5px como no DS; sombra fica para folhas e destaque (shadow-2). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.padding-none {
+  padding: 0;
+  /* As linhas encostam na borda: recorta o fundo delas nos cantos. */
+  overflow: hidden;
+}
+
+.padding-md {
+  padding: var(--space-4) var(--space-5);
+}
+
+.padding-lg {
+  padding: var(--space-5) var(--space-6);
+}

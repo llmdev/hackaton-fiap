@@ -14,7 +14,7 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 - **Não tome decisões de arquitetura em silêncio.** Se a tarefa exige algo listado em "Decisões em aberto" ou que contradiz um ADR, pare e pergunte, ou proponha um ADR com status `Proposta` (skill `/registrar-decisao`).
 - **Respeite as fronteiras de módulo** da [tabela de fronteiras](docs/ARQUITETURA.md#fronteiras-entre-módulos). `apps/web` e `apps/mobile` nunca importam um do outro; libs `scope:shared` não importam React, Next.js, React Native nem Expo.
 - **Clean Architecture** ([ADR-0012](docs/adr/0012-clean-architecture-com-nucleo-em-libs-core.md)): entidades e regras ficam em `libs/core/src/domain`, casos de uso e portas em `libs/core/src/application`, sempre com teste unitário. Nunca em componente, `route.ts` ou tela. O core é TypeScript puro: o que é externo entra por uma porta.
-- **A API usada pelo mobile é HTTP** (Route Handlers em `apps/web/src/app/api`), validada com schemas de `libs/contracts`.
+- **A API usada pelo mobile é HTTP** (Route Handlers em `apps/web/app/api`), validada com schemas de `libs/contracts`.
 - **Estilo só com tokens** de `libs/design-tokens`. Nenhuma cor hex ou tamanho literal em componentes.
 - **Toda interface passa pela skill `frontend-design`** ([ADR-0013](docs/adr/0013-interfaces-com-a-skill-frontend-design.md)): antes de escrever código de tela, página ou componente visual (web ou mobile), use a skill para planejar e depois criticar o design (Claude Code: plugin `frontend-design`; outros agentes: `.agents/skills/frontend-design/SKILL.md`). O design system é o briefing fixo: cor, tipografia e espaço vêm só dos tokens, e voz e acessibilidade seguem o guia do DS.
 - **TypeScript strict**, sem `any`, sem `@ts-ignore` e sem desabilitar regras de lint para fazer um sensor passar.
@@ -36,10 +36,10 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 
 | Caminho | O que é |
 |---|---|
-| `apps/web` | Next.js: UI web e API HTTP. `apps/web/AGENTS.md` é gerado pelo `next dev` e aponta para a documentação da versão instalada do Next: leia antes de usar APIs do Next |
+| `apps/web` | Next.js: UI web e API HTTP. Rotas em `app/` ([ADR-0025](docs/adr/0025-roteador-do-web-na-raiz-do-projeto.md)), camadas do FSD em `src/`. `apps/web/AGENTS.md` é gerado pelo `next dev` e aponta para a documentação da versão instalada do Next: leia antes de usar APIs do Next |
 | `apps/mobile` | Expo / React Native |
 | `libs/design-tokens` | tokens de design e adaptadores por plataforma |
-| `libs/ui-web` / `libs/ui-mobile` | componentes de UI por plataforma, só com tokens ([ADR-0014](docs/adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)); a criar no primeiro componente |
+| `libs/ui-web` / `libs/ui-mobile` | componentes de UI por plataforma, só com tokens ([ADR-0014](docs/adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)) |
 | `libs/core` | núcleo de negócio: `src/domain` (entidades, regras) e `src/application` (casos de uso, portas) |
 | `libs/contracts` | schemas Zod da API |
 | `libs/api-client` | cliente HTTP tipado |
@@ -65,9 +65,10 @@ São servidores contínuos: um agente só deve subi-los em segundo plano e preci
 | `pnpm harness` | tudo abaixo de uma vez (é o mesmo que o pre-commit roda) |
 | `node scripts/harness/check-docs.mjs` | formato, numeração e índice dos ADRs e specs; links entre docs |
 | `node scripts/harness/check-acceptance.mjs` | todo critério de aceitação tem id `CA-NNN-XX`; critério marcado `[x]` tem teste que cita o id ([ADR-0023](docs/adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md)) |
-| `pnpm nx affected -t lint --base=HEAD` | ESLint: fronteiras de módulo, cores literais, `any`, `@ts-ignore` |
+| `pnpm nx affected -t lint --base=HEAD` | ESLint: fronteiras de módulo, camadas do FSD, cores literais, `any`, `@ts-ignore` |
+| `pnpm nx affected -t lint-styles --base=HEAD` | Stylelint: cor literal em `.css` (só `var(--…)` do design system) |
 | `pnpm nx affected -t typecheck --base=HEAD` | TypeScript strict com `noUncheckedIndexedAccess` |
-| `pnpm nx affected -t test --base=HEAD` | testes unitários (Vitest nas libs) e cobertura mínima do `libs/core` |
+| `pnpm nx affected -t test --base=HEAD` | testes unitários (Vitest), testes de componente (Testing Library) e cobertura mínima do `libs/core` |
 
 No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada edição, tudo no fim do turno. O `git commit` também roda tudo pelo pre-commit. Quando um sensor falhar, leia a mensagem: ela diz o que corrigir e por quê.
 

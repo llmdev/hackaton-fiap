@@ -73,10 +73,10 @@ jobs:
           {
             echo '### Projetos afetados'
             echo ''
-            echo 'Lint, typecheck, testes e build rodam só nestes projetos:'
+            echo 'Lint (ESLint e Stylelint), typecheck, testes e build rodam só nestes projetos:'
             echo ''
             pnpm nx show projects --affected --exclude=mobile --json=false | sed 's/^/- `/; s/$/`/'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Lint, typecheck, testes e build dos projetos afetados
-        run: pnpm nx affected -t lint typecheck test build --exclude=mobile --outputStyle=static
+      - name: Lint (ESLint e Stylelint), typecheck, testes e build dos projetos afetados
+        run: pnpm nx affected -t lint lint-styles typecheck test build --exclude=mobile --outputStyle=static

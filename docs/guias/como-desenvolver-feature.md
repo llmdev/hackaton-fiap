@@ -30,7 +30,7 @@ Siga as camadas do [ADR-0012](../adr/0012-clean-architecture-com-nucleo-em-libs-
 1. **Domínio:** entidades, objetos de valor e regras em `libs/core/src/domain`, com testes unitários cobrindo cada critério de aceitação; o nome do teste cita o id do critério (ex.: `it('CA-001-06: …')`). Regra violada → `DomainError` com `code` estável.
 2. **Aplicação:** caso de uso em `libs/core/src/application/<contexto>/`, recebendo as portas (interfaces) que precisa por injeção. Teste com implementações em memória das portas.
 3. **Contratos:** schemas Zod de entrada e saída em `libs/contracts`.
-4. **Adaptadores:** implementação das portas em `apps/web/src/server/infrastructure`; montagem do caso de uso em `apps/web/src/server`; Route Handler em `apps/web/src/app/api` que valida com o schema, chama o caso de uso e converte o resultado ou o `DomainError` em resposta.
+4. **Adaptadores:** implementação das portas em `apps/web/src/server/infrastructure`; montagem do caso de uso em `apps/web/src/server`; Route Handler em `apps/web/app/api` que valida com o schema, chama o caso de uso e converte o resultado ou o `DomainError` em resposta.
 5. **Cliente:** função em `libs/api-client`.
 6. **UI web e mobile:** primeiro use a skill `frontend-design` ([ADR-0013](../adr/0013-interfaces-com-a-skill-frontend-design.md)) para o plano de design (tokens do DS escolhidos, layout, hierarquia, textos e estados vazios/erro); depois implemente os componentes reutilizáveis em `libs/ui-web` e `libs/ui-mobile` ([ADR-0014](../adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)), só com tokens de `libs/design-tokens`, componha as telas nos apps e critique o resultado.
 

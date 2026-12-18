@@ -4,6 +4,8 @@
 - **Data:** 2026-12-14
 - **Decisores:** time (decidiu no grilling e aceitou em 2026-12-14), redigido por agente
 
+> No web, o roteador do App Router fica em `apps/web/app`, e não em `src/app`, porque `src/pages` colide com o Pages Router do Next.js ([ADR-0025](0025-roteador-do-web-na-raiz-do-projeto.md)).
+
 ## Contexto
 
 Os [requisitos](../requisitos/visao-do-produto-e-requisitos.md) pedem Clean Architecture e "modularização (feature sliced design)". O [ADR-0012](0012-clean-architecture-com-nucleo-em-libs-core.md) já põe entidades, regras e casos de uso em `libs/core`. O Feature-Sliced Design (FSD) também tem uma camada `entities`. Sem uma regra, as regras de negócio poderiam acabar duplicadas nas telas.

@@ -1,0 +1,8 @@
+// Componentes React DOM do design system Rotininha (ADR-0014). Só tokens de @rotininha/design-tokens,
+// via variáveis CSS (`var(--primary)`), que o app injeta com `toCss()`.
+export { Icon, iconNames, type IconName, type IconProps, type IconSize } from './lib/icon/icon.tsx';
+export { Logo, type LogoProps } from './lib/logo/logo.tsx';
+export { Button, buttonClassName, type ButtonClassOptions, type ButtonProps, type ButtonSize, type ButtonVariant } from './lib/button/button.tsx';
+export { TextField, type TextFieldProps } from './lib/text-field/text-field.tsx';
+export { Notice, type NoticeProps, type NoticeTone } from './lib/notice/notice.tsx';
+export { Card, type CardProps } from './lib/card/card.tsx';

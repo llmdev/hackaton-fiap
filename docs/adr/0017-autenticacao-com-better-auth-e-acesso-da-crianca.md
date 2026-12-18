@@ -4,6 +4,8 @@
 - **Data:** 2026-12-14
 - **Decisores:** time (decidiu no grilling e aceitou em 2026-12-14), redigido por agente
 
+> Os Route Handlers ficam em `apps/web/app/api` desde o [ADR-0025](0025-roteador-do-web-na-raiz-do-projeto.md).
+
 ## Contexto
 
 A autenticação estava em "Decisões em aberto". Os [requisitos](../requisitos/visao-do-produto-e-requisitos.md) pedem:

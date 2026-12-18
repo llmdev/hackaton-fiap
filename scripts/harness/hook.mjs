@@ -87,6 +87,15 @@ function postEdit(input) {
     return;
   }
 
+  // Cor literal em CSS (Stylelint, ADR-0005/0010): só variáveis do design system.
+  if (rel.endsWith('.css') && hasWorkspace()) {
+    const styles = run('pnpm', ['exec', 'stylelint', '--allow-empty-input', `"${rel}"`]);
+    if (!styles.ok) {
+      fail(`Stylelint falhou em ${rel}. Use as variáveis do design system, sem desabilitar regras (AGENTS.md, seção 2):`, tail(styles.output));
+    }
+    return;
+  }
+
   if (/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(rel) && hasWorkspace() && !rel.startsWith('scripts/harness/')) {
     const lint = run('pnpm', ['exec', 'eslint', '--no-warn-ignored', `"${rel}"`]);
     if (!lint.ok) {
@@ -102,7 +111,7 @@ function stop(input) {
   nxSensors('Corrija antes de encerrar o turno');
 }
 
-// Lint, typecheck e testes do que mudou desde o último commit (ou de tudo, se ainda não há commit).
+// Lint (ESLint e Stylelint), typecheck e testes do que mudou desde o último commit (ou de tudo, se ainda não há commit).
 function nxSensors(action) {
   if (!hasWorkspace()) return;
   // Mantém as referências de projeto do TypeScript em dia (geradas a partir dos imports).
@@ -110,9 +119,9 @@ function nxSensors(action) {
   if (!sync.ok) fail('`nx sync` falhou. Rode `pnpm nx sync` e corrija o erro:', tail(sync.output));
 
   const scope = hasGitHead() ? ['affected', '--base=HEAD'] : ['run-many'];
-  const r = run('pnpm', ['nx', ...scope, '-t', 'lint', 'typecheck', 'test', '--outputStyle=static']);
+  const r = run('pnpm', ['nx', ...scope, '-t', 'lint', 'lint-styles', 'typecheck', 'test', '--outputStyle=static']);
   if (!r.ok) {
-    fail(`Sensores do Nx falharam (lint, typecheck ou testes). ${action}. Não desabilite regras nem pule testes (AGENTS.md, seção 2):`, tail(r.output, 120));
+    fail(`Sensores do Nx falharam (lint, lint-styles, typecheck ou testes). ${action}. Não desabilite regras nem pule testes (AGENTS.md, seção 2):`, tail(r.output, 120));
   }
 }
 
