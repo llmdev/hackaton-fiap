@@ -14,7 +14,7 @@ Convenções que valem para todo o monorepo. As que puderem ser verificadas por 
 ## Core (Clean Architecture, [ADR-0012](../adr/0012-clean-architecture-com-nucleo-em-libs-core.md))
 
 - `libs/core` só tem imports relativos: nada de pacotes externos, `node:*` ou outras libs. `src/domain` não importa `src/application`.
-- Organize por contexto de negócio dentro de cada camada: `src/domain/<contexto>/`, `src/application/<contexto>/`.
+- Organize por contexto de negócio e, dentro dele, por papel ([ADR-0024](../adr/0024-pastas-por-papel-dentro-do-libs-core.md)): `domain/<contexto>/entities` e `domain/<contexto>/rules`; `application/<contexto>/ports` (uma porta por arquivo) e `application/<contexto>/use-cases` (um caso de uso por arquivo); portas comuns em `application/ports`; implementações em memória em `adapters/in-memory`, usadas só nos `.spec.ts`.
 - Funções puras sempre que possível; datas e horários recebidos como parâmetro ou por uma porta `Clock` (nada de `new Date()` escondido em regra de negócio), para que os testes sejam determinísticos.
 - Erros de domínio são `DomainError` com `code` estável (`<contexto>.<regra>`), não strings soltas. A tradução para HTTP ou texto de UI acontece nos adaptadores.
 - Casos de uso recebem as dependências (portas) por parâmetro; nunca instanciam repositórios.

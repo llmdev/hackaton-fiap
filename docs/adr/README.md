@@ -29,3 +29,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0021](0021-erros-problem-json-e-atualizacao-por-polling.md) | Erros da API em problem+json e atualização por polling | Aceita |
 | [0022](0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Preferências de acessibilidade persistidas por criança no servidor | Aceita |
 | [0023](0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Ferramentas da camada de apresentação e sensores para começar a codar | Aceita |
+| [0024](0024-pastas-por-papel-dentro-do-libs-core.md) | Pastas por papel dentro do libs/core | Aceita |
