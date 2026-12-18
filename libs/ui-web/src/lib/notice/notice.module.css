@@ -1,0 +1,52 @@
+/* Aviso do design system: fundo *-soft, texto ink e ícone e borda no tom. Borda de 1.5px como no CSS do DS. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-md);
+}
+
+.icon {
+  margin-top: calc(var(--space-1) / 2);
+}
+
+.body {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--space-1);
+  color: var(--ink);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--type-title-3-size);
+  font-weight: var(--type-title-2-weight);
+  line-height: var(--type-title-3-line-height);
+}
+
+.action {
+  align-self: center;
+}
+
+.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.attention {
+  background: var(--attention-soft);
+  color: var(--attention);
+}
+
+.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

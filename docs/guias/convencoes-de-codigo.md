@@ -22,7 +22,7 @@ Convenções que valem para todo o monorepo. As que puderem ser verificadas por 
 
 ## API
 
-- Um Route Handler por recurso, em `apps/web/src/app/api/<recurso>/route.ts`.
+- Um Route Handler por recurso, em `apps/web/app/api/<recurso>/route.ts`.
 - Toda entrada é validada com `schema.safeParse` de `libs/contracts`; resposta de erro com formato padronizado (a definir em ADR quando a primeira rota for criada).
 
 ## UI

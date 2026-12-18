@@ -41,3 +41,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** nenhum guide dizia onde estava a fonte dos tokens, e nenhum sensor comparava o código com ela.
 - **Guide criado ou ajustado:** [ADR-0011](../adr/0011-tokens-gerados-do-design-system-rotininha.md) e [convenções de código](../guias/convencoes-de-codigo.md). **Regra:** antes de inventar um valor de produto (cor, texto, regra), pergunte se já existe uma fonte.
 - **Sensor criado ou ajustado:** `tokens.spec.ts` falha se `generated.ts` divergir do `tokens.json` ou se algum par de cor perder contraste.
+
+## 2026-12-17 — ADR prescreveu uma estrutura que o framework não aceita
+
+- **O que aconteceu:** os ADRs 0019 e 0023 puseram a camada `pages` do FSD em `apps/web/src/pages` com o roteador em `src/app`. O Next.js trata `src/pages` como Pages Router: cada slice viraria rota. Só apareceu ao planejar a primeira tela, lendo o código do Next instalado.
+- **Por que o harness não pegou:** nenhum ADR exige conferir a decisão de pastas contra a versão instalada do framework, e ainda não havia tela para o build quebrar.
+- **Guide criado ou ajustado:** [ADR-0025](../adr/0025-roteador-do-web-na-raiz-do-projeto.md) (roteador em `apps/web/app`, `apps/web/pages` vazia) e o README dessa pasta. **Regra:** decisão de estrutura de pastas de um framework é conferida na documentação ou no código da versão instalada antes de virar ADR.
+- **Sensor criado ou ajustado:** `boundaries/no-unknown-files` e `boundaries/dependencies` no lint do web, com testes negativos; o build do Next.js no pre-commit e no CI falha se `pages/` e `app/` se separarem.

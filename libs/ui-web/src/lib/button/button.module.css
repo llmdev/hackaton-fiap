@@ -1,0 +1,93 @@
+/* Botão do design system Rotininha. Só tokens (ADR-0005); a borda de 2px segue o CSS do DS, que não tem token de espessura. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.secondary {
+  background: var(--surface);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+
+.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.quiet:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+
+.help {
+  background: var(--info-soft);
+  border-color: var(--info);
+  color: var(--info);
+}
+
+.help:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+/* O sm só fica mais compacto na largura e no texto: a altura mínima continua --target-min (guia do DS, seção 6). */
+.sm {
+  padding: 0 var(--space-4);
+  font-size: var(--type-caption-size);
+}
+
+.md {
+  padding: 0 var(--space-5);
+}
+
+.kid {
+  min-height: var(--target-kid);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-lg);
+  font-size: var(--type-title-3-size);
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}

@@ -4,6 +4,8 @@
 - **Data:** 2026-12-10
 - **Decisores:** time do Rotininha
 
+> Os Route Handlers ficam em `apps/web/app/api` desde o [ADR-0025](0025-roteador-do-web-na-raiz-do-projeto.md).
+
 ## Contexto
 
 Precisamos de um app web e de um backend. O app mobile também consome esse backend. Ter um só app Next.js para as duas funções reduz a infraestrutura de um projeto de hackaton.

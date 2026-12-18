@@ -22,10 +22,12 @@
       "@/*": ["./src/*"]
     },
     "outDir": "dist",
-    "rootDir": "src",
+    "rootDir": ".",
     "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
   },
   "include": [
+    "app/**/*.ts",
+    "app/**/*.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
     "src/**/*.js",
@@ -46,17 +48,25 @@
     ".next",
     "eslint.config.js",
     "eslint.config.cjs",
-    "eslint.config.mjs"
+    "eslint.config.mjs",
+    "src/**/*.spec.tsx",
+    "src/**/*.test.tsx",
+    "sensors/**",
+    "vitest.config.mts",
+    "src/test-setup.ts"
   ],
   "references": [
+    {
+      "path": "../../libs/ui-web"
+    },
     {
       "path": "../../libs/core"
     },
     {
-      "path": "../../libs/contracts"
+      "path": "../../libs/design-tokens"
     },
     {
-      "path": "../../libs/design-tokens"
+      "path": "../../libs/contracts"
     }
   ]
 }
