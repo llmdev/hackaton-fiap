@@ -69,14 +69,18 @@ jobs:
       - name: Projetos afetados por este PR
         run: |
           echo "Projetos que mudaram desde a base ($NX_BASE) ou dependem de algo que mudou:"
-          pnpm nx show projects --affected --exclude=mobile --json=false | sed 's/^/  - /'
+          pnpm nx show projects --affected --json=false | sed 's/^/  - /'
           {
             echo '### Projetos afetados'
             echo ''
-            echo 'Lint (ESLint e Stylelint), typecheck, testes e build rodam só nestes projetos:'
+          echo 'Lint (ESLint e Stylelint), typecheck, testes e build rodam só nestes projetos (o build do mobile, que é o EAS na nuvem, fica de fora):'
             echo ''
-            pnpm nx show projects --affected --exclude=mobile --json=false | sed 's/^/- `/; s/$/`/'
+            pnpm nx show projects --affected --json=false | sed 's/^/- `/; s/$/`/'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Lint (ESLint e Stylelint), typecheck, testes e build dos projetos afetados
-        run: pnpm nx affected -t lint lint-styles typecheck test build --exclude=mobile --outputStyle=static
+      - name: Lint (ESLint e Stylelint), typecheck e testes dos projetos afetados
+        run: pnpm nx affected -t lint lint-styles typecheck test --outputStyle=static
+
+      # O build do mobile é o EAS na nuvem (ADR-0020), por isso só ele fica de fora.
+      - name: Build dos projetos afetados
+        run: pnpm nx affected -t build --exclude=mobile --outputStyle=static

@@ -90,14 +90,16 @@ apps/
     src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web (vazia)
     src/server/        raiz de composição: monta os casos de uso do core com os adaptadores (a criar)
     src/server/infrastructure/  implementações das portas: schema Drizzle, repositórios, relógio etc. (a criar)
-  mobile/              Expo / React Native
-    src/app/           roteador do Expo Router: rotas só compõem pages (hoje só App.tsx; Expo Router entra na 1ª tela, ADR-0023)
-    src/providers/     camada app do FSD; hoje o tema está em src/theme/ e muda para cá na 1ª tela
-    src/pages/, src/widgets/, src/features/, src/entities/, src/shared/
+  mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
+    src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
+    src/providers/     camada app do FSD: AppProviders (área segura, tema do DS, status bar) e registro das fontes (expo-font)
+    src/pages/         FSD: uma tela por slice (hoje home, tela de exemplo)
+    src/widgets/       FSD: blocos grandes de uma tela (hoje app-header: cabeçalho com menu hambúrguer e gaveta de navegação)
+    src/features/, src/entities/, src/shared/
                        mesmas camadas do FSD do web; features chamam a API pelo api-client (a criar)
 libs/
   ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web): Button, TextField, Notice, Card, Icon, Logo
-  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile) (a criar)
+  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
     src/domain/        <contexto>/entities e <contexto>/rules; shared/ com DomainError (ADR-0024)
@@ -124,7 +126,7 @@ Impostas pela regra `@nx/enforce-module-boundaries` via tags. Um import fora des
 | `apps/mobile` | `scope:mobile`, `type:app` | `scope:shared` |
 | `libs/design-tokens` | `scope:shared`, `type:tokens` | nada |
 | `libs/ui-web` | `scope:web`, `type:ui` | `type:tokens` |
-| `libs/ui-mobile` *(a criar)* | `scope:mobile`, `type:ui` | `type:tokens` |
+| `libs/ui-mobile` | `scope:mobile`, `type:ui` | `type:tokens` |
 | `libs/core` | `scope:shared`, `type:core` | nada (nem pacotes externos) |
 | `libs/contracts` | `scope:shared`, `type:contracts` | `type:core` |
 | `libs/api-client` | `scope:shared`, `type:api-client` | `type:contracts`, `type:core` |
@@ -153,7 +155,7 @@ A UI de cada app segue o FSD ([ADR-0019](adr/0019-feature-sliced-design-na-ui-do
 - Uma *slice* não importa outra da mesma camada (ex.: `features/confirmar-tarefa` não importa `features/pedir-troca`).
 - O roteador do framework só compõe `pages` (e usa `providers` no layout raiz). No web ele fica em `apps/web/app`, fora do `src` ([ADR-0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md)); no mobile, em `src/app`.
 - `src/server` (raiz de composição) pode ser importado pelo roteador (Route Handlers) e por `features` (Server Actions).
-- Sensor: `eslint-plugin-boundaries` no lint de cada app. No web, as regras ficam em `apps/web/eslint.config.mjs` e os testes negativos em `apps/web/sensors/fsd-boundaries.spec.ts`; todo arquivo de `app/` e `src/` precisa pertencer a uma camada.
+- Sensor: `eslint-plugin-boundaries` no lint de cada app. No web, as regras ficam em `apps/web/eslint.config.mjs` e os testes negativos em `apps/web/sensors/fsd-boundaries.spec.ts`; todo arquivo de `app/` e `src/` precisa pertencer a uma camada. No mobile, as regras ficam em `apps/mobile/eslint.config.mjs` e o teste negativo em `apps/mobile/src/fsd-boundaries.spec.ts`.
 - Estilos usam apenas tokens de `libs/design-tokens` ([ADR-0005](adr/0005-design-system-somente-tokens-compartilhados.md)). Os valores vêm do design system Rotininha e nunca são editados à mão ([ADR-0011](adr/0011-tokens-gerados-do-design-system-rotininha.md)). No CSS, o Stylelint (`stylelint.config.mjs`) barra cor hex, por nome e funções de cor; a única medida literal aceita é a espessura de borda (1.5px e 2px, como no CSS do DS, que não tem token para isso) e o ponto de quebra das media queries.
 
 ## Fluxo de dados

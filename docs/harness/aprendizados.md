@@ -48,3 +48,24 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** nenhum ADR exige conferir a decisão de pastas contra a versão instalada do framework, e ainda não havia tela para o build quebrar.
 - **Guide criado ou ajustado:** [ADR-0025](../adr/0025-roteador-do-web-na-raiz-do-projeto.md) (roteador em `apps/web/app`, `apps/web/pages` vazia) e o README dessa pasta. **Regra:** decisão de estrutura de pastas de um framework é conferida na documentação ou no código da versão instalada antes de virar ADR.
 - **Sensor criado ou ajustado:** `boundaries/no-unknown-files` e `boundaries/dependencies` no lint do web, com testes negativos; o build do Next.js no pre-commit e no CI falha se `pages/` e `app/` se separarem.
+
+## 2026-12-17 — Sensor do FSD verde no teste, mas sem checar slices
+
+- **O que aconteceu:** o teste negativo do `eslint-plugin-boundaries` (import entre duas slices de `widgets`) passava sem erro quando rodava dentro do Vitest, embora o `nx lint` e o hook pegassem a mesma violação. A causa é o `NODE_PATH` que o pnpm passa para o Vitest (com `node_modules/.pnpm/node_modules`): com ele, o plugin ignora a captura da slice (`{{ from.element.captured.slice }}`) e libera o import.
+- **Por que o harness não pegou:** o sensor não estava quebrado; o teste dele é que rodava num ambiente diferente do lint de verdade. Sem o teste negativo, a regra das slices teria sido marcada como ativa sem prova.
+- **Guide criado ou ajustado:** comentário em `apps/mobile/src/fsd-boundaries.spec.ts`. **Regra:** o teste negativo de um sensor roda a ferramenta como o harness roda (processo e ambiente próprios), não importada no processo de teste.
+- **Sensor criado ou ajustado:** o teste executa o ESLint num processo Node à parte, com o ambiente limpo. Também: o `vitest-native` exige `@babel/core` 7; com o Babel 8 ele falha logo ao carregar o React Native.
+
+## 2026-12-17 — CI pulava lint, typecheck e testes do mobile
+
+- **O que aconteceu:** para não rodar o `build` do mobile (que é o EAS na nuvem), o CI usava `--exclude=mobile` no mesmo comando de `lint typecheck test build`, e assim tirava o app mobile de todos os sensores. Enquanto o mobile não tinha testes, ninguém notou.
+- **Por que o harness não pegou:** a exclusão valia para o projeto inteiro, não só para o alvo `build`, e o resumo do CI também escondia o mobile da lista de afetados.
+- **Guide criado ou ajustado:** comentário no `.github/workflows/ci.yml`.
+- **Sensor criado ou ajustado:** o CI roda `lint typecheck test` em todos os afetados e só o `build` com `--exclude=mobile`, como o pre-commit (`scripts/harness/hook.mjs`).
+
+## 2026-12-17 — Typecheck dependia de um pacote instalado por acaso
+
+- **O que aconteceu:** ao remover o `jest-expo` (sem uso no mobile), o typecheck dos testes da `ui-web` quebrou: `HTMLElement` sem `querySelector`. Os tipos do DOM chegavam pelo `@types/jsdom`, que vinha junto com o `jest-expo`, e não pelo `tsconfig` da lib, que só declarava `es2022`.
+- **Por que o harness não pegou:** o typecheck passava; ninguém conferia de onde vinham os tipos globais.
+- **Guide criado ou ajustado:** `libs/ui-web/tsconfig.spec.json` declara `dom` e `dom.iterable` no `lib`. **Regra:** um projeto declara no próprio `tsconfig` as bibliotecas de tipos globais que usa.
+- **Sensor criado ou ajustado:** nenhum novo; o typecheck do afetado no CI pegou a quebra ao juntar as branches.

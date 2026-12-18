@@ -40,7 +40,7 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | ESLint no arquivo editado | computacional | hook pós-edição | ✅ |
 | Fronteiras de módulo e imports proibidos em libs compartilhadas | computacional | lint (todos os momentos) | ✅ |
 | Camadas do core: `domain` não importa `application`; core sem imports externos | computacional | lint de `libs/core` | ✅ |
-| Libs de UI (`type:ui`) só importam tokens e não importam `next`/`expo-router` (ADR-0014) | computacional | lint | ✅ na `ui-web`, com teste negativo em `libs/ui-web/src/sensors/module-boundaries.spec.ts`; 🕓 na `ui-mobile` |
+| Libs de UI (`type:ui`) só importam tokens e não importam `next`/`expo-router` (ADR-0014) | computacional | lint | ✅ na `ui-web`, com teste negativo em `libs/ui-web/src/sensors/module-boundaries.spec.ts`; ✅ na `ui-mobile` (teste negativo manual em 2026-12-17: import de `expo-router` e do app barrados) |
 | Cores literais em TS/TSX fora de `design-tokens` | computacional | lint | ✅ |
 | Cores literais em arquivos `.css` (Stylelint: hex, nome e funções de cor; `stylelint.config.mjs`) | computacional | hook pós-edição em `.css`, target `lint-styles` (fim de turno, pre-commit, CI) | ✅ teste negativo em `apps/web/sensors/stylelint.spec.ts` |
 | Tokens gerados em dia com o `tokens.json` do design system | computacional | testes de `design-tokens` | ✅ |
@@ -50,8 +50,8 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Testes unitários (Vitest nas libs) | computacional | fim de turno, pre-commit, CI | ✅ |
 | Cobertura mínima do `libs/core` (90% linhas, funções e statements; 85% branches) (ADR-0023) | computacional | testes do core | ✅ |
 | Critério de aceitação ligado a teste: `check-acceptance` (ADR-0023) | computacional | edição de spec, fim de turno, pre-commit, CI | ✅ |
-| Camadas do FSD nos apps com `eslint-plugin-boundaries` (ADR-0019, ADR-0023, ADR-0025): camada só importa as de baixo, slice não importa irmã, arquivo fora das camadas falha | computacional | lint | ✅ no web (`apps/web/eslint.config.mjs`, testes negativos em `apps/web/sensors/fsd-boundaries.spec.ts`); 🕓 no mobile |
-| Testes de componente com Testing Library + Vitest (ADR-0023) | computacional | fim de turno, pre-commit, CI | ✅ no web e na `ui-web` (jsdom); 🕓 no mobile |
+| Camadas do FSD nos apps com `eslint-plugin-boundaries` (ADR-0019, ADR-0023, ADR-0025): camada só importa as de baixo, slice não importa irmã, arquivo fora das camadas falha | computacional | lint | ✅ no web (`apps/web/eslint.config.mjs`, testes negativos em `apps/web/sensors/fsd-boundaries.spec.ts`) e no mobile (`apps/mobile/eslint.config.mjs`, teste negativo em `apps/mobile/src/fsd-boundaries.spec.ts`) |
+| Testes de componente com Testing Library + Vitest (ADR-0023) | computacional | fim de turno, pre-commit, CI | ✅ no web e na `ui-web` (jsdom); ✅ no mobile e na `ui-mobile` (`@testing-library/react-native` sobre o React Native real, com o plugin `vitest-native`) |
 | Testes de integração contra Postgres em Docker: isolamento por família (ADR-0016, ADR-0023) | computacional | CI, local sob demanda | 🕓 entra com o 1º repositório |
 | Referências de projeto TS em dia (`nx sync`) | computacional | fim de turno, pre-commit | ✅ |
 | Teste de contrato: todo Route Handler valida com `contracts` | computacional | lint ou teste estrutural | 🕓 |
