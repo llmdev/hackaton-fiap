@@ -1,11 +1,14 @@
-import { addGuardian, type Family } from '../../domain/family/family.ts';
-import { isValidInviteCode, normalizeInviteCode, useInvite } from '../../domain/family/invite.ts';
-import { DomainError } from '../../domain/shared/domain-error.ts';
-import type { Clock } from '../ports/clock.ts';
-import type { IdGenerator } from '../ports/id-generator.ts';
+import { addGuardian, type Family } from '../../../domain/family/entities/family.ts';
+import { isValidInviteCode, normalizeInviteCode, useInvite } from '../../../domain/family/entities/invite.ts';
+import { DomainError } from '../../../domain/shared/domain-error.ts';
+import type { Clock } from '../../ports/clock.ts';
+import type { IdGenerator } from '../../ports/id-generator.ts';
 import { assertHasNoFamily } from './create-family.ts';
 import { loadFamily } from './load-family.ts';
-import type { AuthenticatedPerson, FamilyHistoryRepository, FamilyRepository, InviteRepository } from './ports.ts';
+import type { AuthenticatedPerson } from './authenticated-person.ts';
+import type { FamilyHistoryRepository } from '../ports/family-history-repository.ts';
+import type { FamilyRepository } from '../ports/family-repository.ts';
+import type { InviteRepository } from '../ports/invite-repository.ts';
 
 export interface AcceptInviteDeps {
   readonly families: FamilyRepository;

@@ -1,10 +1,11 @@
-import type { Actor } from '../../domain/access/actor.ts';
-import { assertGuardianOfFamily } from '../../domain/access/permissions.ts';
-import { findGuardian, removeGuardian, type Family } from '../../domain/family/family.ts';
-import type { Clock } from '../ports/clock.ts';
-import type { IdGenerator } from '../ports/id-generator.ts';
+import type { Actor } from '../../../domain/access/entities/actor.ts';
+import { assertGuardianOfFamily } from '../../../domain/access/rules/permissions.ts';
+import { findGuardian, removeGuardian, type Family } from '../../../domain/family/entities/family.ts';
+import type { Clock } from '../../ports/clock.ts';
+import type { IdGenerator } from '../../ports/id-generator.ts';
 import { loadFamily } from './load-family.ts';
-import type { FamilyHistoryRepository, FamilyRepository } from './ports.ts';
+import type { FamilyHistoryRepository } from '../ports/family-history-repository.ts';
+import type { FamilyRepository } from '../ports/family-repository.ts';
 
 export interface RemoveGuardianDeps {
   readonly families: FamilyRepository;

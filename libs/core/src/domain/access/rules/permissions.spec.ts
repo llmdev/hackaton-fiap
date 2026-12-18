@@ -1,5 +1,5 @@
-import { DomainError } from '../shared/domain-error.ts';
-import type { Actor } from './actor.ts';
+import { DomainError } from '../../shared/domain-error.ts';
+import type { Actor } from '../entities/actor.ts';
 import { assertCanManage, assertGuardianOfFamily, assertSameFamily, type ManagedResource } from './permissions.ts';
 
 const child: Actor = { role: 'crianca', id: 'child-1', familyId: 'family-a' };

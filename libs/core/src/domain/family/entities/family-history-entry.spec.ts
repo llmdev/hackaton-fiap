@@ -1,5 +1,5 @@
-import type { FamilyHistoryEntry } from './history.ts';
-import { sortHistory } from './history.ts';
+import type { FamilyHistoryEntry } from './family-history-entry.ts';
+import { sortHistory } from './family-history-entry.ts';
 
 function entry(id: string, iso: string): FamilyHistoryEntry {
   return {

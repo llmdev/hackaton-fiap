@@ -1,4 +1,4 @@
-import { DomainError } from '../shared/domain-error.ts';
+import { DomainError } from '../../shared/domain-error.ts';
 import { addGuardian, createFamily, findGuardian, hasGuardian, removeGuardian } from './family.ts';
 
 const now = new Date('2027-01-10T12:00:00.000Z');

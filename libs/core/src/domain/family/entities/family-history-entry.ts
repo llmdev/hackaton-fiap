@@ -1,4 +1,4 @@
-import type { ActorRole } from '../access/actor.ts';
+import type { ActorRole } from '../../access/entities/actor.ts';
 
 /** Ações da Família que ficam no histórico. */
 export type FamilyHistoryAction = 'family.created' | 'invite.created' | 'guardian.joined' | 'guardian.removed';

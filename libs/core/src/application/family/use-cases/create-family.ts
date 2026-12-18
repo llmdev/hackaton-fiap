@@ -1,8 +1,10 @@
-import { createFamily, type Family } from '../../domain/family/family.ts';
-import { DomainError } from '../../domain/shared/domain-error.ts';
-import type { Clock } from '../ports/clock.ts';
-import type { IdGenerator } from '../ports/id-generator.ts';
-import type { AuthenticatedPerson, FamilyHistoryRepository, FamilyRepository } from './ports.ts';
+import { createFamily, type Family } from '../../../domain/family/entities/family.ts';
+import { DomainError } from '../../../domain/shared/domain-error.ts';
+import type { Clock } from '../../ports/clock.ts';
+import type { IdGenerator } from '../../ports/id-generator.ts';
+import type { AuthenticatedPerson } from './authenticated-person.ts';
+import type { FamilyHistoryRepository } from '../ports/family-history-repository.ts';
+import type { FamilyRepository } from '../ports/family-repository.ts';
 
 export interface CreateFamilyDeps {
   readonly families: FamilyRepository;

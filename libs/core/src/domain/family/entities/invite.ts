@@ -1,4 +1,4 @@
-import { DomainError } from '../shared/domain-error.ts';
+import { DomainError } from '../../shared/domain-error.ts';
 
 /** Símbolos do código: sem O, 0, I, 1 e L, que se confundem ao ditar ou copiar. */
 export const INVITE_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

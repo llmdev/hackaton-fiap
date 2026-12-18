@@ -1,7 +1,7 @@
-import type { Actor } from '../../domain/access/actor.ts';
-import { assertGuardianOfFamily } from '../../domain/access/permissions.ts';
-import { sortHistory, type FamilyHistoryEntry } from '../../domain/family/history.ts';
-import type { FamilyHistoryRepository } from './ports.ts';
+import type { Actor } from '../../../domain/access/entities/actor.ts';
+import { assertGuardianOfFamily } from '../../../domain/access/rules/permissions.ts';
+import { sortHistory, type FamilyHistoryEntry } from '../../../domain/family/entities/family-history-entry.ts';
+import type { FamilyHistoryRepository } from '../ports/family-history-repository.ts';
 
 export interface ListFamilyHistoryDeps {
   readonly history: FamilyHistoryRepository;

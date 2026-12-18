@@ -1,4 +1,4 @@
-import { DomainError } from '../shared/domain-error.ts';
+import { DomainError } from '../../shared/domain-error.ts';
 
 /**
  * Responsável de uma Família. Não há campo de administrador ou de criador:

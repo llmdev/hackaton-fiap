@@ -54,6 +54,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Design system | Só tokens compartilhados; componentes por plataforma | [0005](adr/0005-design-system-somente-tokens-compartilhados.md) | Aceita |
 | Origem dos tokens | Gerados do `tokens.json` do design system Rotininha (artifact no claude.ai), 8 temas | [0011](adr/0011-tokens-gerados-do-design-system-rotininha.md) | Aceita |
 | Arquitetura | Clean Architecture; núcleo de negócio em `libs/core` (`domain` + `application`) | [0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md) | Aceita |
+| Pastas do core | Por contexto e, dentro dele, por papel: `entities`, `rules`, `ports`, `use-cases`, `adapters/in-memory` | [0024](adr/0024-pastas-por-papel-dentro-do-libs-core.md) | Aceita |
 | Linguagem e pacotes | TypeScript strict, pnpm, Node 24 | [0008](adr/0008-typescript-strict-e-pnpm.md) | Aceita |
 | Testes unitários | Vitest nas libs | [0009](adr/0009-vitest-para-testes-unitarios.md) | Aceita |
 | Estilização | CSS Modules + variáveis CSS (web), StyleSheet (mobile) | [0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) | Aceita |
@@ -95,8 +96,9 @@ libs/
   ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile) (a criar)
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
-    src/domain/        entidades, objetos de valor, regras e erros de domínio
-    src/application/   casos de uso e portas
+    src/domain/        <contexto>/entities e <contexto>/rules; shared/ com DomainError (ADR-0024)
+    src/application/   ports/ comuns; <contexto>/ports e <contexto>/use-cases
+    src/adapters/      in-memory/: portas em memória para testes (adaptadores reais ficam no apps/web)
   contracts/           schemas Zod de request/response (adaptador HTTP)
   api-client/          cliente HTTP tipado (adaptador do mobile)
 docs/                  conhecimento do projeto (este diretório)
@@ -127,7 +129,7 @@ Regras adicionais:
 
 - `scope:web` e `scope:mobile` nunca importam um do outro.
 - Libs `scope:shared` não importam `react`, `react-native`, `next`, `expo` nem módulos de Node específicos de servidor.
-- Dentro de `libs/core`: `domain` não importa `application`, e nenhum arquivo importa algo não relativo (ESLint do próprio projeto).
+- Dentro de `libs/core`: `domain` não importa `application`, `domain` e `application` não importam `adapters` (exceto nos testes), e nenhum arquivo importa algo não relativo (ESLint do próprio projeto, [ADR-0024](adr/0024-pastas-por-papel-dentro-do-libs-core.md)).
 - Componentes não contêm regra de negócio; usam casos de uso (via Server Action ou API) ou regras puras do `core`.
 
 ### Camadas de apresentação: Feature-Sliced Design
