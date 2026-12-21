@@ -128,10 +128,10 @@ Fim do dia sem conclusão ──▶ Não realizada
 - [x] **CA-001-10** **Dado** uma criança que conclui 5 Ocorrências de Casa num dia, sem confirmação e sem ajuda, **quando** o domínio do dia é calculado, **então** ela ganha 2 pontos de domínio em Casa, não 10.
 - [x] **CA-001-11** **Dado** uma criança que pediu ajuda na única Ocorrência de Estudos do dia, **quando** a conclui, **então** recebe as sementes completas e 1 ponto de domínio em Estudos.
 - [x] **CA-001-12** **Dado** uma criança com 20 pontos de domínio, **quando** ganha mais 1, **então** sobe para Arbusto e recebe a conquista de subir de nível.
-- [ ] **CA-001-13** **Dado** saldo de 10 sementes, **quando** a criança pede uma Recompensa de 8, **então** 8 ficam reservadas e o saldo disponível vira 2.
-- [ ] **CA-001-14** **Dado** saldo disponível de 2, **quando** a criança pede uma Recompensa de 8, **então** o pedido é recusado por saldo insuficiente, com mensagem acolhedora.
-- [ ] **CA-001-15** **Dado** um Pedido de troca enviado duas vezes com a mesma chave de idempotência, **quando** processado, **então** existe um único pedido e uma única reserva.
-- [ ] **CA-001-16** **Dado** um Pedido de troca recusado, **quando** a recusa é registrada, **então** as sementes reservadas voltam ao saldo disponível.
+- [x] **CA-001-13** **Dado** saldo de 10 sementes, **quando** a criança pede uma Recompensa de 8, **então** 8 ficam reservadas e o saldo disponível vira 2.
+- [x] **CA-001-14** **Dado** saldo disponível de 2, **quando** a criança pede uma Recompensa de 8, **então** o pedido é recusado por saldo insuficiente, com mensagem acolhedora.
+- [x] **CA-001-15** **Dado** um Pedido de troca enviado duas vezes com a mesma chave de idempotência, **quando** processado, **então** existe um único pedido e uma única reserva.
+- [x] **CA-001-16** **Dado** um Pedido de troca recusado, **quando** a recusa é registrada, **então** as sementes reservadas voltam ao saldo disponível.
 - [x] **CA-001-17** **Dado** um ajuste de débito maior que o saldo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
 - [x] **CA-001-18** **Dado** um ajuste sem motivo, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
 - [x] **CA-001-19** **Dado** uma Escolha com 3 Tarefas, **quando** a criança escolhe uma, **então** só ela vira Ocorrência naquele dia e as outras não aparecem como Não realizadas.

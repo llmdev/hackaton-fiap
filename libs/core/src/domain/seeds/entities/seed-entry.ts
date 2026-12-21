@@ -42,21 +42,36 @@ export interface GiftSeedEntry extends SeedEntryBase {
   readonly seenAt: Date | null;
 }
 
+/**
+ * Débito de um Pedido de troca aprovado. Enquanto o pedido aguarda, as sementes ficam só reservadas (fora do
+ * saldo disponível, ver `availableSeeds`); a aprovação vira esta linha. Uma por Pedido (ver `exchangeSeedEntry`).
+ */
+export interface ExchangeSeedEntry extends SeedEntryBase {
+  readonly kind: 'exchange';
+  readonly exchangeRequestId: string;
+  readonly rewardName: string;
+  readonly seeds: number;
+  /** Id do Responsável que aprovou o Pedido. */
+  readonly by: string;
+}
+
 /** Uma linha do Livro de Sementes da criança. O livro só cresce: corrigir é lançar um Ajuste. */
-export type SeedEntry = OccurrenceSeedEntry | AdjustmentSeedEntry | GiftSeedEntry;
+export type SeedEntry = OccurrenceSeedEntry | AdjustmentSeedEntry | GiftSeedEntry | ExchangeSeedEntry;
 
 function fail(code: string, message: string): never {
   throw new DomainError(code, message);
 }
 
-/** Quanto uma linha muda o saldo: débito conta negativo, o resto positivo. */
+/** Quanto uma linha muda o saldo: débitos (Ajuste de débito e troca aprovada) contam negativo, o resto positivo. */
 export function seedDelta(entry: SeedEntry): number {
-  return entry.kind === 'adjustment' && entry.direction === 'debit' ? -entry.seeds : entry.seeds;
+  const debit = entry.kind === 'exchange' || (entry.kind === 'adjustment' && entry.direction === 'debit');
+  return debit ? -entry.seeds : entry.seeds;
 }
 
 /**
- * Saldo de sementes: a soma do livro. Nunca fica negativo, porque um débito maior que o saldo é recusado
- * (`createAdjustment`). A reserva dos Pedidos de troca sai do saldo disponível (issue #8).
+ * Saldo de sementes: a soma do livro. Nunca fica negativo, porque um débito maior que o saldo disponível é
+ * recusado (`createAdjustment`) e a troca só debita o que já estava reservado. O saldo disponível desconta
+ * as reservas dos Pedidos de troca que aguardam (`availableSeeds`).
  */
 export function seedBalance(entries: readonly SeedEntry[]): number {
   return entries.reduce((sum, entry) => sum + seedDelta(entry), 0);
@@ -81,7 +96,8 @@ export interface AdjustmentInput {
 
 /**
  * Registra um Ajuste. O motivo é obrigatório (o Ajuste corrige um engano, e o histórico diz qual), a
- * quantidade é um inteiro positivo e um débito nunca passa do saldo, para o saldo não ficar negativo.
+ * quantidade é um inteiro positivo e um débito nunca passa do saldo disponível (`balance`, já sem as
+ * reservas), para o saldo não ficar negativo quando a troca reservada for aprovada.
  */
 export function createAdjustment(input: AdjustmentInput, balance: number): AdjustmentSeedEntry {
   const reason = input.reason.trim();
