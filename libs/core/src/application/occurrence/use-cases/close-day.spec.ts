@@ -1,6 +1,8 @@
 import { ana, anaDay, mom } from '../../../adapters/in-memory/occurrence-scenario.ts';
 import { taskInput } from '../../../adapters/in-memory/task-scenario.ts';
 import { calendarDate } from '../../../domain/shared/calendar-date.ts';
+import type { SkillDayRepository } from '../../progress/ports/skill-day-repository.ts';
+import { skillLevelOf } from '../../progress/use-cases/reward-occurrence.ts';
 import { closeDayUseCase } from './close-day.ts';
 import { completeOccurrenceUseCase } from './complete-occurrence.ts';
 import { confirmOccurrenceUseCase } from './confirm-occurrence.ts';
@@ -8,6 +10,10 @@ import { startOccurrenceUseCase } from './occurrence-progress.ts';
 
 const today = calendarDate('2026-12-17');
 const close = { familyId: 'f1', childId: 'ana', date: today };
+const levels = async (skillDays: SkillDayRepository) => [
+  await skillLevelOf(skillDays, 'ana', 'home'),
+  await skillLevelOf(skillDays, 'ana', 'organization'),
+];
 
 async function dayWithFourTasks() {
   const deps = await anaDay([
@@ -16,7 +22,7 @@ async function dayWithFourTasks() {
     taskInput('Tomar banho', { confirmation: { kind: 'autonomous' } }),
     taskInput('Regar as plantas', { confirmation: { kind: 'autonomous' }, skill: 'organization' }),
   ]);
-  deps.skillLevels.set('ana', 'home', 2);
+  deps.skillDays.givePoints('ana', 'home', 7);
   await completeOccurrenceUseCase(deps, { actor: ana, taskId: 'id-1' });
   await completeOccurrenceUseCase(deps, { actor: ana, taskId: 'id-2' });
   await startOccurrenceUseCase(deps, { actor: ana, taskId: 'id-3' });
@@ -27,7 +33,7 @@ describe('encerrar o dia', () => {
   it('CA-001-08: Ocorrência Pendente no fim do dia vira Não realizada e o saldo e os níveis não mudam', async () => {
     const deps = await dayWithFourTasks();
     const balanceBefore = deps.seeds.balanceOf('ana');
-    const levelsBefore = [await deps.skillLevels.levelOf('ana', 'home'), await deps.skillLevels.levelOf('ana', 'organization')];
+    const levelsBefore = await levels(deps.skillDays);
     deps.clock.advanceDays(1);
 
     const closed = await closeDayUseCase(deps, close);
@@ -39,7 +45,7 @@ describe('encerrar o dia', () => {
       ['id-4', 'not-done'],
     ]);
     expect(deps.seeds.balanceOf('ana')).toBe(balanceBefore);
-    expect([await deps.skillLevels.levelOf('ana', 'home'), await deps.skillLevels.levelOf('ana', 'organization')]).toEqual(levelsBefore);
+    expect(await levels(deps.skillDays)).toEqual(levelsBefore);
     // Fica no histórico do dia.
     expect((await deps.occurrences.findById('id-4@2026-12-17'))?.status).toBe('not-done');
   });
