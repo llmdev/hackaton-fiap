@@ -2,9 +2,10 @@ import type { ActorRole } from '../../access/entities/actor.ts';
 import { type CalendarDate, toSaoPauloDate, toSaoPauloTime } from '../../shared/calendar-date.ts';
 import { DomainError } from '../../shared/domain-error.ts';
 import type { Skill } from '../../task/entities/skill.ts';
-import type { ConfirmationMode, Schedule, SkillLevel } from '../../task/entities/task.ts';
+import type { ConfirmationMode, Schedule, SkillLevel, TaskTiming } from '../../task/entities/task.ts';
 import type { PlannedOccurrence } from '../../task/rules/occurrence-schedule.ts';
 import { needsConfirmation } from '../rules/confirmation-rule.ts';
+import { assertMinimumTimeReached } from './occurrence-timing.ts';
 
 /**
  * Estados da Ocorrência (spec 001):
@@ -41,7 +42,9 @@ export type OccurrenceEventKind =
   | 'submitted-for-confirmation'
   | 'confirmed'
   | 'review-requested'
-  | 'not-done';
+  | 'not-done'
+  | 'focus-extended'
+  | 'time-up';
 
 /** Uma linha do histórico da Ocorrência: o quê, quando e quem. */
 export interface OccurrenceEvent {
@@ -67,6 +70,8 @@ export interface Occurrence {
   readonly seeds: number;
   readonly confirmation: ConfirmationMode;
   readonly schedule: Schedule | null;
+  /** Tempo da tarefa do dia; o relógio em si é calculado do histórico (ver `occurrence-timing.ts`). */
+  readonly timing: TaskTiming;
   readonly status: OccurrenceStatus;
   /** Quantas vezes a criança concluiu. Muda a cada conclusão; separa um ciclo de confirmação do seguinte. */
   readonly attempt: number;
@@ -115,6 +120,7 @@ export function openOccurrence(planned: PlannedOccurrence, familyId: string): Oc
     seeds: definition.seeds,
     confirmation: definition.confirmation,
     schedule: definition.schedule,
+    timing: definition.timing,
     status: 'pending',
     attempt: 0,
     reviewComment: null,
@@ -168,6 +174,7 @@ export interface CompleteParams {
 /**
  * Concluir ("Terminei"). Pode ser direto de Pendente (Tarefa sem tempo), de Em andamento ou de Pausada.
  * A forma de confirmação decide entre Concluída (credita as sementes) e Aguardando confirmação.
+ * Com Tempo mínimo, só conclui depois que a duração inteira rodou em foco.
  * Concluir atrasada rende o mesmo valor. Concluir de novo o que já foi concluído não muda nada nem credita.
  */
 export function completeOccurrence(occurrence: Occurrence, { by, at, childLevel }: CompleteParams): OccurrenceOutcome {
@@ -175,6 +182,7 @@ export function completeOccurrence(occurrence: Occurrence, { by, at, childLevel 
     return { occurrence, credit: null };
   }
   assertStatus(occurrence, OPEN_STATUSES, 'occurrence.closed', 'Este dia já terminou: a tarefa ficou como não realizada.');
+  assertMinimumTimeReached(occurrence, at);
   const attempted: Occurrence = { ...occurrence, attempt: occurrence.attempt + 1, reviewComment: null };
   if (needsConfirmation(occurrence.confirmation, childLevel)) {
     return {

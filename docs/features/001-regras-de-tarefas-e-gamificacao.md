@@ -137,12 +137,12 @@ Fim do dia sem conclusão ──▶ Não realizada
 - [x] **CA-001-19** **Dado** uma Escolha com 3 Tarefas, **quando** a criança escolhe uma, **então** só ela vira Ocorrência naquele dia e as outras não aparecem como Não realizadas.
 - [x] **CA-001-20** **Dado** uma Tarefa com horário, **quando** a criança tenta reordená-la, **então** a ação é recusada. Uma Tarefa sem horário e sem a permissão de reordenar também é recusada.
 - [ ] **CA-001-21** **Dado** uma criança com 30 dias não consecutivos de tarefas concluídas, **quando** as conquistas são avaliadas, **então** ela tem as conquistas de 10 e de 30 dias, mesmo sem nenhuma sequência.
-- [ ] **CA-001-22** **Dado** uma Tarefa guiada de 20 minutos com tempo mínimo e 12 minutos já em foco, **quando** a criança tenta concluir, **então** a ação é recusada e a tela mostra quanto falta.
-- [ ] **CA-001-23** **Dado** a mesma Tarefa sem tempo mínimo, **quando** a criança conclui aos 12 minutos, **então** a Ocorrência segue a forma de confirmação normal.
-- [ ] **CA-001-24** **Dado** uma Tarefa guiada pausada aos 8 minutos, **quando** a criança sai do Modo Foco e volta no mesmo dia, **então** o relógio continua dos 8 minutos.
-- [ ] **CA-001-25** **Dado** uma Tarefa com tempo máximo de 60 minutos, **quando** o tempo acaba, **então** a criança vê um aviso, os Responsáveis recebem o Alerta "tempo esgotado", e o saldo não muda.
-- [ ] **CA-001-26** **Dado** uma Sessão de foco de 15 minutos interrompida aos 10, **quando** os blocos do dia são contados, **então** ela não conta como bloco feito.
-- [ ] **CA-001-27** **Dado** 3 blocos de foco feitos ontem, **quando** chega a meia-noite em America/Sao_Paulo, **então** a contagem do dia volta a 0.
+- [x] **CA-001-22** **Dado** uma Tarefa guiada de 20 minutos com tempo mínimo e 12 minutos já em foco, **quando** a criança tenta concluir, **então** a ação é recusada e a tela mostra quanto falta.
+- [x] **CA-001-23** **Dado** a mesma Tarefa sem tempo mínimo, **quando** a criança conclui aos 12 minutos, **então** a Ocorrência segue a forma de confirmação normal.
+- [x] **CA-001-24** **Dado** uma Tarefa guiada pausada aos 8 minutos, **quando** a criança sai do Modo Foco e volta no mesmo dia, **então** o relógio continua dos 8 minutos.
+- [x] **CA-001-25** **Dado** uma Tarefa com tempo máximo de 60 minutos, **quando** o tempo acaba, **então** a criança vê um aviso, os Responsáveis recebem o Alerta "tempo esgotado", e o saldo não muda.
+- [x] **CA-001-26** **Dado** uma Sessão de foco de 15 minutos interrompida aos 10, **quando** os blocos do dia são contados, **então** ela não conta como bloco feito.
+- [x] **CA-001-27** **Dado** 3 blocos de foco feitos ontem, **quando** chega a meia-noite em America/Sao_Paulo, **então** a contagem do dia volta a 0.
 - [ ] **CA-001-28** **Dado** um responsável que dá um Brinde de 5 sementes, **quando** ele é registrado, **então** o saldo aumenta 5, com autor e data, e a criança vê o aviso do brinde.
 - [ ] **CA-001-29** **Dado** um Brinde de 0 ou de 11 sementes, **quando** o responsável tenta registrá-lo, **então** ele é rejeitado.
 
