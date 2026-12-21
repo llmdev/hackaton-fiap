@@ -23,6 +23,22 @@ jobs:
       NX_DAEMON: 'false'
       NX_TUI: 'false'
       NX_NO_CLOUD: 'true'
+      # Banco dos testes de integração (ADR-0016, ADR-0023): criado e descartado a cada execução.
+      TEST_DATABASE_URL: postgres://rotininha:rotininha@localhost:5432/rotininha_test
+    services:
+      postgres:
+        image: postgres:17-alpine # mesma versão major do Neon em produção e do docker-compose.yml
+        env:
+          POSTGRES_USER: rotininha
+          POSTGRES_PASSWORD: rotininha
+          POSTGRES_DB: rotininha_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rotininha -d rotininha_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,3 +100,17 @@ jobs:
       # O build do mobile é o EAS na nuvem (ADR-0020), por isso só ele fica de fora.
       - name: Build dos projetos afetados
         run: pnpm nx affected -t build --exclude=mobile --outputStyle=static
+
+      # Uma mudança no schema sem a migração gerada quebraria o banco de produção no deploy (ADR-0020).
+      - name: Migrações em dia com o schema do Drizzle
+        working-directory: apps/web
+        run: |
+          echo "Gera as migrações a partir do schema e confere se nada mudou."
+          echo "Se falhar: rode 'pnpm db:generate' e commite a migração gerada em src/server/infrastructure/db/migrations."
+          pnpm exec drizzle-kit generate
+          git add --intent-to-add src/server/infrastructure/db/migrations
+          git diff --exit-code -- src/server/infrastructure/db/migrations
+
+      # Isolamento por família, permissões e repositórios contra o Postgres real (ADR-0016).
+      - name: Testes de integração com Postgres
+        run: pnpm nx run web:test-integration --outputStyle=static

@@ -1,0 +1,27 @@
+# Postgres local do Rotininha (ADR-0016, ADR-0020). Produção usa o Neon com a mesma versão major (17).
+# Subir: pnpm db:up · Derrubar: pnpm db:down · Apagar os dados: docker compose down -v
+# A porta do host é 5433 para não colidir com outro Postgres local; mude com POSTGRES_PORT.
+# Usuário e senha são só do ambiente local; nenhuma credencial real fica no repositório.
+name: rotininha
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: rotininha
+      POSTGRES_PASSWORD: rotininha
+      POSTGRES_DB: rotininha
+    ports:
+      - '${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Cria também o banco rotininha_test, usado pelos testes de integração.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rotininha -d rotininha']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata:

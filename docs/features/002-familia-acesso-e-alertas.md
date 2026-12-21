@@ -66,7 +66,7 @@ Conta do Responsável no mobile: só entrar, com e-mail e senha. Criar conta, ac
 - [x] **CA-002-05** **Dado** uma Família com 1 Responsável, **quando** ele tenta se remover, **então** a remoção é recusada.
 - [x] **CA-002-06** **Dado** um Responsável removido, **quando** o histórico é consultado, **então** as ações dele continuam com o nome dele.
 - [x] **CA-002-07** **Dado** uma sessão de Criança, **quando** ela tenta cadastrar, editar ou excluir qualquer Criança, Tarefa ou Recompensa, **então** a ação é recusada.
-- [ ] **CA-002-08** **Dado** um Responsável da Família A, **quando** tenta ler ou alterar dados da Família B, **então** a ação é recusada.
+- [x] **CA-002-08** **Dado** um Responsável da Família A, **quando** tenta ler ou alterar dados da Família B, **então** a ação é recusada.
 - [ ] **CA-002-09** **Dado** a exclusão confirmada de uma Criança, **quando** concluída, **então** não resta nenhum dado, histórico ou foto dela.
 - [ ] **CA-002-10** **Dado** uma Ocorrência aguardando confirmação com um Alerta, **quando** qualquer Responsável a confirma, **então** o Alerta some para todos.
 - [ ] **CA-002-11** **Dado** preferências salvas para uma Criança, **quando** ela entra em outro Aparelho vinculado, **então** as mesmas preferências são aplicadas.

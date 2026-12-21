@@ -55,6 +55,9 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 | `pnpm dev` | web e mobile juntos (`nx run-many -t dev`) |
 | `pnpm web` | só a web e a API: Next.js em http://localhost:3000 |
 | `pnpm mobile` | só o mobile: Expo/Metro em http://localhost:8081 (abra no Expo Go ou num emulador) |
+| `pnpm db:up` / `pnpm db:down` | Postgres local em Docker (porta 5433). Antes, copie `apps/web/.env.example` para `apps/web/.env` |
+| `pnpm db:migrate` / `pnpm db:seed` | aplica as migrações / apaga os dados e grava os dados fictícios |
+| `pnpm db:generate` | gera a migração depois de mudar o schema Drizzle (commite o arquivo gerado) |
 
 São servidores contínuos: um agente só deve subi-los em segundo plano e precisa derrubá-los ao terminar.
 
@@ -69,6 +72,7 @@ São servidores contínuos: um agente só deve subi-los em segundo plano e preci
 | `pnpm nx affected -t lint-styles --base=HEAD` | Stylelint: cor literal em `.css` (só `var(--…)` do design system) |
 | `pnpm nx affected -t typecheck --base=HEAD` | TypeScript strict com `noUncheckedIndexedAccess` |
 | `pnpm nx affected -t test --base=HEAD` | testes unitários (Vitest), testes de componente (Testing Library) e cobertura mínima do `libs/core` |
+| `pnpm test:integration` | testes contra o Postgres real (isolamento por família, repositórios); precisa de `pnpm db:up`. Não roda no `harness`, só no CI: rode à mão ao mexer em `apps/web/src/server` |
 
 No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada edição, tudo no fim do turno. O `git commit` também roda tudo pelo pre-commit. Quando um sensor falhar, leia a mensagem: ela diz o que corrigir e por quê.
 

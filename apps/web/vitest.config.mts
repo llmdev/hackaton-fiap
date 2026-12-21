@@ -18,6 +18,8 @@ export default defineConfig(() => ({
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
     include: ['{src,sensors}/**/*.{test,spec}.{ts,tsx}'],
+    // Testes contra o Postgres ficam no target test-integration (vitest.integration.config.mts).
+    exclude: ['**/*.integration.spec.ts', '**/node_modules/**'],
     reporters: ['default'],
     css: { modules: { classNameStrategy: 'non-scoped' as const } },
     // Os sensores criam um ESLint/Stylelint completo por arquivo: dá tempo para a primeira carga.

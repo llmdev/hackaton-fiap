@@ -20,6 +20,13 @@ Convenções que valem para todo o monorepo. As que puderem ser verificadas por 
 - Casos de uso recebem as dependências (portas) por parâmetro; nunca instanciam repositórios.
 - Entidades nunca são serializadas direto para a API: o Route Handler converte para o DTO de `libs/contracts`.
 
+## Persistência ([ADR-0016](../adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md))
+
+- Schema Drizzle em `apps/web/src/server/infrastructure/db/schema.ts`; um repositório por porta do core, em `apps/web/src/server/infrastructure/<contexto>/drizzle-<porta>.ts`.
+- Toda tabela de dados de uma Família tem `family_id`, e toda consulta de repositório filtra por ele. Cada repositório novo ganha um teste de integração (`*.integration.spec.ts`) que prova o isolamento.
+- Mudou o schema: rode `pnpm db:generate` e commite a migração gerada. Nunca edite uma migração já commitada; as migrações rodam em produção e precisam ser compatíveis com a versão anterior ([ADR-0020](../adr/0020-deploy-ci-e-ambientes.md)).
+- Scripts que o Node roda direto (`db/scripts/*.ts`) só usam TypeScript que o Node apaga sem transformar: nada de *parameter properties* (`constructor(private readonly db)`), `enum` ou `namespace`. Por isso os repositórios declaram o campo e o atribuem no construtor.
+
 ## API
 
 - Um Route Handler por recurso, em `apps/web/app/api/<recurso>/route.ts`.
@@ -38,3 +45,4 @@ Convenções que valem para todo o monorepo. As que puderem ser verificadas por 
 
 - Teste unitário ao lado do arquivo testado: `foo.ts` → `foo.spec.ts`.
 - Cada critério de aceitação de uma spec tem pelo menos um teste que o referencia no nome.
+- Testes contra o Postgres terminam em `.integration.spec.ts` e rodam só no target `test-integration` (`pnpm test:integration`, com `pnpm db:up` antes), nunca no `test`.
