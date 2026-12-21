@@ -29,3 +29,10 @@ export function assertSameFamily(actor: Actor, familyId: string): void {
 export function assertCanManage(actor: Actor, _resource: ManagedResource, familyId: string): void {
   assertGuardianOfFamily(actor, familyId);
 }
+
+/** Ações que só a própria Criança faz no "Meu dia" (começar, pausar, concluir uma Ocorrência). */
+export function assertChild(actor: Actor): void {
+  if (actor.role !== 'crianca') {
+    throw new DomainError('access.child-only', 'Só a criança pode fazer esta ação no próprio dia.');
+  }
+}
