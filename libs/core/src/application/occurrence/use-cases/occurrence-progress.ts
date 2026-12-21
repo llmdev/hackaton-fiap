@@ -7,6 +7,7 @@ import {
   resumeOccurrence,
   startOccurrence,
 } from '../../../domain/occurrence/entities/occurrence.ts';
+import { extendFocus } from '../../../domain/occurrence/entities/occurrence-timing.ts';
 import { toSaoPauloDate } from '../../../domain/shared/calendar-date.ts';
 import type { Clock } from '../../ports/clock.ts';
 import { type FindOrOpenDeps, findOrOpenOccurrence } from './find-occurrence.ts';
@@ -51,4 +52,9 @@ export function pauseOccurrenceUseCase(deps: OccurrenceProgressDeps, command: Oc
 /** "Retomar": Pausada → Em andamento. */
 export function resumeOccurrenceUseCase(deps: OccurrenceProgressDeps, command: OccurrenceProgressCommand): Promise<Occurrence> {
   return applyStep(deps, command, resumeOccurrence);
+}
+
+/** "Mais tempo": no fim do relógio de uma Tarefa guiada, soma 5 minutos. */
+export function extendFocusUseCase(deps: OccurrenceProgressDeps, command: OccurrenceProgressCommand): Promise<Occurrence> {
+  return applyStep(deps, command, extendFocus);
 }

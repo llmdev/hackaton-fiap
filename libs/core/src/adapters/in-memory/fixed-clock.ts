@@ -8,6 +8,10 @@ export class FixedClock implements Clock {
     return this.current;
   }
 
+  advanceMinutes(minutes: number): void {
+    this.current = new Date(this.current.getTime() + minutes * 60 * 1000);
+  }
+
   advanceDays(days: number): void {
     this.current = new Date(this.current.getTime() + days * 24 * 60 * 60 * 1000);
   }

@@ -17,3 +17,5 @@ export * from './family/entities/invite.ts';
 export * from './family/entities/family-history-entry.ts';
 export * from './occurrence/rules/confirmation-rule.ts';
 export * from './occurrence/entities/occurrence.ts';
+export * from './occurrence/entities/occurrence-timing.ts';
+export * from './focus/entities/focus-block.ts';

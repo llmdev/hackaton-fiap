@@ -36,3 +36,8 @@ export * from './occurrence/use-cases/complete-occurrence.ts';
 export * from './occurrence/use-cases/confirm-occurrence.ts';
 export * from './occurrence/use-cases/request-review.ts';
 export * from './occurrence/use-cases/close-day.ts';
+export * from './occurrence/ports/time-up-alerts.ts';
+export * from './occurrence/use-cases/register-time-up.ts';
+export * from './focus/ports/focus-block-repository.ts';
+export * from './focus/ports/child-ages.ts';
+export * from './focus/use-cases/focus-blocks.ts';
