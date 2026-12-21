@@ -4,8 +4,7 @@ import { completeOccurrence, type Occurrence } from '../../../domain/occurrence/
 import { toSaoPauloDate } from '../../../domain/shared/calendar-date.ts';
 import type { Clock } from '../../ports/clock.ts';
 import type { IdempotencyStore } from '../../ports/idempotency-store.ts';
-import type { SeedLedger } from '../ports/seed-ledger.ts';
-import type { SkillLevels } from '../ports/skill-levels.ts';
+import { type RewardOccurrenceDeps, rewardOccurrence, skillLevelOf } from '../../progress/use-cases/reward-occurrence.ts';
 import { type FindOrOpenDeps, findFamilyOccurrence, findOrOpenOccurrence } from './find-occurrence.ts';
 
 export interface CompleteOccurrenceCommand {
@@ -13,11 +12,9 @@ export interface CompleteOccurrenceCommand {
   readonly taskId: string;
 }
 
-export interface CompleteOccurrenceDeps extends FindOrOpenDeps {
+export interface CompleteOccurrenceDeps extends FindOrOpenDeps, RewardOccurrenceDeps {
   readonly clock: Clock;
   readonly idempotency: IdempotencyStore;
-  readonly seeds: SeedLedger;
-  readonly skillLevels: SkillLevels;
 }
 
 /**
@@ -32,11 +29,11 @@ export async function completeOccurrenceUseCase(deps: CompleteOccurrenceDeps, co
   const opened = await findOrOpenOccurrence(deps, { familyId: actor.familyId, childId: actor.id, taskId, date: toSaoPauloDate(now) });
   await deps.idempotency.once(`occurrence.complete:${opened.id}:${opened.attempt}`, async () => {
     const current = await findFamilyOccurrence(deps.occurrences, actor.familyId, opened.id);
-    const childLevel = await deps.skillLevels.levelOf(current.childId, current.skill);
+    const childLevel = await skillLevelOf(deps.skillDays, current.childId, current.skill);
     const { occurrence, credit } = completeOccurrence(current, { by: actor, at: now, childLevel });
     if (occurrence === current) return;
     await deps.occurrences.save(occurrence);
-    if (credit) await deps.seeds.creditOccurrence(credit);
+    if (credit) await rewardOccurrence(deps, occurrence, credit);
   });
   return findFamilyOccurrence(deps.occurrences, actor.familyId, opened.id);
 }

@@ -1,4 +1,4 @@
-# ADR-0026: Link de troca de senha atrás de uma porta, sem provedor de e-mail no MVP
+# ADR-0027: Link de troca de senha atrás de uma porta, sem provedor de e-mail no MVP
 
 - **Status:** Proposta
 - **Data:** 2026-12-21

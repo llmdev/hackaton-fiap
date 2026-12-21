@@ -1,9 +1,12 @@
-# CI do Rotininha (ADR-0020): os mesmos sensores do pre-commit, num ambiente limpo.
-# Roda em todo push e em todo PR para a main. A proteção da main exige que o job "sensores" passe.
+# CI do Rotininha (ADR-0020, ADR-0026): os mesmos sensores do pre-commit, num ambiente limpo.
+# Roda uma vez por mudança: em todo PR para a main (cada push na branch do PR dispara de novo) e no push
+# da main depois do merge, que vira a base do `nx affected` (nx-set-shas). Push numa branch sem PR não roda:
+# o pre-commit já passou os sensores. A proteção da main exige que o job "sensores" passe.
 name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
     branches: [main]
 

@@ -64,11 +64,12 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Arquivos | Vercel Blob privado | [0018](adr/0018-uploads-no-vercel-blob-privado.md) | Aceita |
 | Organização da UI | Feature-Sliced Design dentro dos apps; `core` intocado | [0019](adr/0019-feature-sliced-design-na-ui-dos-apps.md) | Aceita |
 | Deploy e CI | Vercel (só produção), APK via EAS, GitHub Actions com Playwright | [0020](adr/0020-deploy-ci-e-ambientes.md) | Aceita |
+| Gatilhos do CI | Uma vez por mudança: PR para a `main` e push na `main` | [0026](adr/0026-ci-uma-vez-por-mudanca.md) | Proposta |
 | Erros e atualização | `application/problem+json`; polling no chat e nos alertas | [0021](adr/0021-erros-problem-json-e-atualizacao-por-polling.md) | Aceita |
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
 | Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
 | Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
-| Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0026](adr/0026-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
+| Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta. Dados (2026-12-21): PostgreSQL 17 (Docker no local e no CI; o projeto do Neon precisa usar a mesma versão major), Drizzle ORM 0.45 e drizzle-kit 0.31.
 
@@ -180,7 +181,7 @@ A UI de cada app segue o FSD ([ADR-0019](adr/0019-feature-sliced-design-na-ui-do
 
 Estas decisões ainda **não foram tomadas**. Agentes não devem escolher por conta própria: pergunte ao humano ou proponha um ADR com status `Proposta`.
 
-- **Provedor de e-mail** para o link de troca de senha. Até a escolha, o link vai para o log do servidor ([ADR-0026](adr/0026-link-de-troca-de-senha-sem-provedor-de-email.md)).
+- **Provedor de e-mail** para o link de troca de senha. Até a escolha, o link vai para o log do servidor ([ADR-0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md)).
 
 Novas dúvidas de arquitetura entram aqui antes de virar ADR.
 
