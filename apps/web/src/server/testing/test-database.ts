@@ -1,6 +1,7 @@
 // Banco dos testes de integração (vitest.integration.config.mts). Só usado em testes.
 import type { Clock, IdGenerator, InviteCodeGenerator } from '@rotininha/core';
-import { connectDatabase, type DatabaseConnection } from '../infrastructure/db/client.ts';
+import { connectDatabase, type Database, type DatabaseConnection } from '../infrastructure/db/client.ts';
+import { users } from '../infrastructure/db/schema.ts';
 
 export function testDatabaseUrl(): string {
   const url = process.env['TEST_DATABASE_URL'];
@@ -33,4 +34,9 @@ export function queuedCodes(...codes: string[]): InviteCodeGenerator {
       return code;
     },
   };
+}
+
+/** Usuários mínimos para os Responsáveis dos testes (guardians.user_id aponta para users.id). */
+export async function insertUsers(db: Database, ...ids: string[]): Promise<void> {
+  await db.insert(users).values(ids.map((id) => ({ id, name: id, email: `${id}@teste.rotininha` })));
 }

@@ -31,3 +31,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0023](0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Ferramentas da camada de apresentação e sensores para começar a codar | Aceita |
 | [0024](0024-pastas-por-papel-dentro-do-libs-core.md) | Pastas por papel dentro do libs/core | Aceita |
 | [0025](0025-roteador-do-web-na-raiz-do-projeto.md) | Roteador do web na raiz do projeto, fora do src | Proposta |
+| [0026](0026-link-de-troca-de-senha-sem-provedor-de-email.md) | Link de troca de senha atrás de uma porta, sem provedor de e-mail no MVP | Proposta |

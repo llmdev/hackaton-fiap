@@ -2,17 +2,21 @@
 // As Famílias passam pelos casos de uso do core, como no app; as Crianças entram direto na tabela
 // até existir o caso de uso de cadastro (#15).
 import type { InviteCodeGenerator } from '@rotininha/core';
+import { hashPassword } from 'better-auth/crypto';
 import { sql } from 'drizzle-orm';
 import { createServer } from '../../composition.ts';
 import type { Database } from './client.ts';
-import { children } from './schema.ts';
+import { accounts, children, users } from './schema.ts';
 
-/** Ids fixos dos Responsáveis do seed; os usuários de verdade vêm da autenticação (#14). */
+/** Responsáveis do seed, com ids fixos. Todos entram com a senha SEED_PASSWORD. */
 export const SEED_GUARDIANS = {
-  ana: { userId: 'seed-ana', name: 'Ana Silva' },
-  bruno: { userId: 'seed-bruno', name: 'Bruno Silva' },
-  carla: { userId: 'seed-carla', name: 'Carla Souza' },
+  ana: { userId: 'seed-ana', name: 'Ana Silva', email: 'ana@exemplo.com' },
+  bruno: { userId: 'seed-bruno', name: 'Bruno Silva', email: 'bruno@exemplo.com' },
+  carla: { userId: 'seed-carla', name: 'Carla Souza', email: 'carla@exemplo.com' },
 } as const;
+
+/** Senha fictícia das contas do seed, só para desenvolvimento e demonstração. */
+export const SEED_PASSWORD = 'rotininha123';
 
 /** Convite aberto da Família Silva, para testar a entrada de um novo Responsável. */
 export const SEED_OPEN_INVITE = 'CASA23';
@@ -25,6 +29,7 @@ export interface SeedResult {
 /** Apaga todos os dados e recria as duas Famílias de exemplo. */
 export async function seedDatabase(db: Database): Promise<SeedResult> {
   await resetDatabase(db);
+  await insertSeedUsers(db);
 
   const codes = ['BRUN23', SEED_OPEN_INVITE];
   const fixedCodes: InviteCodeGenerator = { generate: () => codes.shift() ?? 'ZZZZ99' };
@@ -51,5 +56,17 @@ export async function seedDatabase(db: Database): Promise<SeedResult> {
 
 /** Esvazia todas as tabelas do schema. Só para o banco local e o de testes. */
 export async function resetDatabase(db: Database): Promise<void> {
-  await db.execute(sql`truncate table families, guardians, children, invites, family_history restart identity cascade`);
+  await db.execute(
+    sql`truncate table users, sessions, accounts, verifications, families, guardians, children, invites, family_history restart identity cascade`,
+  );
+}
+
+/** Usuários e credenciais do Better Auth para os Responsáveis do seed, com ids fixos. */
+async function insertSeedUsers(db: Database): Promise<void> {
+  const password = await hashPassword(SEED_PASSWORD);
+  const people = Object.values(SEED_GUARDIANS);
+  await db.insert(users).values(people.map(({ userId, name, email }) => ({ id: userId, name, email })));
+  await db
+    .insert(accounts)
+    .values(people.map(({ userId }) => ({ id: `${userId}-credential`, accountId: userId, providerId: 'credential', userId, password })));
 }

@@ -11,13 +11,17 @@ export interface GuardianShellProps {
   children: ReactNode;
   /** Quantas coisas esperam o responsável em cada item (ex.: confirmações). Zero ou ausente não mostra nada. */
   counts?: Partial<Record<GuardianNavId, number>>;
+  /** Quem está na sessão, mostrado no pé do menu. */
+  person?: { name: string; familyName: string };
+  /** Ações da conta no pé do menu (ex.: o botão de sair, que vem de uma feature). */
+  accountActions?: ReactNode;
 }
 
 /**
  * Layout autenticado do responsável (protótipo Painel): menu lateral fixo no desktop e,
  * em telas estreitas, uma barra no topo com o menu recolhível.
  */
-export function GuardianShell({ children, counts = {} }: GuardianShellProps) {
+export function GuardianShell({ children, counts = {}, person, accountActions }: GuardianShellProps) {
   // Nulo só fora do App Router (ex.: página de erro do Pages Router); aí nenhum item fica ativo.
   const pathname = usePathname() ?? '';
   // O menu recolhível guarda a página em que foi aberto: ao navegar, ele fecha sozinho.
@@ -68,6 +72,18 @@ export function GuardianShell({ children, counts = {} }: GuardianShellProps) {
             })}
           </ul>
         </nav>
+
+        {(person || accountActions) && (
+          <div className={styles.account} data-open={menuOpen}>
+            {person && (
+              <p className={styles.person}>
+                <span className={styles.personName}>{person.name}</span>
+                <span className={styles.familyName}>{person.familyName}</span>
+              </p>
+            )}
+            {accountActions}
+          </div>
+        )}
       </aside>
 
       <main id="conteudo" tabIndex={-1} className={styles.main}>

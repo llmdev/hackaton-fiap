@@ -1,0 +1,30 @@
+import { z } from 'zod';
+
+export const createFamilySchema = z.object({
+  name: z.string().trim().min(1, { error: 'Dê um nome para a família.' }).max(60, { error: 'Use até 60 caracteres no nome.' }),
+});
+
+export type CreateFamilyInput = z.infer<typeof createFamilySchema>;
+
+/** Convite recém-criado: o Responsável copia o código ou o link e compartilha (sem envio de e-mail, spec 002). */
+export const inviteSchema = z.object({
+  code: z.string().length(6),
+  url: z.url(),
+  expiresAt: z.iso.datetime(),
+});
+
+export type InviteDto = z.infer<typeof inviteSchema>;
+
+/** GET /api/me — quem é a pessoa da sessão. `family` é nulo enquanto ela não cria nem entra numa Família. */
+export const meResponseSchema = z.object({
+  user: z.object({ id: z.string(), name: z.string(), email: z.email() }),
+  family: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      role: z.literal('responsavel'),
+    })
+    .nullable(),
+});
+
+export type MeResponse = z.infer<typeof meResponseSchema>;

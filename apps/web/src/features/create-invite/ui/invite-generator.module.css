@@ -1,0 +1,66 @@
+/*
+ * Convite gerado. Só tokens do DS (ADR-0005). Os blocos do código são o destaque da tela:
+ * cada caractere num quadrado de toque mínimo, em fonte de título, para ditar sem erro.
+ */
+.generator {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.char {
+  display: grid;
+  place-items: center;
+  width: calc(var(--target-min) + var(--space-2));
+  height: calc(var(--target-kid) + var(--space-2));
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-family: var(--font-display);
+  font-size: var(--type-display-size);
+  font-weight: var(--type-display-weight);
+  line-height: 1;
+}
+
+.validity {
+  margin: 0;
+  font-weight: var(--type-label-weight);
+}
+
+.url {
+  margin: 0;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.feedback {
+  min-height: var(--type-body-line-height);
+  margin: 0;
+  color: var(--success);
+  font-weight: var(--type-label-weight);
+}
+
+.feedback:empty {
+  min-height: 0;
+}

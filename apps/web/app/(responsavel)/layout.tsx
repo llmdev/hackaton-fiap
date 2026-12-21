@@ -1,2 +1,11 @@
-// Rotas da área do responsável. O roteador só compõe pages (ADR-0019); o layout vem da camada pages.
-export { GuardianAreaLayout as default } from '@/pages/guardian-area';
+// Rotas da área do responsável: exige sessão e Família (ADR-0017). O layout vem da camada pages (ADR-0019).
+import type { ReactNode } from 'react';
+import { GuardianAreaLayout } from '@/pages/guardian-area';
+import { requireGuardian } from '@/server/session';
+
+export default async function Layout({ children }: { children: ReactNode }) {
+  const { membership } = await requireGuardian();
+  return (
+    <GuardianAreaLayout person={{ name: membership.guardian.name, familyName: membership.family.name }}>{children}</GuardianAreaLayout>
+  );
+}

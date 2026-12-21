@@ -1,7 +1,7 @@
 // pnpm db:seed — apaga os dados do banco de DATABASE_URL e grava os dados fictícios.
 // Recusa o driver do Neon (produção) sem --force, para não apagar dados reais por engano.
 import { connectDatabase, databaseConfigFromEnv } from '../client.ts';
-import { SEED_GUARDIANS, SEED_OPEN_INVITE, seedDatabase } from '../seed.ts';
+import { SEED_GUARDIANS, SEED_OPEN_INVITE, SEED_PASSWORD, seedDatabase } from '../seed.ts';
 
 const config = databaseConfigFromEnv();
 if (config.driver === 'neon' && !process.argv.includes('--force')) {
@@ -16,6 +16,7 @@ try {
   console.log(`  Família Silva (${result.silvaFamilyId}): ${SEED_GUARDIANS.ana.name} e ${SEED_GUARDIANS.bruno.name}; Crianças Lia e Theo`);
   console.log(`  Família Souza (${result.souzaFamilyId}): ${SEED_GUARDIANS.carla.name}; Criança Davi`);
   console.log(`  Convite aberto da Família Silva: ${SEED_OPEN_INVITE}`);
+  console.log(`  Entrar: ${Object.values(SEED_GUARDIANS).map((guardian) => guardian.email).join(', ')} (senha ${SEED_PASSWORD})`);
 } finally {
   await connection.close();
 }
