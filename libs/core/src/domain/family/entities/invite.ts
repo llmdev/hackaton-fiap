@@ -53,13 +53,18 @@ export function isInviteExpired(invite: Invite, now: Date): boolean {
   return now.getTime() >= inviteExpiresAt(invite).getTime();
 }
 
-/** Usa o Convite. Recusa Convite já usado (`invite.already-used`) e expirado (`invite.expired`). */
-export function useInvite(invite: Invite, usedBy: string, now: Date): Invite {
+/** Confere se o Convite ainda pode ser usado: recusa já usado (`invite.already-used`) e expirado (`invite.expired`). */
+export function assertInviteUsable(invite: Invite, now: Date): void {
   if (invite.usedAt !== null) {
     throw new DomainError('invite.already-used', 'Este convite já foi usado.');
   }
   if (isInviteExpired(invite, now)) {
     throw new DomainError('invite.expired', 'Este convite expirou. Peça um novo.');
   }
+}
+
+/** Usa o Convite, com as mesmas recusas de `assertInviteUsable`. */
+export function useInvite(invite: Invite, usedBy: string, now: Date): Invite {
+  assertInviteUsable(invite, now);
   return { ...invite, usedAt: now, usedBy };
 }

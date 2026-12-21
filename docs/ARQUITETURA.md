@@ -69,6 +69,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
 | Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
 | Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
+| Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta. Dados (2026-12-21): PostgreSQL 17 (Docker no local e no CI; o projeto do Neon precisa usar a mesma versão major), Drizzle ORM 0.45 e drizzle-kit 0.31.
 
@@ -80,18 +81,26 @@ Itens marcados com *(a criar)* ainda não existem; os demais já estão no repos
 apps/
   web/                 Next.js: UI web e API HTTP
     app/               roteador do App Router, fora do src (ADR-0025): rotas só compõem pages e providers;
-                       (responsavel)/ é a área autenticada do responsável; api/ tem os Route Handlers (exemplo: health/)
+                       (conta)/ tem entrar, criar conta e senha; (responsavel)/ é a área autenticada do responsável;
+                       api/ tem os Route Handlers (auth/[...all] do Better Auth, me/, health/)
     pages/             vazia de propósito: faz o Next ignorar src/pages (ADR-0025)
     sensors/           testes negativos dos sensores do FSD e do Stylelint
     src/providers/     camada app do FSD: fontes, tokens (toCss) e estilos globais
-    src/pages/         FSD: uma tela por slice (guardian-area = layout do responsável; week-preview = Semana)
-    src/widgets/       FSD: blocos grandes de uma tela (guardian-shell = menu lateral do responsável)
-    src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action (vazia)
+    src/pages/         FSD: uma tela por slice (guardian-area = layout do responsável; week-preview = Semana;
+                       sign-in, sign-up, forgot-password, reset-password, create-family, family)
+    src/widgets/       FSD: blocos grandes de uma tela (guardian-shell = menu lateral do responsável;
+                       account-shell = moldura das telas de conta)
+    src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action
+                       (sign-in, sign-up, senha, create-family, accept-invite, create-invite, sign-out)
     src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (vazia)
-    src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web (vazia)
-    src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores
+    src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web
+                       (lib/form-state: estado dos formulários; ui/account-form.module.css)
+    src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores;
+                       app-server.ts (servidor dentro do Next), session.ts (guardas de sessão: requireGuardian…),
+                       account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs)
     src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
-                       family/ e child/ (repositórios Drizzle), system/ (relógio, ids, códigos de convite)
+                       auth/ (Better Auth e entrega do link de senha), family/ e child/ (repositórios Drizzle),
+                       system/ (relógio, ids, códigos de convite)
     src/server/testing/  apoio dos testes de integração contra o Postgres (*.integration.spec.ts)
   mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
     src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
@@ -172,7 +181,9 @@ A UI de cada app segue o FSD ([ADR-0019](adr/0019-feature-sliced-design-na-ui-do
 
 Estas decisões ainda **não foram tomadas**. Agentes não devem escolher por conta própria: pergunte ao humano ou proponha um ADR com status `Proposta`.
 
-- Nenhuma no momento. Novas dúvidas de arquitetura entram aqui antes de virar ADR.
+- **Provedor de e-mail** para o link de troca de senha. Até a escolha, o link vai para o log do servidor ([ADR-0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md)).
+
+Novas dúvidas de arquitetura entram aqui antes de virar ADR.
 
 Fechadas em 2026-12-16 ([ADR-0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md)): testes de componente (Testing Library com Vitest), momento de configurar o Expo Router, sensor do FSD e Postgres em Docker nos testes de integração.
 Fechadas no grilling de 2026-12-14 a 2026-12-16 (ADRs 0016 a 0022): banco e ORM, autenticação, hospedagem e deploy, E2E, formato de erro e persistência das preferências de acessibilidade. O escopo funcional do produto está nos [requisitos](requisitos/visao-do-produto-e-requisitos.md), no [GLOSSARY.md](../GLOSSARY.md) e nas specs [001](features/001-regras-de-tarefas-e-gamificacao.md) e [002](features/002-familia-acesso-e-alertas.md). Também ficou decidido manter a estilização do [ADR-0010](adr/0010-estilizacao-inicial-css-modules-e-stylesheet.md) (CSS Modules e StyleSheet, sem Tailwind) e **não** ter funcionalidades de IA para o usuário final no MVP.

@@ -77,4 +77,11 @@ describe('GuardianShell', () => {
     );
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('mostra quem está na sessão e as ações da conta no pé do menu', () => {
+    renderShell({ person: { name: 'Ana Silva', familyName: 'Família Silva' }, accountActions: <button type="button">Sair</button> });
+    expect(screen.getByText('Ana Silva')).toBeInTheDocument();
+    expect(screen.getByText('Família Silva')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+  });
 });

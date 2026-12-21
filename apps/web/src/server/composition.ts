@@ -5,6 +5,7 @@ import {
   createFamilyUseCase,
   createInviteUseCase,
   listFamilyHistoryUseCase,
+  previewInviteUseCase,
   removeGuardianUseCase,
   type AcceptInviteCommand,
   type Actor,
@@ -13,8 +14,11 @@ import {
   type IdGenerator,
   type InviteCodeGenerator,
 } from '@rotininha/core';
+import { createGuardianAccounts } from './account/guardian-accounts.ts';
+import { authEnvFromProcess, createAuth, type AuthConfig } from './infrastructure/auth/create-auth.ts';
+import { logPasswordResetMailer } from './infrastructure/auth/password-reset-mailer.ts';
 import { DrizzleChildDirectory } from './infrastructure/child/drizzle-child-directory.ts';
-import { connectDatabase, databaseConfigFromEnv, type Database } from './infrastructure/db/client.ts';
+import type { Database } from './infrastructure/db/client.ts';
 import { DrizzleFamilyHistoryRepository } from './infrastructure/family/drizzle-family-history-repository.ts';
 import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
@@ -27,7 +31,7 @@ export interface SystemPorts {
   readonly codes: InviteCodeGenerator;
 }
 
-export function createServer(db: Database, system: Partial<SystemPorts> = {}) {
+export function createServer(db: Database, system: Partial<SystemPorts> = {}, authConfig: Partial<AuthConfig> = {}) {
   const ports = {
     families: new DrizzleFamilyRepository(db),
     invites: new DrizzleInviteRepository(db),
@@ -37,11 +41,19 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}) {
     ids: system.ids ?? randomIds,
     codes: system.codes ?? randomInviteCodes,
   };
+  const config: AuthConfig = { ...authEnvFromProcess(), mailer: logPasswordResetMailer, ...authConfig };
+  const auth = createAuth(db, config);
 
   return {
+    /** Better Auth: só o Route Handler de /api/auth usa direto. */
+    auth,
+    /** Endereço público do web, base dos links de Convite. */
+    baseURL: config.baseURL,
+    accounts: createGuardianAccounts(auth, ports),
     family: {
       create: (command: CreateFamilyCommand) => createFamilyUseCase(ports, command),
       createInvite: (actor: Actor) => createInviteUseCase(ports, actor),
+      previewInvite: (code: string) => previewInviteUseCase(ports, code),
       acceptInvite: (command: AcceptInviteCommand) => acceptInviteUseCase(ports, command),
       removeGuardian: (actor: Actor, guardianId: string) => removeGuardianUseCase(ports, actor, guardianId),
       listHistory: (actor: Actor) => listFamilyHistoryUseCase(ports, actor),
@@ -50,11 +62,3 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}) {
 }
 
 export type Server = ReturnType<typeof createServer>;
-
-let server: Server | undefined;
-
-/** Servidor da aplicação, com o banco do ambiente (DATABASE_URL). Uma conexão por processo. */
-export function getServer(): Server {
-  server ??= createServer(connectDatabase(databaseConfigFromEnv()).db);
-  return server;
-}

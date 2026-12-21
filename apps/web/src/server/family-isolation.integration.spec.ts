@@ -8,7 +8,7 @@ import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
 import { children } from './infrastructure/db/schema.ts';
 import { resetDatabase } from './infrastructure/db/seed.ts';
-import { connectTestDatabase, manualClock, queuedCodes, sequentialIds } from './testing/test-database.ts';
+import { connectTestDatabase, insertUsers, manualClock, queuedCodes, sequentialIds } from './testing/test-database.ts';
 
 const connection = connectTestDatabase();
 const { db } = connection;
@@ -42,6 +42,7 @@ async function twoFamilies() {
 
 beforeEach(async () => {
   await resetDatabase(db);
+  await insertUsers(db, 'ana', 'bruno', 'carla');
 });
 
 afterAll(async () => {

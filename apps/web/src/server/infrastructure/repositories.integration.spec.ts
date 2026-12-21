@@ -1,7 +1,7 @@
 // Repositórios Drizzle contra o Postgres real: o que os casos de uso esperam das portas.
 import type { Family } from '@rotininha/core';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { connectTestDatabase } from '../testing/test-database.ts';
+import { connectTestDatabase, insertUsers } from '../testing/test-database.ts';
 import { DrizzleFamilyHistoryRepository } from './family/drizzle-family-history-repository.ts';
 import { DrizzleFamilyRepository } from './family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './family/drizzle-invite-repository.ts';
@@ -27,6 +27,7 @@ const family: Family = {
 
 beforeEach(async () => {
   await resetDatabase(db);
+  await insertUsers(db, 'ana', 'bruno');
 });
 
 afterAll(async () => {

@@ -1,0 +1,131 @@
+/*
+ * Telas de conta (protótipo WebLogin). Só tokens do DS (ADR-0005).
+ * Larguras que o DS não tem viram múltiplos da escala de espaço, declaradas aqui.
+ * O ponto de quebra (48rem) é literal porque media queries não aceitam var().
+ */
+.shell {
+  --account-column: calc(var(--space-8) * 6.25);
+  --account-statement: calc(var(--space-8) * 7);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-7);
+  background: var(--surface-sunken);
+}
+
+.logo {
+  align-self: flex-start;
+}
+
+.statement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--account-statement);
+}
+
+/* Os três sóis do dia: a tarde maior no meio, como na marca. */
+.day {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.sun {
+  display: block;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  border-radius: var(--radius-pill);
+}
+
+.morning {
+  background: var(--manha);
+}
+
+.afternoon {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  background: var(--tarde);
+}
+
+.night {
+  background: var(--noite);
+}
+
+.promise {
+  margin: 0;
+  font-family: var(--type-title-1-family);
+  font-size: var(--type-title-1-size);
+  font-weight: var(--type-title-1-weight);
+  line-height: var(--type-title-1-line-height);
+}
+
+.motto {
+  margin: 0;
+  color: var(--ink-muted);
+  font-weight: var(--type-label-weight);
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-7) var(--space-6);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--account-column);
+}
+
+@media (max-width: 48rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .brand {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .statement {
+    max-width: none;
+  }
+
+  .sun {
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+
+  .afternoon {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+
+  .promise,
+  .motto {
+    display: none;
+  }
+
+  .main {
+    align-items: flex-start;
+    padding: var(--space-6) var(--space-5);
+  }
+}

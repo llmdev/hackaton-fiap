@@ -1,0 +1,14 @@
+import { z } from 'zod';
+
+/** Corpo de erro da API: `application/problem+json` (RFC 9457) com `code` estável (ADR-0021). */
+export const problemSchema = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  detail: z.string(),
+  code: z.string(),
+});
+
+export type Problem = z.infer<typeof problemSchema>;
+
+export const PROBLEM_CONTENT_TYPE = 'application/problem+json';

@@ -1,9 +1,9 @@
 import { addGuardian, type Family } from '../../../domain/family/entities/family.ts';
-import { isValidInviteCode, normalizeInviteCode, useInvite } from '../../../domain/family/entities/invite.ts';
-import { DomainError } from '../../../domain/shared/domain-error.ts';
+import { useInvite } from '../../../domain/family/entities/invite.ts';
 import type { Clock } from '../../ports/clock.ts';
 import type { IdGenerator } from '../../ports/id-generator.ts';
 import { assertHasNoFamily } from './create-family.ts';
+import { findInviteByTypedCode } from './find-invite.ts';
 import { loadFamily } from './load-family.ts';
 import type { AuthenticatedPerson } from './authenticated-person.ts';
 import type { FamilyHistoryRepository } from '../ports/family-history-repository.ts';
@@ -25,11 +25,7 @@ export interface AcceptInviteCommand {
 
 /** Entra na Família pelo Convite, com as mesmas permissões dos outros Responsáveis. */
 export async function acceptInviteUseCase(deps: AcceptInviteDeps, command: AcceptInviteCommand): Promise<Family> {
-  const code = normalizeInviteCode(command.code);
-  const invite = isValidInviteCode(code) ? await deps.invites.findByCode(code) : null;
-  if (!invite) {
-    throw new DomainError('invite.not-found', 'Convite não encontrado. Confira o código.');
-  }
+  const invite = await findInviteByTypedCode(deps.invites, command.code);
   await assertHasNoFamily(deps.families, command.person.userId);
   const now = deps.clock.now();
   const used = useInvite(invite, command.person.userId, now);

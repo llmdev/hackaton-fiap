@@ -1,1 +1,1 @@
-export { GuardianAreaLayout } from './ui/guardian-area-layout.tsx';
+export { GuardianAreaLayout, type GuardianAreaLayoutProps } from './ui/guardian-area-layout.tsx';

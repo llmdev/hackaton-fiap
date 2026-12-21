@@ -1,0 +1,20 @@
+/* Segunda opção do primeiro acesso, separada por uma linha. Bordas de 1.5px como nos painéis do DS. */
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1.5px solid var(--line);
+}
+
+.optionTitle {
+  margin: 0;
+  font-family: var(--type-title-3-family);
+  font-size: var(--type-title-3-size);
+  font-weight: var(--type-title-3-weight);
+  line-height: var(--type-title-3-line-height);
+}
+
+.signOut {
+  align-self: flex-start;
+}

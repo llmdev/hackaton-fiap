@@ -26,6 +26,8 @@ export * from './family/use-cases/create-invite.ts';
 export * from './family/use-cases/accept-invite.ts';
 export * from './family/use-cases/remove-guardian.ts';
 export * from './family/use-cases/list-family-history.ts';
+export * from './family/use-cases/preview-invite.ts';
+export * from './family/use-cases/find-guardian-membership.ts';
 export * from './ports/idempotency-store.ts';
 export * from './occurrence/ports/occurrence-repository.ts';
 export * from './occurrence/use-cases/find-occurrence.ts';
