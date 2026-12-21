@@ -22,3 +22,5 @@ export * from './focus/entities/focus-block.ts';
 export * from './seeds/entities/seed-entry.ts';
 export * from './progress/rules/skill-mastery.ts';
 export * from './progress/entities/achievement.ts';
+export * from './rewards/entities/reward.ts';
+export * from './rewards/entities/exchange-request.ts';
