@@ -17,16 +17,43 @@
           "{projectRoot}/**/*.css",
           "{workspaceRoot}/stylelint.config.mjs"
         ]
+      },
+      "db-generate": {
+        "command": "drizzle-kit generate",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      },
+      "db-migrate": {
+        "command": "node --env-file-if-exists=.env --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/server/infrastructure/db/scripts/migrate.ts",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      },
+      "db-seed": {
+        "command": "node --env-file-if-exists=.env --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/server/infrastructure/db/scripts/seed.ts",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      },
+      "test-integration": {
+        "command": "vitest run --config vitest.integration.config.mts",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
       }
     }
   },
   "dependencies": {
-    "next": "~16.4.1",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@rotininha/design-tokens": "workspace:*",
+    "@neondatabase/serverless": "^1.2.2",
     "@rotininha/contracts": "workspace:*",
     "@rotininha/core": "workspace:*",
-    "@rotininha/ui-web": "workspace:*"
+    "@rotininha/design-tokens": "workspace:*",
+    "@rotininha/ui-web": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "next": "~16.4.1",
+    "pg": "^8.23.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

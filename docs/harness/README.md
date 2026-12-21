@@ -52,7 +52,8 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Critério de aceitação ligado a teste: `check-acceptance` (ADR-0023) | computacional | edição de spec, fim de turno, pre-commit, CI | ✅ |
 | Camadas do FSD nos apps com `eslint-plugin-boundaries` (ADR-0019, ADR-0023, ADR-0025): camada só importa as de baixo, slice não importa irmã, arquivo fora das camadas falha | computacional | lint | ✅ no web (`apps/web/eslint.config.mjs`, testes negativos em `apps/web/sensors/fsd-boundaries.spec.ts`) e no mobile (`apps/mobile/eslint.config.mjs`, teste negativo em `apps/mobile/src/fsd-boundaries.spec.ts`) |
 | Testes de componente com Testing Library + Vitest (ADR-0023) | computacional | fim de turno, pre-commit, CI | ✅ no web e na `ui-web` (jsdom); ✅ no mobile e na `ui-mobile` (`@testing-library/react-native` sobre o React Native real, com o plugin `vitest-native`) |
-| Testes de integração contra Postgres em Docker: isolamento por família (ADR-0016, ADR-0023) | computacional | CI, local sob demanda | 🕓 entra com o 1º repositório |
+| Testes de integração contra Postgres em Docker: isolamento por família (ADR-0016, ADR-0023) | computacional | CI (serviço `postgres`), local sob demanda (`pnpm test:integration`) | ✅ `apps/web/src/server/**/*.integration.spec.ts`; teste negativo manual em 2026-12-21: sem o filtro por `family_id` no histórico e nas Crianças, 4 testes falham |
+| Migrações em dia com o schema do Drizzle (`drizzle-kit generate` sem diferença) | computacional | CI | ✅ teste negativo manual em 2026-12-21: uma coluna nova sem migração faz o passo falhar |
 | Referências de projeto TS em dia (`nx sync`) | computacional | fim de turno, pre-commit | ✅ |
 | Teste de contrato: todo Route Handler valida com `contracts` | computacional | lint ou teste estrutural | 🕓 |
 | Skill `/revisao-arquitetural` | inferencial | sob demanda, antes de PRs grandes | ✅ |
@@ -73,7 +74,7 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | **Após cada edição** (hook `PostToolUse`) | docs/ADRs se for `.md`; ESLint se for código; Stylelint se for `.css` | segundos |
 | **Fim de cada turno do agente** (hook `Stop`) | docs; critérios de aceitação; `nx sync`; `nx affected -t lint lint-styles typecheck test` desde o último commit | ~20 s |
 | **Pre-commit** (`.githooks/pre-commit`) | nome da branch (nunca `main`) + o mesmo do fim de turno + `nx affected -t build` (sem o mobile) | ~1 min |
-| **CI** (push e PR) | nome da branch, docs, critérios, `nx sync:check` e `nx affected -t lint lint-styles typecheck test build`; depois: testes de integração com Postgres, Playwright e revisão por IA | minutos |
+| **CI** (push e PR) | nome da branch, docs, critérios, `nx sync:check`, `nx affected -t lint lint-styles typecheck test build`, migrações em dia e testes de integração com Postgres; depois: Playwright e revisão por IA | minutos |
 | **Pós-integração / agendado** | E2E, mutation testing, drift | minutos a horas |
 
 Implementação: [`.claude/settings.json`](../../.claude/settings.json) e [`.githooks/pre-commit`](../../.githooks/pre-commit) chamam [`scripts/harness/hook.mjs`](../../scripts/harness/hook.mjs), nos modos `post-edit`, `stop` e `pre-commit`. As regras de lint ficam em [`eslint.config.mjs`](../../eslint.config.mjs) (as do FSD do web em `apps/web/eslint.config.mjs`) e as de CSS em [`stylelint.config.mjs`](../../stylelint.config.mjs). Os testes negativos dos sensores ficam junto dos testes do projeto (`sensors/`), então rodam em todo `nx test`. O pre-commit é ativado pelo script `prepare` do `package.json` (`git config core.hooksPath .githooks`).

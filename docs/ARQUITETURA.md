@@ -2,7 +2,7 @@
 
 > Visão consolidada e **atual** da arquitetura. Cada afirmação aqui é justificada por um ADR em [`docs/adr`](adr/README.md). Se este documento e um ADR aceito discordarem, o ADR vale, e este documento deve ser corrigido.
 
-Última revisão: 2026-12-17
+Última revisão: 2026-12-21
 
 ## Visão geral
 
@@ -69,7 +69,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
 | Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
 
-Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta.
+Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta. Dados (2026-12-21): PostgreSQL 17 (Docker no local e no CI; o projeto do Neon precisa usar a mesma versão major), Drizzle ORM 0.45 e drizzle-kit 0.31.
 
 ## Estrutura do repositório
 
@@ -88,8 +88,10 @@ apps/
     src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action (vazia)
     src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (vazia)
     src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web (vazia)
-    src/server/        raiz de composição: monta os casos de uso do core com os adaptadores (a criar)
-    src/server/infrastructure/  implementações das portas: schema Drizzle, repositórios, relógio etc. (a criar)
+    src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores
+    src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
+                       family/ e child/ (repositórios Drizzle), system/ (relógio, ids, códigos de convite)
+    src/server/testing/  apoio dos testes de integração contra o Postgres (*.integration.spec.ts)
   mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
     src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
     src/providers/     camada app do FSD: AppProviders (área segura, tema do DS, status bar) e registro das fontes (expo-font)
@@ -112,6 +114,7 @@ scripts/harness/       sensores computacionais próprios e ponte com os hooks
 .githooks/             pre-commit (ativado por `pnpm install` via script `prepare`)
 .claude/               hooks e skills do Claude Code
 tools/scripts/         scripts de build do EAS gerados pelo Nx
+docker-compose.yml     Postgres local (porta 5433), com o banco rotininha_test dos testes de integração
 ```
 
 Cada lib é um pacote do workspace (`@rotininha/<nome>`) com um único ponto de entrada em `src/index.ts`. Para usar uma lib num app, adicione `"@rotininha/<nome>": "workspace:*"` às `dependencies` do `package.json` do app e rode `pnpm install`.
