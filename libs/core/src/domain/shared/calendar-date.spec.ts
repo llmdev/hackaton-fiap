@@ -1,5 +1,5 @@
 import { DomainError } from './domain-error.ts';
-import { addDays, calendarDate, datesBetween, toSaoPauloDate, weekdayOf } from './calendar-date.ts';
+import { addDays, calendarDate, datesBetween, toSaoPauloDate, toSaoPauloTime, weekdayOf } from './calendar-date.ts';
 
 describe('CalendarDate', () => {
   it('CA-002-13: às 23h50 em São Paulo vale a data de São Paulo, mesmo que em UTC já seja o dia seguinte', () => {
@@ -39,5 +39,13 @@ describe('CalendarDate', () => {
       '2027-01-01',
     ]);
     expect(datesBetween(calendarDate('2026-12-02'), calendarDate('2026-12-01'))).toEqual([]);
+  });
+});
+
+describe('toSaoPauloTime', () => {
+  it('dá a hora de São Paulo em HH:MM, qualquer que seja o fuso do instante', () => {
+    expect(toSaoPauloTime(new Date('2026-12-17T10:05:00Z'))).toBe('07:05');
+    expect(toSaoPauloTime(new Date('2026-12-18T02:30:00Z'))).toBe('23:30');
+    expect(toSaoPauloTime(new Date('2026-12-18T03:00:00Z'))).toBe('00:00');
   });
 });

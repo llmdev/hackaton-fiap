@@ -49,6 +49,20 @@ export function toSaoPauloDate(instant: Date): CalendarDate {
   return calendarDate(`${part('year')}-${part('month')}-${part('day')}`);
 }
 
+const saoPauloTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: REFERENCE_TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** A hora de São Paulo num instante, em "HH:MM" (mesmo formato do horário da Tarefa). */
+export function toSaoPauloTime(instant: Date): string {
+  const parts = saoPauloTimeFormatter.formatToParts(instant);
+  const part = (type: 'hour' | 'minute'): string => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${part('hour')}:${part('minute')}`;
+}
+
 export function addDays(date: CalendarDate, days: number): CalendarDate {
   return fromUtcMidnight(toUtcMidnight(date) + days * DAY_IN_MS);
 }

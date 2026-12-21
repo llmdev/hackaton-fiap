@@ -119,12 +119,12 @@ Fim do dia sem conclusão ──▶ Não realizada
 - [x] **CA-001-01** **Dado** uma Tarefa recorrente às segundas, quartas e sextas, **quando** o calendário de uma semana é gerado, **então** existem exatamente 3 Ocorrências, nesses dias.
 - [x] **CA-001-02** **Dado** uma Tarefa editada hoje, **quando** consulto Ocorrências passadas e futuras, **então** só as futuras refletem a edição.
 - [x] **CA-001-03** **Dado** uma Tarefa criada "para todas as crianças" numa família com 2 crianças, **quando** ela é salva, **então** existem 2 Tarefas independentes, uma por criança.
-- [ ] **CA-001-04** **Dado** uma Tarefa com forma de confirmação "Por nível" no nível 3 e uma criança em Muda naquela Habilidade, **quando** ela conclui a Ocorrência, **então** o estado vai para Aguardando confirmação.
-- [ ] **CA-001-05** **Dado** a mesma Tarefa e uma criança em Arbusto, **quando** ela conclui, **então** o estado vai para Concluída e as sementes são creditadas.
-- [ ] **CA-001-06** **Dado** uma Ocorrência Aguardando confirmação, **quando** dois responsáveis confirmam ao mesmo tempo, **então** as sementes são creditadas uma única vez e o histórico registra uma confirmação.
-- [ ] **CA-001-07** **Dado** uma Ocorrência Aguardando confirmação, **quando** um responsável pede revisão com comentário, **então** ela volta para Pendente com o comentário e nenhuma semente é creditada nem retirada.
-- [ ] **CA-001-08** **Dado** uma Ocorrência Pendente no fim do dia, **quando** o dia se encerra, **então** ela vira Não realizada e o saldo e os níveis não mudam.
-- [ ] **CA-001-09** **Dado** uma Ocorrência concluída depois do horário, **quando** as sementes são creditadas, **então** o valor é o mesmo da Tarefa.
+- [x] **CA-001-04** **Dado** uma Tarefa com forma de confirmação "Por nível" no nível 3 e uma criança em Muda naquela Habilidade, **quando** ela conclui a Ocorrência, **então** o estado vai para Aguardando confirmação.
+- [x] **CA-001-05** **Dado** a mesma Tarefa e uma criança em Arbusto, **quando** ela conclui, **então** o estado vai para Concluída e as sementes são creditadas.
+- [x] **CA-001-06** **Dado** uma Ocorrência Aguardando confirmação, **quando** dois responsáveis confirmam ao mesmo tempo, **então** as sementes são creditadas uma única vez e o histórico registra uma confirmação.
+- [x] **CA-001-07** **Dado** uma Ocorrência Aguardando confirmação, **quando** um responsável pede revisão com comentário, **então** ela volta para Pendente com o comentário e nenhuma semente é creditada nem retirada.
+- [x] **CA-001-08** **Dado** uma Ocorrência Pendente no fim do dia, **quando** o dia se encerra, **então** ela vira Não realizada e o saldo e os níveis não mudam.
+- [x] **CA-001-09** **Dado** uma Ocorrência concluída depois do horário, **quando** as sementes são creditadas, **então** o valor é o mesmo da Tarefa.
 - [ ] **CA-001-10** **Dado** uma criança que conclui 5 Ocorrências de Casa num dia, sem confirmação e sem ajuda, **quando** o domínio do dia é calculado, **então** ela ganha 2 pontos de domínio em Casa, não 10.
 - [ ] **CA-001-11** **Dado** uma criança que pediu ajuda na única Ocorrência de Estudos do dia, **quando** a conclui, **então** recebe as sementes completas e 1 ponto de domínio em Estudos.
 - [ ] **CA-001-12** **Dado** uma criança com 20 pontos de domínio, **quando** ganha mais 1, **então** sobe para Arbusto e recebe a conquista de subir de nível.
