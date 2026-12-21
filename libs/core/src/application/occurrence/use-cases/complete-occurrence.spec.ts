@@ -1,5 +1,6 @@
 import { ana, anaDay, mom } from '../../../adapters/in-memory/occurrence-scenario.ts';
 import { taskInput } from '../../../adapters/in-memory/task-scenario.ts';
+import { SKILL_LEVEL_THRESHOLDS } from '../../../domain/progress/rules/skill-mastery.ts';
 import { isLate } from '../../../domain/occurrence/entities/occurrence.ts';
 import { calendarDate } from '../../../domain/shared/calendar-date.ts';
 import { reviseTask } from '../../../domain/task/entities/task.ts';
@@ -10,7 +11,7 @@ const byLevel3 = taskInput('Arrumar a cama', { confirmation: { kind: 'by-level',
 describe('concluir Ocorrência', () => {
   it('CA-001-04: Tarefa "Por nível" no nível 3 e criança em Muda: concluir vai para Aguardando confirmação', async () => {
     const deps = await anaDay([byLevel3]);
-    deps.skillLevels.set('ana', 'home', 2);
+    deps.skillDays.givePoints('ana', 'home', SKILL_LEVEL_THRESHOLDS[2]);
 
     const occurrence = await completeOccurrenceUseCase(deps, { actor: ana, taskId: 'id-1' });
 
@@ -20,7 +21,7 @@ describe('concluir Ocorrência', () => {
 
   it('CA-001-05: a mesma Tarefa e uma criança em Arbusto: concluir vai para Concluída e credita as sementes', async () => {
     const deps = await anaDay([byLevel3]);
-    deps.skillLevels.set('ana', 'home', 3);
+    deps.skillDays.givePoints('ana', 'home', SKILL_LEVEL_THRESHOLDS[3]);
 
     const occurrence = await completeOccurrenceUseCase(deps, { actor: ana, taskId: 'id-1' });
 

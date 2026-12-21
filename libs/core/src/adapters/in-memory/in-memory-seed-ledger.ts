@@ -1,15 +1,30 @@
-import type { SeedLedger } from '../../application/occurrence/ports/seed-ledger.ts';
-import type { OccurrenceSeedCredit } from '../../domain/occurrence/entities/occurrence.ts';
+import type { SeedLedger } from '../../application/seeds/ports/seed-ledger.ts';
+import { type OccurrenceSeedEntry, type SeedEntry, seedBalance } from '../../domain/seeds/entities/seed-entry.ts';
 
-/** Livro de Sementes mínimo para os testes: guarda os créditos e soma o saldo. */
+/** Livro de Sementes em memória. `credits` e `balanceOf` ajudam os testes. */
 export class InMemorySeedLedger implements SeedLedger {
-  readonly credits: OccurrenceSeedCredit[] = [];
+  readonly entries: SeedEntry[] = [];
 
-  async creditOccurrence(credit: OccurrenceSeedCredit): Promise<void> {
-    this.credits.push(credit);
+  async add(entry: SeedEntry): Promise<void> {
+    if (!this.entries.some((existing) => existing.id === entry.id)) this.entries.push(entry);
+  }
+
+  async save(entry: SeedEntry): Promise<void> {
+    const index = this.entries.findIndex((existing) => existing.id === entry.id);
+    if (index === -1) this.entries.push(entry);
+    else this.entries[index] = entry;
+  }
+
+  async listByChild(childId: string): Promise<SeedEntry[]> {
+    return this.entries.filter((entry) => entry.childId === childId);
+  }
+
+  /** Os créditos de Ocorrência, na ordem em que entraram. */
+  get credits(): OccurrenceSeedEntry[] {
+    return this.entries.filter((entry): entry is OccurrenceSeedEntry => entry.kind === 'occurrence');
   }
 
   balanceOf(childId: string): number {
-    return this.credits.filter((credit) => credit.childId === childId).reduce((sum, credit) => sum + credit.seeds, 0);
+    return seedBalance(this.entries.filter((entry) => entry.childId === childId));
   }
 }
