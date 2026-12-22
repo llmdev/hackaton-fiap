@@ -45,6 +45,7 @@
     }
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.31",
     "@neondatabase/serverless": "^1.2.2",
     "@rotininha/contracts": "workspace:*",
     "@rotininha/core": "workspace:*",

@@ -34,7 +34,10 @@ const instant = (name: string) =>
 // colunas em snake_case. As chaves dos objetos são os nomes de campo que o adaptador Drizzle espera:
 // não renomeie sem conferir a documentação da versão instalada.
 
-/** Usuários autenticados. Hoje só Responsáveis; a Criança (papel `crianca`, sem e-mail) chega com a #15/#17. */
+/**
+ * Usuários autenticados. Responsáveis entram com e-mail e senha. A Criança (ADR-0028) tem id igual ao
+ * da linha em children, e-mail sintético `<id>@crianca.rotininha.invalid` e nenhuma linha em accounts.
+ */
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
@@ -284,6 +287,48 @@ export const choices = pgTable(
   (table) => [index('choices_child_id_date_idx').on(table.childId, table.date)],
 );
 
+// --- Acesso da criança (ADR-0017, ADR-0028) ---
+
+/**
+ * Aparelhos vinculados à Família. Só o hash SHA-256 do token fica aqui: o token em si existe apenas
+ * no aparelho. Desvincular marca revoked_at, e o token deixa de valer.
+ */
+export const linkedDevices = pgTable(
+  'linked_devices',
+  {
+    id: text('id').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    linkedBy: text('linked_by').notNull(),
+    linkedAt: instant('linked_at').notNull(),
+    revokedAt: instant('revoked_at'),
+  },
+  (table) => [index('linked_devices_family_id_idx').on(table.familyId)],
+);
+
+/**
+ * Como cada Criança entra no aparelho: hash do Padrão de desenho (scrypt com salt), erros seguidos,
+ * pausa e "Entrar sem desenho". Uma linha por Criança, apagada junto com ela (CA-002-09).
+ */
+export const childCredentials = pgTable(
+  'child_credentials',
+  {
+    childId: text('child_id')
+      .primaryKey()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    patternHash: text('pattern_hash'),
+    failedAttempts: integer('failed_attempts').notNull().default(0),
+    lockedUntil: instant('locked_until'),
+    signInWithoutPattern: boolean('sign_in_without_pattern').notNull().default(false),
+  },
+  (table) => [index('child_credentials_family_id_idx').on(table.familyId)],
+);
+
 export const schema = {
   users,
   sessions,
@@ -297,6 +342,8 @@ export const schema = {
   tasks,
   occurrences,
   choices,
+  linkedDevices,
+  childCredentials,
 };
 
 /** Tabelas no formato que o adaptador Drizzle do Better Auth recebe. */

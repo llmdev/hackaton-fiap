@@ -15,17 +15,20 @@ export const inviteSchema = z.object({
 
 export type InviteDto = z.infer<typeof inviteSchema>;
 
-/** GET /api/me — quem é a pessoa da sessão. `family` é nulo enquanto ela não cria nem entra numa Família. */
-export const meResponseSchema = z.object({
-  user: z.object({ id: z.string(), name: z.string(), email: z.email() }),
-  family: z
-    .object({
-      id: z.string(),
-      name: z.string(),
-      role: z.literal('responsavel'),
-    })
-    .nullable(),
-});
+/**
+ * GET /api/me — quem é a pessoa da sessão. Responsável: `family` é nulo enquanto ela não cria nem entra
+ * numa Família. Criança (ADR-0028): sem e-mail, sempre com Família.
+ */
+export const meResponseSchema = z.union([
+  z.object({
+    user: z.object({ id: z.string(), name: z.string(), email: z.email() }),
+    family: z.object({ id: z.string(), name: z.string(), role: z.literal('responsavel') }).nullable(),
+  }),
+  z.object({
+    user: z.object({ id: z.string(), name: z.string(), email: z.null() }),
+    family: z.object({ id: z.string(), name: z.string(), role: z.literal('crianca') }),
+  }),
+]);
 
 export type MeResponse = z.infer<typeof meResponseSchema>;
 

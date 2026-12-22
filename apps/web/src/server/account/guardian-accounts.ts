@@ -3,13 +3,17 @@
 import {
   DomainError,
   acceptInviteUseCase,
+  findChildActorUseCase,
   findGuardianMembershipUseCase,
   previewInviteUseCase,
   type AcceptInviteDeps,
+  type AccessDeps,
+  type Actor,
   type GuardianMembership,
 } from '@rotininha/core';
-import type { RequestPasswordResetInput, ResetPasswordInput, SignInInput, SignUpInput } from '@rotininha/contracts';
+import { DEVICE_TOKEN_HEADER, type RequestPasswordResetInput, type ResetPasswordInput, type SignInInput, type SignUpInput } from '@rotininha/contracts';
 import { isAPIError } from 'better-auth/api';
+import { CHILD_EMAIL_DOMAIN } from '../infrastructure/access/child-users.ts';
 import type { Auth } from '../infrastructure/auth/create-auth.ts';
 
 /** Erro de conta com código estável e mensagem na voz do design system (ADR-0021). */
@@ -29,13 +33,25 @@ export interface SessionPerson {
   readonly membership: GuardianMembership | null;
 }
 
+/** Criança da sessão (ADR-0028): só vale junto com um Aparelho vinculado da Família dela. */
+export interface SessionChild {
+  readonly actor: Actor;
+  readonly nickname: string;
+  readonly familyName: string;
+}
+
+/** Quem está na sessão: Responsável (com ou sem Família) ou Criança. */
+export type SessionProfile = { readonly kind: 'guardian'; readonly person: SessionPerson } | { readonly kind: 'child'; readonly child: SessionChild };
+
+export type AccountPorts = AcceptInviteDeps & Pick<AccessDeps, 'devices' | 'credentials' | 'children'>;
+
 export interface SignUpResult {
   readonly userId: string;
   /** Verdadeiro quando a conta entrou numa Família pelo Convite. */
   readonly joinedFamily: boolean;
 }
 
-export function createGuardianAccounts(auth: Auth, ports: AcceptInviteDeps) {
+export function createGuardianAccounts(auth: Auth, ports: AccountPorts) {
   async function signUp(input: SignUpInput, headers: Headers): Promise<SignUpResult> {
     // Confere o Convite antes de criar a conta: código errado não deixa conta órfã para trás.
     if (input.inviteCode) await previewInviteUseCase(ports, input.inviteCode);
@@ -70,15 +86,43 @@ export function createGuardianAccounts(auth: Auth, ports: AcceptInviteDeps) {
     await callAuth(() => auth.api.resetPassword({ body: { token: input.token, newPassword: input.password } }));
   }
 
-  /** Converte a sessão do Better Auth na pessoa e, se houver, no Actor de Responsável (ADR-0017). */
-  async function findSessionPerson(headers: Headers): Promise<SessionPerson | null> {
+  /** Converte a sessão do Better Auth em Responsável ou Criança (ADR-0017, regra 9). */
+  async function findSessionProfile(headers: Headers): Promise<SessionProfile | null> {
     const session = await auth.api.getSession({ headers });
     if (!session) return null;
     const { id, name, email } = session.user;
-    return { user: { id, name, email }, membership: await findGuardianMembershipUseCase(ports, id) };
+    if (email.endsWith(`@${CHILD_EMAIL_DOMAIN}`) && (await ports.credentials.findFamilyOfChild(id))) {
+      const child = await findSessionChild(id, headers);
+      return child ? { kind: 'child', child } : null;
+    }
+    return { kind: 'guardian', person: { user: { id, name, email }, membership: await findGuardianMembershipUseCase(ports, id) } };
   }
 
-  return { signUp, signIn, signOut, requestPasswordReset, resetPassword, findSessionPerson };
+  async function findSessionChild(childId: string, headers: Headers): Promise<SessionChild | null> {
+    const actor = await findChildActorUseCase(ports, childId, headers.get(DEVICE_TOKEN_HEADER));
+    if (!actor) return null;
+    const [child, family] = await Promise.all([ports.children.findById(actor.familyId, actor.id), ports.families.findById(actor.familyId)]);
+    if (!child || !family) return null;
+    return { actor, nickname: child.nickname, familyName: family.name };
+  }
+
+  /**
+   * Pessoa da sessão, só para Responsáveis: a sessão de uma Criança nunca abre a área do Responsável
+   * nem as telas de conta do web.
+   */
+  async function findSessionPerson(headers: Headers): Promise<SessionPerson | null> {
+    const profile = await findSessionProfile(headers);
+    return profile?.kind === 'guardian' ? profile.person : null;
+  }
+
+  /** Actor da sessão (Responsável com Família ou Criança num aparelho vinculado), para a API do mobile. */
+  async function findSessionActor(headers: Headers): Promise<Actor | null> {
+    const profile = await findSessionProfile(headers);
+    if (!profile) return null;
+    return profile.kind === 'child' ? profile.child.actor : (profile.person.membership?.actor ?? null);
+  }
+
+  return { signUp, signIn, signOut, requestPasswordReset, resetPassword, findSessionProfile, findSessionPerson, findSessionActor };
 }
 
 export type GuardianAccounts = ReturnType<typeof createGuardianAccounts>;

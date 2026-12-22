@@ -27,3 +27,7 @@ export * from './progress/rules/skill-mastery.ts';
 export * from './progress/entities/achievement.ts';
 export * from './rewards/entities/reward.ts';
 export * from './rewards/entities/exchange-request.ts';
+export * from './access/entities/drawn-pattern.ts';
+export * from './access/entities/pattern-lock.ts';
+export * from './access/entities/linked-device.ts';
+export * from './access/entities/child-credential.ts';

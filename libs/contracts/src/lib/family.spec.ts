@@ -19,6 +19,13 @@ describe('schemas de Família', () => {
     expect(meResponseSchema.safeParse({ ...me, family: { id: 'f1', name: 'Silva', role: 'responsavel' } }).success).toBe(true);
   });
 
+  it('/api/me aceita a Criança sem e-mail e sempre com Família', () => {
+    const child = { user: { id: 'lia', name: 'Lia', email: null }, family: { id: 'f1', name: 'Silva', role: 'crianca' } };
+    expect(meResponseSchema.safeParse(child).success).toBe(true);
+    expect(meResponseSchema.safeParse({ ...child, family: null }).success).toBe(false);
+    expect(meResponseSchema.safeParse({ ...child, family: { ...child.family, role: 'responsavel' } }).success).toBe(false);
+  });
+
   it('erro da API segue o problem+json', () => {
     expect(problemSchema.safeParse({ type: 'about:blank', title: 'Não autenticado', status: 401, detail: 'Entre de novo.', code: 'auth.unauthenticated' }).success).toBe(true);
   });
