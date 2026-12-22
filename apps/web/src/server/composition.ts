@@ -2,26 +2,36 @@
 // Route Handlers e Server Actions usam só o que sai daqui; nunca o banco ou um repositório direto.
 import {
   acceptInviteUseCase,
+  addChildUseCase,
   createFamilyUseCase,
   createInviteUseCase,
+  deleteChildUseCase,
+  findChildUseCase,
+  listChildrenUseCase,
   listFamilyHistoryUseCase,
   previewInviteUseCase,
+  readChildPhotoUseCase,
   removeGuardianUseCase,
+  updateChildUseCase,
   type AcceptInviteCommand,
   type Actor,
+  type AddChildCommand,
   type Clock,
   type CreateFamilyCommand,
+  type FileStorage,
   type IdGenerator,
   type InviteCodeGenerator,
+  type UpdateChildCommand,
 } from '@rotininha/core';
 import { createGuardianAccounts } from './account/guardian-accounts.ts';
 import { authEnvFromProcess, createAuth, type AuthConfig } from './infrastructure/auth/create-auth.ts';
 import { logPasswordResetMailer } from './infrastructure/auth/password-reset-mailer.ts';
-import { DrizzleChildDirectory } from './infrastructure/child/drizzle-child-directory.ts';
+import { DrizzleChildRepository } from './infrastructure/child/drizzle-child-repository.ts';
 import type { Database } from './infrastructure/db/client.ts';
 import { DrizzleFamilyHistoryRepository } from './infrastructure/family/drizzle-family-history-repository.ts';
 import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
+import { fileStorageFromEnv } from './infrastructure/storage/file-storage-from-env.ts';
 import { randomIds, randomInviteCodes, systemClock } from './infrastructure/system/system-ports.ts';
 
 /** Portas que não dependem do banco; os testes trocam por versões determinísticas. */
@@ -29,6 +39,8 @@ export interface SystemPorts {
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly codes: InviteCodeGenerator;
+  /** Fotos (ADR-0018): Vercel Blob privado ou disco local, conforme o ambiente. */
+  readonly files: FileStorage;
 }
 
 export function createServer(db: Database, system: Partial<SystemPorts> = {}, authConfig: Partial<AuthConfig> = {}) {
@@ -36,10 +48,11 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     families: new DrizzleFamilyRepository(db),
     invites: new DrizzleInviteRepository(db),
     history: new DrizzleFamilyHistoryRepository(db),
-    children: new DrizzleChildDirectory(db),
+    children: new DrizzleChildRepository(db),
     clock: system.clock ?? systemClock,
     ids: system.ids ?? randomIds,
     codes: system.codes ?? randomInviteCodes,
+    files: system.files ?? fileStorageFromEnv(),
   };
   const config: AuthConfig = { ...authEnvFromProcess(), mailer: logPasswordResetMailer, ...authConfig };
   const auth = createAuth(db, config);
@@ -57,6 +70,14 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
       acceptInvite: (command: AcceptInviteCommand) => acceptInviteUseCase(ports, command),
       removeGuardian: (actor: Actor, guardianId: string) => removeGuardianUseCase(ports, actor, guardianId),
       listHistory: (actor: Actor) => listFamilyHistoryUseCase(ports, actor),
+    },
+    children: {
+      list: (actor: Actor) => listChildrenUseCase(ports, actor),
+      find: (actor: Actor, childId: string) => findChildUseCase(ports, actor, childId),
+      add: (actor: Actor, command: AddChildCommand) => addChildUseCase(ports, actor, command),
+      update: (actor: Actor, childId: string, command: UpdateChildCommand) => updateChildUseCase(ports, actor, childId, command),
+      delete: (actor: Actor, childId: string, typedNickname: string) => deleteChildUseCase(ports, actor, childId, typedNickname),
+      readPhoto: (actor: Actor, childId: string) => readChildPhotoUseCase(ports, actor, childId),
     },
   };
 }

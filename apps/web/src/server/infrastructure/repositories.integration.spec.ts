@@ -5,7 +5,7 @@ import { connectTestDatabase, insertUsers } from '../testing/test-database.ts';
 import { DrizzleFamilyHistoryRepository } from './family/drizzle-family-history-repository.ts';
 import { DrizzleFamilyRepository } from './family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './family/drizzle-invite-repository.ts';
-import { DrizzleChildDirectory } from './child/drizzle-child-directory.ts';
+import { DrizzleChildRepository } from './child/drizzle-child-repository.ts';
 import { resetDatabase, SEED_GUARDIANS, SEED_OPEN_INVITE, seedDatabase } from './db/seed.ts';
 
 const connection = connectTestDatabase();
@@ -91,7 +91,7 @@ describe('seed', () => {
     const silva = await families.findById(silvaFamilyId);
     expect(silva?.guardians.map((g) => g.name)).toEqual([SEED_GUARDIANS.ana.name, SEED_GUARDIANS.bruno.name]);
     expect((await invites.findByCode(SEED_OPEN_INVITE))?.usedAt).toBeNull();
-    expect(await new DrizzleChildDirectory(db).listChildIds(silvaFamilyId)).toEqual(['seed-lia', 'seed-theo']);
-    expect(await new DrizzleChildDirectory(db).listChildIds(souzaFamilyId)).toEqual(['seed-davi']);
+    expect(await new DrizzleChildRepository(db).listChildIds(silvaFamilyId)).toEqual(['seed-lia', 'seed-theo']);
+    expect(await new DrizzleChildRepository(db).listChildIds(souzaFamilyId)).toEqual(['seed-davi']);
   });
 });

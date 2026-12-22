@@ -6,3 +6,5 @@ export { Button, buttonClassName, type ButtonClassOptions, type ButtonProps, typ
 export { TextField, type TextFieldProps } from './lib/text-field/text-field.tsx';
 export { Notice, type NoticeProps, type NoticeTone } from './lib/notice/notice.tsx';
 export { Card, type CardProps } from './lib/card/card.tsx';
+export { Avatar, avatarInitials, type AvatarProps, type AvatarSize, type AvatarTone } from './lib/avatar/avatar.tsx';
+export { Segmented, type SegmentedOption, type SegmentedProps } from './lib/segmented/segmented.tsx';

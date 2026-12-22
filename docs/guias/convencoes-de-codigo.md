@@ -24,6 +24,7 @@ Convenções que valem para todo o monorepo. As que puderem ser verificadas por 
 
 - Schema Drizzle em `apps/web/src/server/infrastructure/db/schema.ts`; um repositório por porta do core, em `apps/web/src/server/infrastructure/<contexto>/drizzle-<porta>.ts`.
 - Toda tabela de dados de uma Família tem `family_id`, e toda consulta de repositório filtra por ele. Cada repositório novo ganha um teste de integração (`*.integration.spec.ts`) que prova o isolamento.
+- Toda tabela com dados de uma Criança referencia `children.id` com `onDelete: 'cascade'`: a exclusão definitiva (CA-002-09) depende disso, e um teste de integração (`children.integration.spec.ts`) falha se alguma coluna `child_id` não tiver a cascata. Arquivos (fotos) não estão no banco: o caso de uso apaga pelo `FileStorage`.
 - Mudou o schema: rode `pnpm db:generate` e commite a migração gerada. Nunca edite uma migração já commitada; as migrações rodam em produção e precisam ser compatíveis com a versão anterior ([ADR-0020](../adr/0020-deploy-ci-e-ambientes.md)).
 - Scripts que o Node roda direto (`db/scripts/*.ts`) só usam TypeScript que o Node apaga sem transformar: nada de *parameter properties* (`constructor(private readonly db)`), `enum` ou `namespace`. Por isso os repositórios declaram o campo e o atribuem no construtor.
 

@@ -8,3 +8,5 @@ allowBuilds:
   nx: true
   sharp: false
   unrs-resolver: false
+minimumReleaseAgeExclude:
+  - '@vercel/blob@3.0.1'

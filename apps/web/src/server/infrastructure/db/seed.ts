@@ -46,9 +46,9 @@ export async function seedDatabase(db: Database): Promise<SeedResult> {
 
   const now = new Date();
   await db.insert(children).values([
-    { id: 'seed-lia', familyId: silva.id, name: 'Lia', createdAt: now },
-    { id: 'seed-theo', familyId: silva.id, name: 'Theo', createdAt: now },
-    { id: 'seed-davi', familyId: souza.id, name: 'Davi', createdAt: now },
+    { id: 'seed-lia', familyId: silva.id, nickname: 'Lia', birthYear: 2018, avatarTone: 'tarde', createdAt: now },
+    { id: 'seed-theo', familyId: silva.id, nickname: 'Theo', birthYear: 2020, avatarTone: 'noite', createdAt: now },
+    { id: 'seed-davi', familyId: souza.id, nickname: 'Davi', birthYear: 2017, avatarTone: 'manha', createdAt: now },
   ]);
 
   return { silvaFamilyId: silva.id, souzaFamilyId: souza.id };

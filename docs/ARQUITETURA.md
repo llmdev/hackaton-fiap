@@ -100,6 +100,7 @@ apps/
                        account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs)
     src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
                        auth/ (Better Auth e entrega do link de senha), family/ e child/ (repositórios Drizzle),
+                       storage/ (fotos: Vercel Blob privado com `BLOB_READ_WRITE_TOKEN`; sem ele, disco em `.data/uploads` no local),
                        system/ (relógio, ids, códigos de convite)
     src/server/testing/  apoio dos testes de integração contra o Postgres (*.integration.spec.ts)
   mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)

@@ -5,6 +5,7 @@
 // application/<contexto>/ports (uma porta por arquivo) e application/<contexto>/use-cases.
 export * from './ports/clock.ts';
 export * from './ports/id-generator.ts';
+export * from './ports/file-storage.ts';
 export * from './task/ports/task-repository.ts';
 export * from './task/ports/choice-repository.ts';
 export * from './task/ports/child-directory.ts';
@@ -20,6 +21,7 @@ export * from './family/ports/family-repository.ts';
 export * from './family/ports/invite-repository.ts';
 export * from './family/ports/family-history-repository.ts';
 export * from './family/ports/invite-code-generator.ts';
+export * from './family/ports/child-repository.ts';
 export * from './family/use-cases/authenticated-person.ts';
 export * from './family/use-cases/create-family.ts';
 export * from './family/use-cases/create-invite.ts';
@@ -28,6 +30,7 @@ export * from './family/use-cases/remove-guardian.ts';
 export * from './family/use-cases/list-family-history.ts';
 export * from './family/use-cases/preview-invite.ts';
 export * from './family/use-cases/find-guardian-membership.ts';
+export * from './family/use-cases/manage-children.ts';
 export * from './ports/idempotency-store.ts';
 export * from './occurrence/ports/occurrence-repository.ts';
 export * from './occurrence/use-cases/find-occurrence.ts';
