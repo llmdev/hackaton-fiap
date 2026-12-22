@@ -14,7 +14,8 @@ export interface Guardian {
 export interface Family {
   readonly id: string;
   readonly name: string;
-  readonly photoUrl: string | null;
+  /** Chave da foto no armazenamento privado (ADR-0018); nulo quando a Família não tem foto. */
+  readonly photoKey: string | null;
   readonly createdAt: Date;
   readonly guardians: readonly Guardian[];
 }
@@ -22,20 +23,18 @@ export interface Family {
 export interface CreateFamilyInput {
   readonly id: string;
   readonly name: string;
-  readonly photoUrl?: string | null;
+  readonly photoKey?: string | null;
   readonly founder: { readonly id: string; readonly name: string };
   readonly now: Date;
 }
 
+export const FAMILY_NAME_MAX_LENGTH = 60;
+
 export function createFamily(input: CreateFamilyInput): Family {
-  const name = input.name.trim();
-  if (name === '') {
-    throw new DomainError('family.name-required', 'A família precisa de um nome.');
-  }
   return {
     id: input.id,
-    name,
-    photoUrl: input.photoUrl ?? null,
+    name: validFamilyName(input.name),
+    photoKey: input.photoKey ?? null,
     createdAt: input.now,
     guardians: [newGuardian(input.founder, input.now)],
   };
@@ -67,6 +66,27 @@ export function removeGuardian(family: Family, guardianId: string): Family {
     throw new DomainError('family.last-guardian', 'A família precisa de ao menos um Responsável.');
   }
   return { ...family, guardians: family.guardians.filter((guardian) => guardian.id !== guardianId) };
+}
+
+/** Troca o nome da Família, com as mesmas regras da criação. */
+export function renameFamily(family: Family, name: string): Family {
+  return { ...family, name: validFamilyName(name) };
+}
+
+/** Troca a foto da Família (chave no armazenamento) ou volta para sem foto, com nulo. */
+export function setFamilyPhoto(family: Family, photoKey: string | null): Family {
+  return { ...family, photoKey };
+}
+
+function validFamilyName(value: string): string {
+  const name = value.trim().replace(/\s+/g, ' ');
+  if (name === '') {
+    throw new DomainError('family.name-required', 'A família precisa de um nome.');
+  }
+  if (name.length > FAMILY_NAME_MAX_LENGTH) {
+    throw new DomainError('family.name-too-long', `Use até ${FAMILY_NAME_MAX_LENGTH} caracteres no nome.`);
+  }
+  return name;
 }
 
 function newGuardian(person: { readonly id: string; readonly name: string }, now: Date): Guardian {

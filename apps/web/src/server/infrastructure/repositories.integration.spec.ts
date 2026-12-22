@@ -20,7 +20,7 @@ const t1 = new Date('2027-01-05T12:00:00.000Z');
 const family: Family = {
   id: 'fam-1',
   name: 'Família Silva',
-  photoUrl: null,
+  photoKey: null,
   createdAt: t0,
   guardians: [{ id: 'ana', name: 'Ana', joinedAt: t0 }],
 };

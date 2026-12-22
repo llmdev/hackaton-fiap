@@ -31,6 +31,7 @@ export * from './family/use-cases/list-family-history.ts';
 export * from './family/use-cases/preview-invite.ts';
 export * from './family/use-cases/find-guardian-membership.ts';
 export * from './family/use-cases/manage-children.ts';
+export * from './family/use-cases/update-family.ts';
 export * from './ports/idempotency-store.ts';
 export * from './occurrence/ports/occurrence-repository.ts';
 export * from './occurrence/use-cases/find-occurrence.ts';

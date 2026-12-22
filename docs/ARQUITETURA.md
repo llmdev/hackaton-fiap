@@ -87,12 +87,12 @@ apps/
     sensors/           testes negativos dos sensores do FSD e do Stylelint
     src/providers/     camada app do FSD: fontes, tokens (toCss) e estilos globais
     src/pages/         FSD: uma tela por slice (guardian-area = layout do responsável; week-preview = Semana;
-                       sign-in, sign-up, forgot-password, reset-password, create-family, family)
+                       sign-in, sign-up, forgot-password, reset-password, create-family, family, family-editor, family-history)
     src/widgets/       FSD: blocos grandes de uma tela (guardian-shell = menu lateral do responsável;
                        account-shell = moldura das telas de conta)
     src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action
-                       (sign-in, sign-up, senha, create-family, accept-invite, create-invite, sign-out)
-    src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (vazia)
+                       (sign-in, sign-up, senha, create-family, accept-invite, create-invite, sign-out, edit-family, remove-guardian)
+    src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (child, family, guardian)
     src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web
                        (lib/form-state: estado dos formulários; ui/account-form.module.css)
     src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores;
@@ -111,7 +111,7 @@ apps/
     src/features/, src/entities/, src/shared/
                        mesmas camadas do FSD do web; features chamam a API pelo api-client (a criar)
 libs/
-  ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web): Button, TextField, Notice, Card, Icon, Logo
+  ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web): Button, TextField, Notice, Card, Icon, Logo, PhotoField
   ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/                núcleo de negócio (@rotininha/core), TypeScript puro

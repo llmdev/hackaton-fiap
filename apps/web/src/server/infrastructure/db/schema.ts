@@ -82,7 +82,8 @@ export const verifications = pgTable(
 export const families = pgTable('families', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
-  photoUrl: text('photo_url'),
+  /** Chave da foto no armazenamento privado (ADR-0018); a coluna guarda o nome antigo para evitar migração. */
+  photoKey: text('photo_url'),
   createdAt: instant('created_at').notNull(),
 });
 

@@ -28,3 +28,20 @@ export const meResponseSchema = z.object({
 });
 
 export type MeResponse = z.infer<typeof meResponseSchema>;
+
+/**
+ * Formulário de edição da Família: o nome, com os mesmos limites da criação. A foto vai à parte, como
+ * arquivo, e o core confere tipo, tamanho e metadados (ADR-0018); `removePhoto` tira a foto atual.
+ */
+export const updateFamilySchema = createFamilySchema.extend({
+  removePhoto: z.preprocess((value) => value === 'on' || value === true, z.boolean()).default(false),
+});
+
+export type UpdateFamilyInput = z.infer<typeof updateFamilySchema>;
+
+/** Remover outro Responsável: o id de quem sai, que o core confere na Família de quem pede. */
+export const removeGuardianSchema = z.object({
+  guardianId: z.string().trim().min(1, { error: 'Escolha quem vai sair da família.' }),
+});
+
+export type RemoveGuardianInput = z.infer<typeof removeGuardianSchema>;

@@ -1,0 +1,78 @@
+/*
+ * Histórico da Família: uma linha do tempo por dia. O fio à esquerda liga as ações do mesmo dia, e o
+ * horário fica numa coluna fixa para a leitura descer reta. Só tokens do DS.
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: calc(var(--space-8) * 11.25);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--type-title-1-family);
+  font-size: var(--type-title-1-size);
+  font-weight: var(--type-title-1-weight);
+  line-height: var(--type-title-1-line-height);
+}
+
+.lead {
+  margin: 0;
+  color: var(--ink-muted);
+  font-weight: var(--type-label-weight);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.dayTitle {
+  margin: 0;
+  font-family: var(--type-title-3-family);
+  font-size: var(--type-title-3-size);
+  font-weight: var(--type-title-2-weight);
+  line-height: var(--type-title-3-line-height);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 0 0 var(--space-4);
+  border-left: 2px solid var(--line);
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.time {
+  min-width: var(--space-7);
+  color: var(--ink-muted);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-label-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  flex: 1 1 calc(var(--space-8) * 4);
+  font-weight: var(--type-label-weight);
+}

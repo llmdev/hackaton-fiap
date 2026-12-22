@@ -8,3 +8,4 @@ export { Notice, type NoticeProps, type NoticeTone } from './lib/notice/notice.t
 export { Card, type CardProps } from './lib/card/card.tsx';
 export { Avatar, avatarInitials, type AvatarProps, type AvatarSize, type AvatarTone } from './lib/avatar/avatar.tsx';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './lib/segmented/segmented.tsx';
+export { PhotoField, type PhotoFieldProps, type PhotoFieldState } from './lib/photo-field/photo-field.tsx';
