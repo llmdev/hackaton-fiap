@@ -1,5 +1,5 @@
 import { DomainError } from '../../shared/domain-error.ts';
-import { addGuardian, createFamily, findGuardian, hasGuardian, removeGuardian } from './family.ts';
+import { addGuardian, createFamily, findGuardian, hasGuardian, removeGuardian, renameFamily, setFamilyPhoto } from './family.ts';
 
 const now = new Date('2027-01-10T12:00:00.000Z');
 const later = new Date('2027-01-11T12:00:00.000Z');
@@ -12,7 +12,7 @@ describe('Família', () => {
   it('CA-002-01: quem cria é o único Responsável e tem o mesmo formato de qualquer outro', () => {
     const created = family();
     expect(created.name).toBe('Família Silva');
-    expect(created.photoUrl).toBeNull();
+    expect(created.photoKey).toBeNull();
     expect(created.guardians).toEqual([{ id: 'ana', name: 'Ana', joinedAt: now }]);
 
     const withBruno = addGuardian(created, { id: 'bruno', name: 'Bruno' }, later);
@@ -30,8 +30,8 @@ describe('Família', () => {
   });
 
   it('guarda a foto quando informada', () => {
-    const created = createFamily({ id: 'f', name: 'Casa', photoUrl: 'blob://foto', founder: { id: 'a', name: 'A' }, now });
-    expect(created.photoUrl).toBe('blob://foto');
+    const created = createFamily({ id: 'f', name: 'Casa', photoKey: 'families/f/photo/1', founder: { id: 'a', name: 'A' }, now });
+    expect(created.photoKey).toBe('families/f/photo/1');
   });
 
   it('não adiciona o mesmo Responsável duas vezes', () => {
@@ -55,5 +55,19 @@ describe('Família', () => {
     expect(() => removeGuardian(family(), 'zeca')).toThrow(DomainError);
     expect(() => findGuardian(family(), 'zeca')).toThrow(expect.objectContaining({ code: 'family.guardian-not-found' }));
     expect(findGuardian(family(), 'ana').name).toBe('Ana');
+  });
+
+  it('renomeia com as mesmas regras da criação, sem mexer no resto', () => {
+    const renamed = renameFamily(family(), '  Casa   da Vó  ');
+    expect(renamed).toEqual({ ...family(), name: 'Casa da Vó' });
+    expect(() => renameFamily(family(), '   ')).toThrow(expect.objectContaining({ code: 'family.name-required' }));
+    expect(() => renameFamily(family(), 'x'.repeat(61))).toThrow(expect.objectContaining({ code: 'family.name-too-long' }));
+    expect(renameFamily(family(), 'x'.repeat(60)).name).toHaveLength(60);
+  });
+
+  it('troca e tira a foto', () => {
+    const withPhoto = setFamilyPhoto(family(), 'families/family-1/photo/p1');
+    expect(withPhoto.photoKey).toBe('families/family-1/photo/p1');
+    expect(setFamilyPhoto(withPhoto, null)).toEqual(family());
   });
 });

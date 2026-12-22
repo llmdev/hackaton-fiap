@@ -16,7 +16,7 @@ export interface CreateFamilyDeps {
 export interface CreateFamilyCommand {
   readonly person: AuthenticatedPerson;
   readonly name: string;
-  readonly photoUrl?: string | null;
+  readonly photoKey?: string | null;
 }
 
 /** Cria a Família; quem cria é só o primeiro Responsável, sem poderes extras. */
@@ -26,7 +26,7 @@ export async function createFamilyUseCase(deps: CreateFamilyDeps, command: Creat
   const family = createFamily({
     id: deps.ids.next(),
     name: command.name,
-    photoUrl: command.photoUrl ?? null,
+    photoKey: command.photoKey ?? null,
     founder: { id: command.person.userId, name: command.person.name },
     now,
   });

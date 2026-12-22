@@ -16,6 +16,8 @@ export default defineConfig(() => ({
     reporters: ['default'],
     // Classes dos CSS Modules sem hash nos testes, para afirmar a variante pelo nome da classe.
     css: { modules: { classNameStrategy: 'non-scoped' as const } },
+    // O sensor de fronteiras cria um ESLint completo: a primeira carga passa de 5 s com o harness em paralelo.
+    testTimeout: 30_000,
     coverage: {
       reportsDirectory: './test-output/vitest/coverage',
       provider: 'v8' as const,

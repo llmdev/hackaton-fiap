@@ -11,8 +11,10 @@ import {
   listFamilyHistoryUseCase,
   previewInviteUseCase,
   readChildPhotoUseCase,
+  readFamilyPhotoUseCase,
   removeGuardianUseCase,
   updateChildUseCase,
+  updateFamilyUseCase,
   type AcceptInviteCommand,
   type Actor,
   type AddChildCommand,
@@ -22,6 +24,7 @@ import {
   type IdGenerator,
   type InviteCodeGenerator,
   type UpdateChildCommand,
+  type UpdateFamilyCommand,
 } from '@rotininha/core';
 import { createGuardianAccounts } from './account/guardian-accounts.ts';
 import { authEnvFromProcess, createAuth, type AuthConfig } from './infrastructure/auth/create-auth.ts';
@@ -70,6 +73,8 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
       acceptInvite: (command: AcceptInviteCommand) => acceptInviteUseCase(ports, command),
       removeGuardian: (actor: Actor, guardianId: string) => removeGuardianUseCase(ports, actor, guardianId),
       listHistory: (actor: Actor) => listFamilyHistoryUseCase(ports, actor),
+      update: (actor: Actor, command: UpdateFamilyCommand) => updateFamilyUseCase(ports, actor, command),
+      readPhoto: (actor: Actor) => readFamilyPhotoUseCase(ports, actor),
     },
     children: {
       list: (actor: Actor) => listChildrenUseCase(ports, actor),

@@ -1,7 +1,10 @@
 import type { ActorRole } from '../../access/entities/actor.ts';
 
-/** Ações da Família que ficam no histórico. */
-export type FamilyHistoryAction = 'family.created' | 'invite.created' | 'guardian.joined' | 'guardian.removed';
+/**
+ * Ações da Família que ficam no histórico. Em `family.updated` (nome ou foto trocados), o subject é a
+ * própria Família, com o nome que ela passou a ter.
+ */
+export type FamilyHistoryAction = 'family.created' | 'family.updated' | 'invite.created' | 'guardian.joined' | 'guardian.removed';
 
 /**
  * Registro do histórico da Família. O nome de quem agiu (e de quem foi afetado) é gravado

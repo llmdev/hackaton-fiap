@@ -1,34 +1,55 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Avatar, Icon, Notice, buttonClassName } from '@rotininha/ui-web';
-import type { Child } from '@rotininha/core';
+import type { Child, Family } from '@rotininha/core';
 import { ChildAvatar, toChildView } from '@/entities/child';
+import { FamilyAvatar, toFamilyView } from '@/entities/family';
+import { toGuardianView } from '@/entities/guardian';
 import { InviteGenerator } from '@/features/create-invite';
+import { RemoveGuardianButton, canRemoveGuardian, removeGuardianAction } from '@/features/remove-guardian';
 import styles from './family-page.module.css';
 
 export const familyMetadata: Metadata = { title: 'Família · Rotininha' };
 
 export interface FamilyPageProps {
-  familyName: string;
-  guardians: readonly { id: string; name: string; joinedAt: Date }[];
+  family: Pick<Family, 'name' | 'photoKey' | 'guardians'>;
   /** Quem está vendo a página, para marcar "você" na lista. */
   currentGuardianId: string;
   familyChildren: readonly Child[];
   /** Acabou de excluir uma Criança: mostra o aviso no topo. */
   childDeleted?: boolean;
+  /** Acabou de remover um Responsável: mostra o aviso no topo. */
+  guardianRemoved?: boolean;
 }
 
-const joinedFormat = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
-
 /** Família (protótipo, tela Família e crianças): Crianças, Responsáveis e Convite. */
-export function FamilyPage({ familyName, guardians, currentGuardianId, familyChildren, childDeleted = false }: FamilyPageProps) {
+export function FamilyPage({ family, currentGuardianId, familyChildren, childDeleted = false, guardianRemoved = false }: FamilyPageProps) {
   const childViews = familyChildren.map(toChildView);
+  const familyView = toFamilyView(family);
+  const guardians = family.guardians.map((guardian) => toGuardianView(guardian, currentGuardianId));
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{familyName}</h1>
-        <p className={styles.lead}>Todo responsável tem as mesmas permissões e vê todo o histórico.</p>
+        <FamilyAvatar family={familyView} size="xl" />
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{familyView.name}</h1>
+          <p className={styles.lead}>Todo responsável tem as mesmas permissões e vê todo o histórico.</p>
+          <div className={styles.headerActions}>
+            <Link href="/familia/editar" className={buttonClassName({ variant: 'secondary', size: 'sm' })}>
+              Editar família
+            </Link>
+            <Link href="/familia/historico" className={buttonClassName({ variant: 'quiet', size: 'sm' })}>
+              Ver histórico
+            </Link>
+          </div>
+        </div>
       </header>
+
+      {guardianRemoved && (
+        <Notice tone="success" title="O responsável saiu da família" className={styles.panelWidth}>
+          A remoção ficou registrada no histórico.
+        </Notice>
+      )}
 
       {childDeleted && (
         <Notice tone="success" title="O cadastro foi excluído" className={styles.panelWidth}>
@@ -85,10 +106,13 @@ export function FamilyPage({ familyName, guardians, currentGuardianId, familyChi
               <span className={styles.person}>
                 <strong>
                   {guardian.name}
-                  {guardian.id === currentGuardianId && ' (você)'}
+                  {guardian.isMe && ' (você)'}
                 </strong>
-                <span className={styles.meta}>Na família desde {joinedFormat.format(guardian.joinedAt)}</span>
+                <span className={styles.meta}>{guardian.joinedLabel}</span>
               </span>
+              {canRemoveGuardian(guardians.length, guardian.isMe) && (
+                <RemoveGuardianButton guardianId={guardian.id} guardianName={guardian.name} action={removeGuardianAction} />
+              )}
             </li>
           ))}
         </ul>

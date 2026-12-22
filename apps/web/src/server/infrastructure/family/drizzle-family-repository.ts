@@ -22,7 +22,7 @@ export class DrizzleFamilyRepository implements FamilyRepository {
     return {
       id: family.id,
       name: family.name,
-      photoUrl: family.photoUrl,
+      photoKey: family.photoKey,
       createdAt: family.createdAt,
       guardians: members.map((guardian) => ({ id: guardian.userId, name: guardian.name, joinedAt: guardian.joinedAt })),
     };
@@ -44,8 +44,8 @@ export class DrizzleFamilyRepository implements FamilyRepository {
     await this.db.transaction(async (tx) => {
       await tx
         .insert(families)
-        .values({ id: family.id, name: family.name, photoUrl: family.photoUrl, createdAt: family.createdAt })
-        .onConflictDoUpdate({ target: families.id, set: { name: family.name, photoUrl: family.photoUrl } });
+        .values({ id: family.id, name: family.name, photoKey: family.photoKey, createdAt: family.createdAt })
+        .onConflictDoUpdate({ target: families.id, set: { name: family.name, photoKey: family.photoKey } });
 
       const ids = family.guardians.map((guardian) => guardian.id);
       await tx

@@ -69,3 +69,11 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** o typecheck passava; ninguém conferia de onde vinham os tipos globais.
 - **Guide criado ou ajustado:** `libs/ui-web/tsconfig.spec.json` declara `dom` e `dom.iterable` no `lib`. **Regra:** um projeto declara no próprio `tsconfig` as bibliotecas de tipos globais que usa.
 - **Sensor criado ou ajustado:** nenhum novo; o typecheck do afetado no CI pegou a quebra ao juntar as branches.
+
+## 2026-12-21 — Teste negativo da ui-web estourava o tempo no harness
+
+- **O que aconteceu:** o `pnpm harness` falhou no `ui-web:test` e passou ao repetir. O teste negativo das fronteiras (`src/sensors/module-boundaries.spec.ts`) cria um ESLint completo; sozinho leva uns 4,7 s, e com os outros projetos rodando em paralelo passava do limite padrão de 5 s do Vitest.
+- **Por que o harness não pegou:** o web e o mobile já davam 30 s aos testes por causa dos sensores, mas a ui-web ficou com o padrão, e rodando a lib sozinha o teste cabe no limite.
+- **Guide criado ou ajustado:** comentário no `libs/ui-web/vitest.config.mts`. **Regra:** projeto com teste negativo que sobe ESLint ou Stylelint declara `testTimeout` como o web e o mobile.
+- **Sensor criado ou ajustado:** `testTimeout: 30_000` na ui-web. Nenhuma regra ficou mais frouxa: só o tempo de espera.
+
