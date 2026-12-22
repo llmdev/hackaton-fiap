@@ -1,8 +1,8 @@
 // Schema Drizzle do Rotininha (ADR-0016). As migrações em ./migrations são geradas dele com
 // `pnpm db:generate` e versionadas; nunca edite uma migração já aplicada.
 // Isolamento por família: toda tabela de dados de uma Família tem family_id, e todo repositório filtra por ele.
-import type { ActorRole, FamilyHistoryAction } from '@rotininha/core';
-import { bigint, boolean, index, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import type { ActorRole, ChildAvatarTone, FamilyHistoryAction } from '@rotininha/core';
+import { bigint, boolean, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 const instant = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
@@ -105,7 +105,12 @@ export const guardians = pgTable(
   (table) => [index('guardians_family_id_idx').on(table.familyId)],
 );
 
-/** Crianças. Por enquanto só o que a Tarefa precisa (ChildDirectory); o cadastro completo vem na #15. */
+/**
+ * Crianças, com o cadastro mínimo da spec 002 (apelido, ano de nascimento, avatar ou foto). A coluna do
+ * apelido se chama `name` desde a migração inicial.
+ * Exclusão definitiva (CA-002-09): toda tabela com dados de uma Criança referencia children.id com
+ * `onDelete: 'cascade'`, para que apagar a linha daqui apague tudo o que é dela. A foto sai pelo FileStorage.
+ */
 export const children = pgTable(
   'children',
   {
@@ -113,7 +118,11 @@ export const children = pgTable(
     familyId: text('family_id')
       .notNull()
       .references(() => families.id, { onDelete: 'cascade' }),
-    name: text('name').notNull(),
+    nickname: text('name').notNull(),
+    birthYear: integer('birth_year').notNull(),
+    avatarTone: text('avatar_tone').$type<ChildAvatarTone>().notNull(),
+    /** Chave no armazenamento privado (ADR-0018); nunca uma URL pública. */
+    photoKey: text('photo_key'),
     createdAt: instant('created_at').notNull(),
   },
   (table) => [index('children_family_id_idx').on(table.familyId)],

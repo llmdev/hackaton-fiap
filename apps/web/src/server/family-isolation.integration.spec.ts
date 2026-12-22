@@ -2,7 +2,7 @@
 import type { Actor, Family } from '@rotininha/core';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createServer } from './composition.ts';
-import { DrizzleChildDirectory } from './infrastructure/child/drizzle-child-directory.ts';
+import { DrizzleChildRepository } from './infrastructure/child/drizzle-child-repository.ts';
 import { DrizzleFamilyHistoryRepository } from './infrastructure/family/drizzle-family-history-repository.ts';
 import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
@@ -15,7 +15,7 @@ const { db } = connection;
 const families = new DrizzleFamilyRepository(db);
 const history = new DrizzleFamilyHistoryRepository(db);
 const invites = new DrizzleInviteRepository(db);
-const childDirectory = new DrizzleChildDirectory(db);
+const childDirectory = new DrizzleChildRepository(db);
 
 const ana = { userId: 'ana', name: 'Ana' };
 const bruno = { userId: 'bruno', name: 'Bruno' };
@@ -34,8 +34,8 @@ async function twoFamilies() {
   await server.family.acceptInvite({ person: bruno, code: invite.code });
   const familyB = await server.family.create({ person: carla, name: 'Família B' });
   await db.insert(children).values([
-    { id: 'lia', familyId: familyA.id, name: 'Lia', createdAt: new Date('2027-01-04T12:00:00.000Z') },
-    { id: 'davi', familyId: familyB.id, name: 'Davi', createdAt: new Date('2027-01-04T12:00:00.000Z') },
+    { id: 'lia', familyId: familyA.id, nickname: 'Lia', birthYear: 2018, avatarTone: 'tarde', createdAt: new Date('2027-01-04T12:00:00.000Z') },
+    { id: 'davi', familyId: familyB.id, nickname: 'Davi', birthYear: 2017, avatarTone: 'manha', createdAt: new Date('2027-01-04T12:00:00.000Z') },
   ]);
   return { server, familyA, familyB };
 }

@@ -1,0 +1,51 @@
+/* Avatar do DS (Rotininha.Avatar): iniciais sobre o tom cheio do período, ou a foto recortada. */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: var(--type-title-2-weight);
+  line-height: 1;
+  user-select: none;
+}
+
+.manha {
+  background: var(--manha);
+}
+
+.tarde {
+  background: var(--tarde);
+}
+
+.noite {
+  background: var(--noite);
+  color: var(--surface);
+}
+
+/* Fonte a 38% do diâmetro, como no DS. */
+.md {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  font-size: calc(var(--icon-lg) * 0.38);
+}
+
+.lg {
+  width: var(--target-min);
+  height: var(--target-min);
+  font-size: calc(var(--target-min) * 0.38);
+}
+
+.xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  font-size: calc(var(--icon-xl) * 0.38);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

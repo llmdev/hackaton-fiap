@@ -4,6 +4,7 @@
 // (regras que não pertencem a uma única entidade). domain/shared tem o que todos os contextos usam.
 export * from './shared/domain-error.ts';
 export * from './shared/calendar-date.ts';
+export * from './shared/image.ts';
 export * from './task/entities/skill.ts';
 export * from './task/entities/recurrence.ts';
 export * from './task/entities/task.ts';
@@ -15,6 +16,7 @@ export * from './access/rules/permissions.ts';
 export * from './family/entities/family.ts';
 export * from './family/entities/invite.ts';
 export * from './family/entities/family-history-entry.ts';
+export * from './family/entities/child.ts';
 export * from './occurrence/rules/confirmation-rule.ts';
 export * from './occurrence/entities/occurrence.ts';
 export * from './occurrence/entities/occurrence-timing.ts';

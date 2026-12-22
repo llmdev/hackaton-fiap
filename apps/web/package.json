@@ -50,6 +50,7 @@
     "@rotininha/core": "workspace:*",
     "@rotininha/design-tokens": "workspace:*",
     "@rotininha/ui-web": "workspace:*",
+    "@vercel/blob": "^3.0.1",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "next": "~16.4.1",

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
-import { Card } from '@rotininha/ui-web';
+import Link from 'next/link';
+import { Avatar, Icon, Notice, buttonClassName } from '@rotininha/ui-web';
+import type { Child } from '@rotininha/core';
+import { ChildAvatar, toChildView } from '@/entities/child';
 import { InviteGenerator } from '@/features/create-invite';
 import styles from './family-page.module.css';
 
@@ -10,12 +13,16 @@ export interface FamilyPageProps {
   guardians: readonly { id: string; name: string; joinedAt: Date }[];
   /** Quem está vendo a página, para marcar "você" na lista. */
   currentGuardianId: string;
+  familyChildren: readonly Child[];
+  /** Acabou de excluir uma Criança: mostra o aviso no topo. */
+  childDeleted?: boolean;
 }
 
 const joinedFormat = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 
-/** Família (protótipo Painel): Responsáveis e Convite. O cadastro de Crianças chega na #15. */
-export function FamilyPage({ familyName, guardians, currentGuardianId }: FamilyPageProps) {
+/** Família (protótipo, tela Família e crianças): Crianças, Responsáveis e Convite. */
+export function FamilyPage({ familyName, guardians, currentGuardianId, familyChildren, childDeleted = false }: FamilyPageProps) {
+  const childViews = familyChildren.map(toChildView);
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -23,32 +30,72 @@ export function FamilyPage({ familyName, guardians, currentGuardianId }: FamilyP
         <p className={styles.lead}>Todo responsável tem as mesmas permissões e vê todo o histórico.</p>
       </header>
 
-      <section className={styles.section} aria-labelledby="responsaveis">
-        <h2 id="responsaveis" className={styles.sectionTitle}>
-          Responsáveis
-        </h2>
-        <Card as="div" padding="none">
+      {childDeleted && (
+        <Notice tone="success" title="O cadastro foi excluído" className={styles.panelWidth}>
+          Apagamos o cadastro, o histórico e as fotos. Não dá para desfazer.
+        </Notice>
+      )}
+
+      <section className={styles.panel} aria-labelledby="criancas">
+        <div className={styles.panelHead}>
+          <h2 id="criancas" className={styles.panelTitle}>
+            Crianças
+          </h2>
+          <Link href="/familia/criancas/nova" className={buttonClassName({ size: 'sm' })}>
+            <Icon name="mais" size="sm" />
+            Cadastrar criança
+          </Link>
+        </div>
+        {childViews.length > 0 ? (
           <ul className={styles.list}>
-            {guardians.map((guardian) => (
-              <li key={guardian.id} className={styles.row}>
-                <span className={styles.avatar} aria-hidden="true">
-                  {guardian.name.trim().charAt(0).toUpperCase()}
-                </span>
+            {childViews.map((child) => (
+              <li key={child.id} className={styles.row}>
+                <ChildAvatar child={child} />
                 <span className={styles.person}>
-                  <span className={styles.name}>
-                    {guardian.name}
-                    {guardian.id === currentGuardianId && <span className={styles.you}> (você)</span>}
+                  <strong>{child.nickname}</strong>
+                  <span className={styles.meta}>
+                    Nasceu em {child.birthYear}
+                    {child.photoUrl && '. Com foto'}
                   </span>
-                  <span className={styles.since}>Na família desde {joinedFormat.format(guardian.joinedAt)}</span>
                 </span>
+                <Link
+                  href={`/familia/criancas/${encodeURIComponent(child.id)}`}
+                  className={buttonClassName({ variant: 'secondary', size: 'sm' })}
+                  aria-label={`Editar ${child.nickname}`}
+                >
+                  Editar
+                </Link>
               </li>
             ))}
           </ul>
-        </Card>
+        ) : (
+          <p className={styles.lead}>Cadastre a primeira criança para montar a rotina dela.</p>
+        )}
+        <p className={styles.note}>Guardamos só o apelido, o ano de nascimento e o avatar ou a foto. Nada de nome completo, documento ou escola.</p>
       </section>
 
-      <section className={styles.section} aria-labelledby="convidar">
-        <h2 id="convidar" className={styles.sectionTitle}>
+      <section className={styles.panel} aria-labelledby="responsaveis">
+        <h2 id="responsaveis" className={styles.panelTitle}>
+          Responsáveis
+        </h2>
+        <ul className={styles.list}>
+          {guardians.map((guardian) => (
+            <li key={guardian.id} className={styles.row}>
+              <Avatar name={guardian.name} tone="manha" />
+              <span className={styles.person}>
+                <strong>
+                  {guardian.name}
+                  {guardian.id === currentGuardianId && ' (você)'}
+                </strong>
+                <span className={styles.meta}>Na família desde {joinedFormat.format(guardian.joinedAt)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.panel} aria-labelledby="convidar">
+        <h2 id="convidar" className={styles.panelTitle}>
           Convidar outro responsável
         </h2>
         <p className={styles.lead}>
