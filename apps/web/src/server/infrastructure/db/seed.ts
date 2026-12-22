@@ -3,10 +3,10 @@
 // até existir o caso de uso de cadastro (#15).
 import type { InviteCodeGenerator } from '@rotininha/core';
 import { hashPassword } from 'better-auth/crypto';
-import { sql } from 'drizzle-orm';
-import { createServer } from '../../composition.ts';
+import { getTableName, sql } from 'drizzle-orm';
+import { createServer, type Server } from '../../composition.ts';
 import type { Database } from './client.ts';
-import { accounts, children, users } from './schema.ts';
+import { accounts, children, schema, users } from './schema.ts';
 
 /** Responsáveis do seed, com ids fixos. Todos entram com a senha SEED_PASSWORD. */
 export const SEED_GUARDIANS = {
@@ -50,15 +50,80 @@ export async function seedDatabase(db: Database): Promise<SeedResult> {
     { id: 'seed-theo', familyId: silva.id, nickname: 'Theo', birthYear: 2020, avatarTone: 'noite', createdAt: now },
     { id: 'seed-davi', familyId: souza.id, nickname: 'Davi', birthYear: 2017, avatarTone: 'manha', createdAt: now },
   ]);
+  await seedTasks(server, anaActor, { role: 'responsavel', id: carla.userId, familyId: souza.id });
 
   return { silvaFamilyId: silva.id, souzaFamilyId: souza.id };
 }
 
-/** Esvazia todas as tabelas do schema. Só para o banco local e o de testes. */
+/** Esvazia todas as tabelas do schema (a lista sai do próprio schema). Só para o banco local e o de testes. */
 export async function resetDatabase(db: Database): Promise<void> {
-  await db.execute(
-    sql`truncate table users, sessions, accounts, verifications, families, guardians, children, invites, family_history restart identity cascade`,
-  );
+  const tables = Object.values(schema).map((table) => sql.identifier(getTableName(table)));
+  await db.execute(sql`truncate table ${sql.join(tables, sql`, `)} restart identity cascade`);
+}
+
+type SeedActor = Parameters<Server['tasks']['create']>[0];
+
+/** Rotina fictícia: Tarefas da Lia (uma com horário, uma guiada, duas à tarde para a Escolha), do Theo e do Davi. */
+async function seedTasks(server: Server, silva: SeedActor, souza: SeedActor): Promise<void> {
+  const lia = { kind: 'child', childId: 'seed-lia' } as const;
+  await server.tasks.create(silva, {
+    target: { kind: 'all-children' },
+    task: { title: 'Escovar os dentes', icon: 'manha', skill: 'self-care', recurrence: { kind: 'daily' }, period: 'morning', seeds: 2 },
+  });
+  await server.tasks.create(silva, {
+    target: lia,
+    task: {
+      title: 'Arrumar a mochila',
+      icon: 'escola',
+      skill: 'organization',
+      steps: ['Tire tudo da mochila', 'Guarde o que não vai usar hoje', 'Coloque os cadernos do dia', 'Feche e deixe perto da porta'],
+      recurrence: { kind: 'weekly', weekdays: [1, 2, 3, 4, 5] },
+      period: 'morning',
+      schedule: { start: '07:30', end: '07:45' },
+      seeds: 3,
+    },
+  });
+  await server.tasks.create(silva, {
+    target: lia,
+    task: {
+      title: 'Ler um livro',
+      icon: 'estrela',
+      skill: 'studies',
+      recurrence: { kind: 'daily' },
+      period: 'afternoon',
+      timing: { kind: 'guided', durationMinutes: 20, minimumTime: true },
+      seeds: 4,
+    },
+  });
+  await server.tasks.create(silva, {
+    target: lia,
+    task: {
+      title: 'Andar de bicicleta',
+      icon: 'play',
+      skill: 'movement',
+      recurrence: { kind: 'daily' },
+      period: 'afternoon',
+      childCanReorder: true,
+      seeds: 2,
+    },
+  });
+  await server.tasks.create(silva, {
+    target: lia,
+    task: {
+      title: 'Jogar videogame',
+      icon: 'play',
+      skill: 'social',
+      recurrence: { kind: 'weekly', weekdays: [0, 6] },
+      period: 'evening',
+      timing: { kind: 'max', limitMinutes: 60 },
+      confirmation: { kind: 'autonomous' },
+      seeds: 1,
+    },
+  });
+  await server.tasks.create(souza, {
+    target: { kind: 'child', childId: 'seed-davi' },
+    task: { title: 'Guardar os brinquedos', icon: 'casa', skill: 'home', recurrence: { kind: 'daily' }, period: 'evening', seeds: 2 },
+  });
 }
 
 /** Usuários e credenciais do Better Auth para os Responsáveis do seed, com ids fixos. */

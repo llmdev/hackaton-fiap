@@ -17,6 +17,7 @@ export * from './task/use-cases/list-occurrences.ts';
 export * from './task/use-cases/offer-choice.ts';
 export * from './task/use-cases/choose-task.ts';
 export * from './task/use-cases/reorder-tasks.ts';
+export * from './task/use-cases/manage-tasks.ts';
 export * from './family/ports/family-repository.ts';
 export * from './family/ports/invite-repository.ts';
 export * from './family/ports/family-history-repository.ts';

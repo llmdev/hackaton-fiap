@@ -3,12 +3,18 @@
 import {
   acceptInviteUseCase,
   addChildUseCase,
+  createFamilyTaskUseCase,
   createFamilyUseCase,
   createInviteUseCase,
   deleteChildUseCase,
+  deleteFamilyTaskUseCase,
+  editFamilyTaskUseCase,
   findChildUseCase,
+  findFamilyTaskUseCase,
+  listChildTasksUseCase,
   listChildrenUseCase,
   listFamilyHistoryUseCase,
+  offerFamilyChoiceUseCase,
   previewInviteUseCase,
   readChildPhotoUseCase,
   readFamilyPhotoUseCase,
@@ -20,9 +26,12 @@ import {
   type AddChildCommand,
   type Clock,
   type CreateFamilyCommand,
+  type CreateFamilyTaskCommand,
   type FileStorage,
   type IdGenerator,
   type InviteCodeGenerator,
+  type OfferFamilyChoiceCommand,
+  type TaskChanges,
   type UpdateChildCommand,
   type UpdateFamilyCommand,
 } from '@rotininha/core';
@@ -36,6 +45,9 @@ import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
 import { fileStorageFromEnv } from './infrastructure/storage/file-storage-from-env.ts';
 import { randomIds, randomInviteCodes, systemClock } from './infrastructure/system/system-ports.ts';
+import { DrizzleChoiceRepository } from './infrastructure/task/drizzle-choice-repository.ts';
+import { DrizzleOccurrenceRepository } from './infrastructure/task/drizzle-occurrence-repository.ts';
+import { DrizzleTaskRepository } from './infrastructure/task/drizzle-task-repository.ts';
 
 /** Portas que não dependem do banco; os testes trocam por versões determinísticas. */
 export interface SystemPorts {
@@ -56,6 +68,9 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     ids: system.ids ?? randomIds,
     codes: system.codes ?? randomInviteCodes,
     files: system.files ?? fileStorageFromEnv(),
+    tasks: new DrizzleTaskRepository(db),
+    choices: new DrizzleChoiceRepository(db),
+    occurrences: new DrizzleOccurrenceRepository(db),
   };
   const config: AuthConfig = { ...authEnvFromProcess(), mailer: logPasswordResetMailer, ...authConfig };
   const auth = createAuth(db, config);
@@ -83,6 +98,14 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
       update: (actor: Actor, childId: string, command: UpdateChildCommand) => updateChildUseCase(ports, actor, childId, command),
       delete: (actor: Actor, childId: string, typedNickname: string) => deleteChildUseCase(ports, actor, childId, typedNickname),
       readPhoto: (actor: Actor, childId: string) => readChildPhotoUseCase(ports, actor, childId),
+    },
+    tasks: {
+      list: (actor: Actor, childId: string) => listChildTasksUseCase(ports, actor, childId),
+      find: (actor: Actor, taskId: string) => findFamilyTaskUseCase(ports, actor, taskId),
+      create: (actor: Actor, command: CreateFamilyTaskCommand) => createFamilyTaskUseCase(ports, actor, command),
+      edit: (actor: Actor, taskId: string, changes: TaskChanges) => editFamilyTaskUseCase(ports, actor, taskId, changes),
+      delete: (actor: Actor, taskId: string) => deleteFamilyTaskUseCase(ports, actor, taskId),
+      offerChoice: (actor: Actor, command: OfferFamilyChoiceCommand) => offerFamilyChoiceUseCase(ports, actor, command),
     },
   };
 }

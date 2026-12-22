@@ -11,6 +11,7 @@ export * from './task/entities/task.ts';
 export * from './task/entities/choice.ts';
 export * from './task/rules/occurrence-schedule.ts';
 export * from './task/rules/task-order.ts';
+export * from './task/rules/active-tasks.ts';
 export * from './access/entities/actor.ts';
 export * from './access/rules/permissions.ts';
 export * from './family/entities/family.ts';
