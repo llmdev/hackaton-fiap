@@ -1,7 +1,7 @@
 /**
  * Dono de uma chave de idempotência: a Família e, quando a ação mexe no saldo ou no estado de uma
  * criança, a própria criança. O adaptador do banco usa o dono para apagar as chaves junto com a Família
- * ou a criança e para serializar as ações de uma mesma criança (ADR-0034).
+ * ou a criança e para serializar as ações de uma mesma criança (ADR-0035).
  */
 export interface IdempotencyOwner {
   readonly familyId: string;

@@ -5,6 +5,23 @@ import nx from '@nx/eslint-plugin';
 
 const SHARED_BANNED = ['react', 'react-dom', 'react-native', 'react-native-*', 'next', 'next/*', 'expo', 'expo-*', '@expo/*'];
 
+/**
+ * Seletores do `no-restricted-syntax` que garantem estilo só com tokens (ADR-0005). Exportados porque um
+ * projeto que acrescenta o próprio `no-restricted-syntax` substitui a regra inteira, e precisa repetir estes.
+ */
+export const TOKEN_SYNTAX_RESTRICTIONS = [
+  {
+    selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+    message:
+      'Cor literal em componente. POR QUÊ: o design system compartilha só tokens (docs/adr/0005-design-system-somente-tokens-compartilhados.md). COMO CORRIGIR: importe a cor de @rotininha/design-tokens; se ela não existir, adicione-a lá primeiro.',
+  },
+  {
+    selector: 'Literal[value=/^(?:rgb|rgba|hsl|hsla)\\(/]',
+    message:
+      'Cor literal em componente. POR QUÊ: ADR-0005 (só tokens). COMO CORRIGIR: use uma cor de @rotininha/design-tokens.',
+  },
+];
+
 const eslintConfig = [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
@@ -52,19 +69,7 @@ const eslintConfig = [
     // por isso valem para todos; libs/design-tokens desliga a regra no próprio config.
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
-          message:
-            'Cor literal em componente. POR QUÊ: o design system compartilha só tokens (docs/adr/0005-design-system-somente-tokens-compartilhados.md). COMO CORRIGIR: importe a cor de @rotininha/design-tokens; se ela não existir, adicione-a lá primeiro.',
-        },
-        {
-          selector: 'Literal[value=/^(?:rgb|rgba|hsl|hsla)\\(/]',
-          message:
-            'Cor literal em componente. POR QUÊ: ADR-0005 (só tokens). COMO CORRIGIR: use uma cor de @rotininha/design-tokens.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...TOKEN_SYNTAX_RESTRICTIONS],
     },
   },
 ];

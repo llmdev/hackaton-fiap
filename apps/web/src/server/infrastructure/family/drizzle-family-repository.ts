@@ -1,6 +1,7 @@
 import type { Family, FamilyRepository } from '@rotininha/core';
 import { and, asc, eq, notInArray } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
+import { currentDb, inTransaction } from '../db/transaction.ts';
 import { families, guardians } from '../db/schema.ts';
 
 /** Família e Responsáveis no Postgres. Toda leitura e escrita de Responsáveis é filtrada pelo family_id. */
@@ -12,9 +13,10 @@ export class DrizzleFamilyRepository implements FamilyRepository {
   }
 
   async findById(familyId: string): Promise<Family | null> {
-    const [family] = await this.db.select().from(families).where(eq(families.id, familyId));
+    const db = currentDb(this.db);
+    const [family] = await db.select().from(families).where(eq(families.id, familyId));
     if (!family) return null;
-    const members = await this.db
+    const members = await db
       .select()
       .from(guardians)
       .where(eq(guardians.familyId, familyId))
@@ -29,7 +31,7 @@ export class DrizzleFamilyRepository implements FamilyRepository {
   }
 
   async findByGuardianId(guardianId: string): Promise<Family | null> {
-    const [membership] = await this.db
+    const [membership] = await currentDb(this.db)
       .select({ familyId: guardians.familyId })
       .from(guardians)
       .where(eq(guardians.userId, guardianId));
@@ -41,7 +43,7 @@ export class DrizzleFamilyRepository implements FamilyRepository {
    * Família; um Responsável que já é de outra Família viola a chave primária e a gravação falha inteira.
    */
   async save(family: Family): Promise<void> {
-    await this.db.transaction(async (tx) => {
+    await inTransaction(this.db, async (tx) => {
       await tx
         .insert(families)
         .values({ id: family.id, name: family.name, photoKey: family.photoKey, createdAt: family.createdAt })

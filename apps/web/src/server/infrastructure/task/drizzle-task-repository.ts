@@ -1,6 +1,7 @@
 import type { Task, TaskRepository, TaskRevision } from '@rotininha/core';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
+import { currentDb, inTransaction } from '../db/transaction.ts';
 import { tasks } from '../db/schema.ts';
 
 type TaskRow = typeof tasks.$inferSelect;
@@ -17,24 +18,24 @@ export class DrizzleTaskRepository implements TaskRepository {
   }
 
   async save(task: Task): Promise<void> {
-    await saveTask(this.db, task);
+    await saveTask(currentDb(this.db), task);
   }
 
   /** Numa transação: "para todas as crianças" e a reordenação gravam tudo ou nada. */
   async saveMany(list: readonly Task[]): Promise<void> {
     if (list.length === 0) return;
-    await this.db.transaction(async (tx) => {
+    await inTransaction(this.db, async (tx) => {
       for (const task of list) await saveTask(tx, task);
     });
   }
 
   async findById(id: string): Promise<Task | null> {
-    const [row] = await this.db.select().from(tasks).where(eq(tasks.id, id));
+    const [row] = await currentDb(this.db).select().from(tasks).where(eq(tasks.id, id));
     return row ? toTask(row) : null;
   }
 
   async listByChild(childId: string): Promise<Task[]> {
-    const rows = await this.db
+    const rows = await currentDb(this.db)
       .select()
       .from(tasks)
       .where(eq(tasks.childId, childId))

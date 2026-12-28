@@ -1,6 +1,7 @@
 import type { CalendarDate, Choice, ChoiceRepository } from '@rotininha/core';
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
+import { currentDb } from '../db/transaction.ts';
 import { children, choices } from '../db/schema.ts';
 
 type ChoiceRow = typeof choices.$inferSelect;
@@ -17,13 +18,13 @@ export class DrizzleChoiceRepository implements ChoiceRepository {
   }
 
   async save(choice: Choice): Promise<void> {
-    const [child] = await this.db
+    const [child] = await currentDb(this.db)
       .select({ familyId: children.familyId })
       .from(children)
       .where(eq(children.id, choice.childId));
     if (!child) throw new Error(`A criança ${choice.childId} não existe.`);
     const { id, childId, date, period, chosenTaskId } = choice;
-    const saved = await this.db
+    const saved = await currentDb(this.db)
       .insert(choices)
       .values({
         id,
@@ -45,7 +46,7 @@ export class DrizzleChoiceRepository implements ChoiceRepository {
   }
 
   async findById(id: string): Promise<Choice | null> {
-    const [row] = await this.db
+    const [row] = await currentDb(this.db)
       .select()
       .from(choices)
       .where(eq(choices.id, id));
@@ -57,7 +58,7 @@ export class DrizzleChoiceRepository implements ChoiceRepository {
     from: CalendarDate,
     to: CalendarDate,
   ): Promise<Choice[]> {
-    const rows = await this.db
+    const rows = await currentDb(this.db)
       .select()
       .from(choices)
       .where(

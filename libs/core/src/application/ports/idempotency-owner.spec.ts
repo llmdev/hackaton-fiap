@@ -1,4 +1,4 @@
-// Os casos de uso com efeito passam o dono da chave de idempotência (ADR-0034): a Família e a criança cujo
+// Os casos de uso com efeito passam o dono da chave de idempotência (ADR-0035): a Família e a criança cujo
 // saldo ou estado muda. O adaptador do banco usa a criança para serializar as escritas dela.
 import { ana, anaDay, dad, mom } from '../../adapters/in-memory/occurrence-scenario.ts';
 import { RecordingTimeUpAlerts } from '../../adapters/in-memory/recording-time-up-alerts.ts';

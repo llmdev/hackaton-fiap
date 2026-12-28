@@ -2,12 +2,15 @@
 // `pnpm db:generate` e versionadas; nunca edite uma migração já aplicada.
 // Isolamento por família: toda tabela de dados de uma Família tem family_id, e todo repositório filtra por ele.
 import type {
+  AchievementBadge,
   ActorRole,
   CalendarDate,
   ChildAvatarTone,
   ColorMode,
   ConfirmationMode,
   Contrast,
+  DailyMasteryPoints,
+  ExchangeRequestStatus,
   FamilyHistoryAction,
   FontSizeLevel,
   OccurrenceEventKind,
@@ -27,8 +30,10 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 const instant = (name: string) =>
@@ -296,6 +301,8 @@ export const occurrences = pgTable(
   },
   (table) => [
     index('occurrences_child_id_date_idx').on(table.childId, table.date),
+    // Fila "Aguardando confirmação" da Família (ADR-0035).
+    index('occurrences_family_status_idx').on(table.familyId, table.status),
   ],
 );
 
@@ -394,6 +401,106 @@ export const seedEntries = pgTable(
   (table) => [index('seed_entries_child_id_idx').on(table.childId)],
 );
 
+// --- Progresso, loja e idempotência (ADR-0035) ---
+// Tabelas das portas do core que ainda viviam só em memória. Todas têm family_id e são apagadas em
+// cascata com a Família e com a Criança (CA-002-09).
+
+/**
+ * Chaves de idempotência já usadas (`IdempotencyStore.once`). A chave entra na mesma transação das
+ * escritas da ação: se a ação falha, a chave some com ela e uma nova tentativa roda. Sem TTL no MVP.
+ */
+export const idempotencyKeys = pgTable(
+  'idempotency_keys',
+  {
+    key: text('key').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    childId: text('child_id').references(() => children.id, { onDelete: 'cascade' }),
+    createdAt: instant('created_at').notNull().defaultNow(),
+  },
+  (table) => [index('idempotency_keys_family_id_idx').on(table.familyId)],
+);
+
+/** Pontos de domínio por criança, Habilidade e dia (spec 001, Habilidades). */
+export const skillDays = pgTable(
+  'skill_days',
+  {
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    skill: text('skill').$type<Skill>().notNull(),
+    date: text('date').$type<CalendarDate>().notNull(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    points: integer('points').$type<DailyMasteryPoints>().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.childId, table.skill, table.date] })],
+);
+
+/** Conquistas: uma por criança e chave (`achievementKey`). Nunca se apagam, só com a criança. */
+export const achievements = pgTable(
+  'achievements',
+  {
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    badge: jsonb('badge').$type<AchievementBadge>().notNull(),
+    earnedAt: instant('earned_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.childId, table.key] })],
+);
+
+/** Recompensas da loja da Família. Arquivar tira da loja sem apagar os Pedidos que a citam. */
+export const rewards = pgTable(
+  'rewards',
+  {
+    id: text('id').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    seeds: integer('seeds').notNull(),
+    createdAt: instant('created_at').notNull().defaultNow(),
+    archivedAt: instant('archived_at'),
+  },
+  (table) => [index('rewards_family_id_idx').on(table.familyId)],
+);
+
+/**
+ * Pedidos de troca. reward_id não tem chave estrangeira: o Pedido copia nome e custo e continua valendo
+ * se a Recompensa for arquivada. A chave do cliente é única por criança (RF23).
+ */
+export const exchangeRequests = pgTable(
+  'exchange_requests',
+  {
+    id: text('id').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    requestKey: text('request_key').notNull(),
+    rewardId: text('reward_id').notNull(),
+    rewardName: text('reward_name').notNull(),
+    seeds: integer('seeds').notNull(),
+    status: text('status').$type<ExchangeRequestStatus>().notNull(),
+    requestedAt: instant('requested_at').notNull(),
+    decidedBy: text('decided_by'),
+    decidedAt: instant('decided_at'),
+  },
+  (table) => [
+    uniqueIndex('exchange_requests_child_request_key_idx').on(table.childId, table.requestKey),
+    index('exchange_requests_family_status_idx').on(table.familyId, table.status),
+  ],
+);
+
 export const schema = {
   users,
   sessions,
@@ -411,6 +518,11 @@ export const schema = {
   linkedDevices,
   childCredentials,
   seedEntries,
+  idempotencyKeys,
+  skillDays,
+  achievements,
+  rewards,
+  exchangeRequests,
 };
 
 /** Tabelas no formato que o adaptador Drizzle do Better Auth recebe. */

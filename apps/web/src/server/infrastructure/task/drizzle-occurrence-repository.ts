@@ -6,6 +6,7 @@ import type {
 } from '@rotininha/core';
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
+import { currentDb } from '../db/transaction.ts';
 import { occurrences, type StoredOccurrenceEvent } from '../db/schema.ts';
 
 type OccurrenceRow = typeof occurrences.$inferSelect;
@@ -13,6 +14,7 @@ type OccurrenceRow = typeof occurrences.$inferSelect;
 /**
  * Ocorrências no Postgres (ADR-0029). Abrir é idempotente (o id é `taskId@data`) e gravar de novo só
  * muda o estado da Ocorrência da mesma Família; o histórico vai em jsonb, com o instante em texto ISO.
+ * Dentro de uma transação (ADR-0035), lê e grava por ela.
  */
 export class DrizzleOccurrenceRepository implements OccurrenceRepository {
   private readonly db: Database;
@@ -22,7 +24,7 @@ export class DrizzleOccurrenceRepository implements OccurrenceRepository {
   }
 
   async create(occurrence: Occurrence): Promise<void> {
-    await this.db
+    await currentDb(this.db)
       .insert(occurrences)
       .values(toRow(occurrence))
       .onConflictDoNothing({ target: occurrences.id });
@@ -31,7 +33,7 @@ export class DrizzleOccurrenceRepository implements OccurrenceRepository {
   async save(occurrence: Occurrence): Promise<void> {
     const row = toRow(occurrence);
     const { status, attempt, reviewComment, seedsCredited, history } = row;
-    const saved = await this.db
+    const saved = await currentDb(this.db)
       .insert(occurrences)
       .values(row)
       .onConflictDoUpdate({
@@ -47,7 +49,7 @@ export class DrizzleOccurrenceRepository implements OccurrenceRepository {
   }
 
   async findById(id: string): Promise<Occurrence | null> {
-    const [row] = await this.db
+    const [row] = await currentDb(this.db)
       .select()
       .from(occurrences)
       .where(eq(occurrences.id, id));
@@ -59,7 +61,7 @@ export class DrizzleOccurrenceRepository implements OccurrenceRepository {
     from: CalendarDate,
     to: CalendarDate,
   ): Promise<Occurrence[]> {
-    const rows = await this.db
+    const rows = await currentDb(this.db)
       .select()
       .from(occurrences)
       .where(

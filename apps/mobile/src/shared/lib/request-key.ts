@@ -1,5 +1,5 @@
 /**
- * Chave de idempotência de um pedido feito pelo app (RF23, ADR-0034): 128 bits em hexadecimal.
+ * Chave de idempotência de um pedido feito pelo app (RF23, ADR-0035): 128 bits em hexadecimal.
  * O Hermes não tem `crypto.randomUUID` e o projeto não usa `expo-crypto`, então a chave junta o instante
  * (48 bits) com 80 bits de `Math.random`. Não é segredo: só precisa não repetir entre pedidos da mesma
  * criança. Gere uma por pedido e reaproveite a mesma nas novas tentativas desse pedido.

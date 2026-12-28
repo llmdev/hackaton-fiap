@@ -68,9 +68,16 @@ import { authEnvFromProcess, createAuth, type AuthConfig } from './infrastructur
 import { logPasswordResetMailer } from './infrastructure/auth/password-reset-mailer.ts';
 import { DrizzleChildRepository } from './infrastructure/child/drizzle-child-repository.ts';
 import type { Database } from './infrastructure/db/client.ts';
+import { inTransaction, type TransactionScope } from './infrastructure/db/transaction.ts';
 import { DrizzleFamilyHistoryRepository } from './infrastructure/family/drizzle-family-history-repository.ts';
 import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
+import { DrizzleIdempotencyStore } from './infrastructure/idempotency/drizzle-idempotency-store.ts';
+import { DrizzleAchievementRepository } from './infrastructure/progress/drizzle-achievement-repository.ts';
+import { DrizzleSkillDayRepository } from './infrastructure/progress/drizzle-skill-day-repository.ts';
+import { noHelpRequests } from './infrastructure/progress/no-help-requests.ts';
+import { DrizzleExchangeRequestRepository } from './infrastructure/rewards/drizzle-exchange-request-repository.ts';
+import { DrizzleRewardRepository } from './infrastructure/rewards/drizzle-reward-repository.ts';
 import { DrizzleSeedLedger } from './infrastructure/seeds/drizzle-seed-ledger.ts';
 import { DrizzlePreferencesRepository } from './infrastructure/preferences/drizzle-preferences-repository.ts';
 import { fileStorageFromEnv } from './infrastructure/storage/file-storage-from-env.ts';
@@ -94,6 +101,11 @@ export interface SystemPorts {
   readonly patternHasher: PatternHasher;
 }
 
+/** Trava a Criança quando é ela quem age; para outro papel, o caso de uso recusa antes de qualquer escrita. */
+function childScope(actor: Actor): TransactionScope | undefined {
+  return actor.role === 'crianca' ? { childId: actor.id, familyId: actor.familyId } : undefined;
+}
+
 export function createServer(db: Database, system: Partial<SystemPorts> = {}, authConfig: Partial<AuthConfig> = {}) {
   const ports = {
     families: new DrizzleFamilyRepository(db),
@@ -109,12 +121,21 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     choices: new DrizzleChoiceRepository(db),
     occurrences: new DrizzleOccurrenceRepository(db),
     seeds: new DrizzleSeedLedger(db),
+    // Progresso, loja e idempotência (ADR-0035): base comum de Concluir/confirmar, Loja e Meu progresso.
+    idempotency: new DrizzleIdempotencyStore(db),
+    skillDays: new DrizzleSkillDayRepository(db),
+    achievements: new DrizzleAchievementRepository(db),
+    helpRequests: noHelpRequests,
+    rewards: new DrizzleRewardRepository(db),
+    exchangeRequests: new DrizzleExchangeRequestRepository(db),
     devices: new DrizzleDeviceRepository(db),
     credentials: new DrizzleChildCredentialRepository(db),
     hasher: system.patternHasher ?? scryptPatternHasher,
     deviceTokens: system.deviceTokens ?? randomDeviceTokens,
     patternLockAlerts: system.patternLockAlerts ?? logPatternLockAlerts,
   };
+  /** Roda casos de uso numa transação só; com `scope.childId`, trava a criança antes (ADR-0035). */
+  const transactional = <T>(fn: () => Promise<T>, scope?: TransactionScope): Promise<T> => inTransaction(db, () => fn(), scope);
   const config: AuthConfig = { ...authEnvFromProcess(), mailer: logPasswordResetMailer, ...authConfig };
   // Login da Criança (ADR-0030): o plugin do Better Auth recebe os casos de uso já montados.
   const auth = createAuth(db, config, {
@@ -132,6 +153,7 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     auth,
     /** Endereço público do web, base dos links de Convite. */
     baseURL: config.baseURL,
+    transactional,
     accounts: createGuardianAccounts(auth, ports),
     family: {
       create: (command: CreateFamilyCommand) => createFamilyUseCase(ports, command),
@@ -169,14 +191,17 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     /** "Meu dia" e "Eu escolho" pela sessão da Criança (ADR-0031). As ações devolvem o dia já atualizado. */
     myDay: {
       get: (actor: Actor) => getMyDayUseCase(ports, actor),
-      choose: async (actor: Actor, command: ChooseMyTaskCommand) => {
-        await chooseMyTaskUseCase(ports, actor, command);
-        return getMyDayUseCase(ports, actor);
-      },
-      reorder: async (actor: Actor, command: ReorderMyTaskCommand) => {
-        await reorderMyTaskUseCase(ports, actor, command);
-        return getMyDayUseCase(ports, actor);
-      },
+      // Grava e relê numa transação com a Criança travada: dois toques seguidos não se cruzam (ADR-0035).
+      choose: (actor: Actor, command: ChooseMyTaskCommand) =>
+        transactional(async () => {
+          await chooseMyTaskUseCase(ports, actor, command);
+          return getMyDayUseCase(ports, actor);
+        }, childScope(actor)),
+      reorder: (actor: Actor, command: ReorderMyTaskCommand) =>
+        transactional(async () => {
+          await reorderMyTaskUseCase(ports, actor, command);
+          return getMyDayUseCase(ports, actor);
+        }, childScope(actor)),
     },
     /** Acesso da Criança no mobile (ADR-0017, ADR-0030). O login em si fica no plugin do Better Auth. */
     access: {
