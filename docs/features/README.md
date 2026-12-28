@@ -11,4 +11,4 @@ Cada feature começa com uma especificação escrita **antes** do código. Ela �
 |---|---|---|
 | [001](001-regras-de-tarefas-e-gamificacao.md) | Regras de tarefas e gamificação (motor no `core`) | Em andamento |
 | [002](002-familia-acesso-e-alertas.md) | Família, acesso e alertas | Em andamento |
-| [004](004-chat-da-familia-e-pedido-de-ajuda.md) | Chat da família e "Preciso de ajuda" | Rascunho |
+| [004](004-chat-da-familia-e-pedido-de-ajuda.md) | Chat da família e "Preciso de ajuda" | Validada |

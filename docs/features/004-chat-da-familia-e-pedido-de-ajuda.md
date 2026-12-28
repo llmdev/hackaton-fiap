@@ -1,10 +1,10 @@
 # Feature 004: Chat da família e "Preciso de ajuda"
 
-- **Status:** Rascunho
+- **Status:** Validada
 - **Plataformas:** mobile (Criança e Responsável), web (Responsável)
 - **ADRs relacionados:** [0012](../adr/0012-clean-architecture-com-nucleo-em-libs-core.md), [0016](../adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md), [0017](../adr/0017-autenticacao-com-better-auth-e-acesso-da-crianca.md), [0021](../adr/0021-erros-problem-json-e-atualizacao-por-polling.md), [0022](../adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md). O ADR-0030 (sessão da Criança e Aparelho vinculado) ainda está em `Proposta` no PR #49 e define como a sessão da Criança chega à API.
 
-> Aguardando validação humana. Nenhum código de produto desta spec deve ser escrito enquanto o status for `Rascunho` (ver [README](README.md)).
+> Validada pelo humano em 2026-12-28, que aceitou as propostas da própria spec para as perguntas em aberto (ver Decisões da validação). Pronta para implementar.
 
 ## Problema
 
@@ -88,7 +88,7 @@ A Criança precisa avisar os Responsáveis quando trava numa Tarefa, sem medo de
 
 ## Critérios de aceitação
 
-Cada critério vira pelo menos um teste que cita o id no nome. Nenhum está marcado: a spec ainda não foi validada.
+Cada critério vira pelo menos um teste que cita o id no nome. Nenhum está marcado: a implementação ainda não começou.
 
 ### Conversa e mensagens
 
@@ -153,13 +153,19 @@ Cada critério vira pelo menos um teste que cita o id no nome. Nenhum está marc
 
 ## Perguntas em aberto
 
-1. **Mensagens rápidas da Criança:** a lista fixa ("Preciso de ajuda", "Terminei!", "Já vou", "Obrigado!") serve? "Obrigado!"/"Obrigada!" tem gênero; usar "Valeu!" (neutro) ou escolher pelo cadastro? O Responsável deve poder personalizar a lista?
-2. **Respostas rápidas do Responsável:** lista fixa genérica (proposta) ou contextual, mudando quando há pedido de ajuda aberto, como no protótipo?
-3. **"Preciso de ajuda" pela Conversa:** ligar à Ocorrência iniciada por último (proposta) ou perguntar à Criança de qual Tarefa se trata? Pedido sem Ocorrência é aceitável?
-4. **Pedido de ajuda em Ocorrência Pendente:** permitir antes de "Começar" (proposta: sim, a Criança pode travar antes de iniciar)?
-5. **Pedido esquecido aberto:** deve fechar sozinho no fim do dia ou quando a Ocorrência é concluída, ou só um Responsável resolve (proposta)?
-6. **Modo Foco:** abrir a Conversa pelo botão de ajuda conta como sair do foco, parando o relógio (proposta), ou o relógio segue correndo?
-7. **Não lidas:** marca por leitor (proposta) ou por Família, igual aos Alertas?
-8. **Limites:** 500 caracteres por mensagem e página de 50 estão bons? Há limite de mensagens por minuto para evitar rajada da Criança?
-9. **Retenção:** o histórico fica guardado até a Criança ser excluída (proposta), ou deve expirar (ex.: 90 dias) pela minimização de dados de menores (RNF02)?
-10. **Responsável no mobile:** a área do Responsável no app tem só o chat (spec 002); ele também resolve pedidos de ajuda por lá (proposta: sim)?
+- Nenhuma. As perguntas da validação viraram as decisões abaixo.
+
+## Decisões da validação
+
+Decididas pelo humano em 2026-12-28, aceitando a proposta da spec para cada pergunta. O corpo da spec já segue estas respostas.
+
+1. **Mensagens rápidas da Criança:** a lista fixa fica como está ("Preciso de ajuda", "Terminei!", "Já vou" e "Obrigado!"), sem personalização pelo Responsável no MVP.
+2. **Respostas rápidas do Responsável:** lista fixa e genérica ("Já vou aí", "Pode sim!", "Agora não, depois a gente vê" e "Muito bem!"), não contextual.
+3. **"Preciso de ajuda" pela Conversa:** liga à Ocorrência Em andamento ou Pausada iniciada por último no dia; sem nenhuma, o pedido fica sem Ocorrência, e isso é aceito.
+4. **Pedido em Ocorrência Pendente:** permitido, antes de "Começar", sem mudar o estado.
+5. **Pedido esquecido aberto:** não fecha sozinho; só um Responsável resolve.
+6. **Modo Foco:** abrir a Conversa pelo botão de ajuda conta como sair do foco, e o relógio para até "Voltar para a tarefa".
+7. **Não lidas:** marca por leitor (cada Responsável e a Criança).
+8. **Limites:** 500 caracteres por mensagem e página de 50. Sem limite de mensagens por minuto no MVP.
+9. **Retenção:** o histórico fica guardado até a Criança ser excluída.
+10. **Responsável no mobile:** resolve pedidos de ajuda também pelo app.
