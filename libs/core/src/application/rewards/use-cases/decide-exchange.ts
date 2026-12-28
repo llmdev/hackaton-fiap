@@ -37,7 +37,7 @@ async function decide(
   await deps.idempotency.once(exchangeDecisionKey(exchangeRequestId), async () => {
     const current = await findFamilyExchangeRequest(deps.exchangeRequests, actor.familyId, exchangeRequestId);
     await apply(current, actor.id, deps.clock.now());
-  });
+  }, { familyId: read.familyId, childId: read.childId });
   const decided = await findFamilyExchangeRequest(deps.exchangeRequests, actor.familyId, exchangeRequestId);
   // Se outro Responsável decidiu o contrário primeiro, esta decisão não rodou: avisar em vez de fingir sucesso.
   if (decided.status !== outcome) {

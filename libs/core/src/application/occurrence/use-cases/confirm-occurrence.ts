@@ -33,6 +33,6 @@ export async function confirmOccurrenceUseCase(deps: ConfirmOccurrenceDeps, comm
     if (occurrence === current) return;
     await deps.occurrences.save(occurrence);
     if (credit) await rewardOccurrence(deps, occurrence, credit);
-  });
+  }, { familyId: read.familyId, childId: read.childId });
   return findFamilyOccurrence(deps.occurrences, actor.familyId, occurrenceId);
 }

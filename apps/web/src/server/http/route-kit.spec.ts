@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { DomainError, type Actor } from '@rotininha/core';
+import { DomainError, MinimumTimeNotReachedError, type Actor } from '@rotininha/core';
 import { NO_STORE, parseBody, statusOf, withActor, withDomainErrors, type BodySchema } from './route-kit.ts';
 
 const ana: Actor = { role: 'responsavel', id: 'ana', familyId: 'silva' };
@@ -43,6 +43,19 @@ describe('route-kit', () => {
     expect(refused.status).toBe(403);
     expect(refused.headers.get('content-type')).toContain('application/problem+json');
     expect(await refused.json()).toMatchObject({ code: 'access.guardian-only', detail: 'Só o responsável pode fazer isso.', title: 'Sem permissão' });
+  });
+
+  it('CA-001-22: withDomainErrors repassa quantos segundos de foco ainda faltam', async () => {
+    const refused = await withDomainErrors(async () => {
+      throw new MinimumTimeNotReachedError(8 * 60_000 - 500);
+    });
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toMatchObject({ code: 'occurrence.minimum-time-not-reached', remainingSeconds: 480 });
+
+    const other = await withDomainErrors(async () => {
+      throw new DomainError('pattern.too-short', 'Ligue pelo menos 4 pontos.');
+    });
+    expect(await other.json()).not.toHaveProperty('remainingSeconds');
   });
 
   it('withDomainErrors deixa passar erros que não são do core', async () => {

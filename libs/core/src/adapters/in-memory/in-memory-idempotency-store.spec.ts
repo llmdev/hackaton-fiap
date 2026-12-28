@@ -14,4 +14,14 @@ describe('InMemoryIdempotencyStore', () => {
     expect(await store.once('falha', action)).toBe(true);
     expect(runs).toBe(2);
   });
+
+  it('anota o dono da chave que rodou e esquece o de uma ação que falhou', async () => {
+    const store = new InMemoryIdempotencyStore();
+
+    await store.once('k', async () => undefined, { familyId: 'f1', childId: 'ana' });
+    await expect(store.once('falha', () => Promise.reject(new Error('x')), { familyId: 'f1' })).rejects.toThrow('x');
+
+    expect(store.owners.get('k')).toEqual({ familyId: 'f1', childId: 'ana' });
+    expect(store.owners.has('falha')).toBe(false);
+  });
 });
