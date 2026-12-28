@@ -15,6 +15,8 @@ import {
   findFamilyTaskUseCase,
   findGuardianMembershipUseCase,
   getMyDayUseCase,
+  getChildPreferencesUseCase,
+  getMyPreferencesUseCase,
   linkDeviceUseCase,
   listChildTasksUseCase,
   listChildrenUseCase,
@@ -34,10 +36,13 @@ import {
   unlockChildPatternUseCase,
   updateChildUseCase,
   updateFamilyUseCase,
+  updateChildPreferencesUseCase,
+  updateMyPreferencesUseCase,
   type AcceptInviteCommand,
   type Actor,
   type AddChildCommand,
   type ChooseMyTaskCommand,
+  type ChildPreferenceChanges,
   type Clock,
   type CreateFamilyCommand,
   type CreateFamilyTaskCommand,
@@ -67,6 +72,7 @@ import { DrizzleFamilyHistoryRepository } from './infrastructure/family/drizzle-
 import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
 import { DrizzleSeedLedger } from './infrastructure/seeds/drizzle-seed-ledger.ts';
+import { DrizzlePreferencesRepository } from './infrastructure/preferences/drizzle-preferences-repository.ts';
 import { fileStorageFromEnv } from './infrastructure/storage/file-storage-from-env.ts';
 import { randomDeviceTokens, randomIds, randomInviteCodes, systemClock } from './infrastructure/system/system-ports.ts';
 import { DrizzleChoiceRepository } from './infrastructure/task/drizzle-choice-repository.ts';
@@ -94,6 +100,7 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     invites: new DrizzleInviteRepository(db),
     history: new DrizzleFamilyHistoryRepository(db),
     children: new DrizzleChildRepository(db),
+    preferences: new DrizzlePreferencesRepository(db),
     clock: system.clock ?? systemClock,
     ids: system.ids ?? randomIds,
     codes: system.codes ?? randomInviteCodes,
@@ -143,6 +150,13 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
       update: (actor: Actor, childId: string, command: UpdateChildCommand) => updateChildUseCase(ports, actor, childId, command),
       delete: (actor: Actor, childId: string, typedNickname: string) => deleteChildUseCase(ports, actor, childId, typedNickname),
       readPhoto: (actor: Actor, childId: string) => readChildPhotoUseCase(ports, actor, childId),
+    },
+    /** Preferências de acessibilidade (ADR-0022, ADR-0033): o Responsável no web, a Criança no app (`Mine`). */
+    preferences: {
+      get: (actor: Actor, childId: string) => getChildPreferencesUseCase(ports, actor, childId),
+      update: (actor: Actor, childId: string, changes: ChildPreferenceChanges) => updateChildPreferencesUseCase(ports, actor, childId, changes),
+      getMine: (actor: Actor) => getMyPreferencesUseCase(ports, actor),
+      updateMine: (actor: Actor, changes: ChildPreferenceChanges) => updateMyPreferencesUseCase(ports, actor, changes),
     },
     tasks: {
       list: (actor: Actor, childId: string) => listChildTasksUseCase(ports, actor, childId),

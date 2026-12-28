@@ -111,6 +111,7 @@ export async function seedDatabase(db: Database): Promise<SeedResult> {
   await seedMyDay(db, server, anaActor);
 
   await seedChildCredentials(server, { silva: silva.id, souza: souza.id });
+  await seedChildPreferences(server, silva.id);
 
   return { silvaFamilyId: silva.id, souzaFamilyId: souza.id };
 }
@@ -287,4 +288,10 @@ async function seedChildCredentials(server: ReturnType<typeof createServer>, fam
   await server.access.setPattern(ana, 'seed-theo', SEED_PATTERNS['seed-theo']);
   await server.access.setSignInWithoutPattern(ana, 'seed-theo', true);
   await server.access.setPattern(carla, 'seed-davi', SEED_PATTERNS['seed-davi']);
+}
+
+/** Preferências fictícias (ADR-0022): a Lia com fonte maior, paleta Mar e tema escuro; os outros no padrão. */
+async function seedChildPreferences(server: ReturnType<typeof createServer>, silva: string): Promise<void> {
+  const ana = { role: 'responsavel', id: SEED_GUARDIANS.ana.userId, familyId: silva } as const;
+  await server.preferences.update(ana, 'seed-lia', { fontSize: 3, palette: 'mar', colorMode: 'dark' });
 }

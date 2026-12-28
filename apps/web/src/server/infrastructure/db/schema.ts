@@ -5,10 +5,14 @@ import type {
   ActorRole,
   CalendarDate,
   ChildAvatarTone,
+  ColorMode,
   ConfirmationMode,
+  Contrast,
   FamilyHistoryAction,
+  FontSizeLevel,
   OccurrenceEventKind,
   OccurrenceStatus,
+  Palette,
   Period,
   Schedule,
   SeedEntry,
@@ -154,6 +158,32 @@ export const children = pgTable(
     createdAt: instant('created_at').notNull(),
   },
   (table) => [index('children_family_id_idx').on(table.familyId)],
+);
+
+/**
+ * Preferências de acessibilidade de cada Criança (ADR-0022, ADR-0033). Uma linha por Criança, criada no
+ * primeiro salvamento; sem linha, valem as do padrão. "Entrar sem desenho" fica em child_credentials.
+ */
+export const childPreferences = pgTable(
+  'child_preferences',
+  {
+    childId: text('child_id')
+      .primaryKey()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    fontSize: integer('font_size').$type<FontSizeLevel>().notNull().default(1),
+    contrast: text('contrast').$type<Contrast>().notNull().default('standard'),
+    colorMode: text('color_mode').$type<ColorMode>().notNull().default('light'),
+    palette: text('palette').$type<Palette>().notNull().default('sol'),
+    dyslexiaFont: boolean('dyslexia_font').notNull().default(false),
+    simpleMode: boolean('simple_mode').notNull().default(false),
+    reducedMotion: boolean('reduced_motion').notNull().default(false),
+    sound: boolean('sound').notNull().default(true),
+    updatedAt: instant('updated_at').notNull(),
+  },
+  (table) => [index('child_preferences_family_id_idx').on(table.familyId)],
 );
 
 /** Convites: o código é a chave primária, o que garante a unicidade exigida pela porta InviteRepository. */
@@ -372,6 +402,7 @@ export const schema = {
   families,
   guardians,
   children,
+  childPreferences,
   invites,
   familyHistory,
   tasks,
