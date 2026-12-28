@@ -77,3 +77,10 @@ Formato de cada entrada:
 - **Guide criado ou ajustado:** comentário no `libs/ui-web/vitest.config.mts`. **Regra:** projeto com teste negativo que sobe ESLint ou Stylelint declara `testTimeout` como o web e o mobile.
 - **Sensor criado ou ajustado:** `testTimeout: 30_000` na ui-web. Nenhuma regra ficou mais frouxa: só o tempo de espera.
 
+
+## 2026-12-28 — Build do pre-commit falhava no Windows depois de um `next dev`
+
+- **O que aconteceu:** depois de subir o `next dev` numa worktree para conferir as telas de Tarefas (#16), o `web:build` do pre-commit passou a falhar com `os error 1314` ("O cliente não tem o privilégio necessário"). O `next build` terminava bem, mas o Nx não conseguia gravar no cache a saída `apps/web/.next`, que agora tinha o link simbólico `.next/dev/node_modules/pg-…` criado pelo servidor de desenvolvimento. No Windows sem o Modo de Desenvolvedor, criar link simbólico exige privilégio. O commit ficou bloqueado e parecia erro de código.
+- **Por que o harness não pegou:** o `build` usa a pasta `.next` inteira como saída cacheada, e o `next dev` escreve na mesma pasta. Nenhum guide avisava que os dois disputam o mesmo diretório.
+- **Guide criado ou ajustado:** esta entrada. **Regra:** depois de rodar `next dev` (ou `pnpm web`) numa worktree, apague `apps/web/.next` antes de commitar. `git check-ignore apps/web/.next` confirma que a pasta é só artefato. Rodar `nx run web:build --skip-nx-cache` mostra se o erro é do cache e não do código.
+- **Sensor criado ou ajustado:** nenhum. Fica como candidato: separar a saída do `next dev` (`distDir`) da saída do build, ou tirar `.next/dev` das saídas cacheadas do Nx.

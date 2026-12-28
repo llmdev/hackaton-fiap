@@ -28,7 +28,7 @@ describe('GuardianShell', () => {
     const labels = within(nav)
       .getAllByRole('link')
       .map((link) => link.textContent);
-    expect(labels).toEqual(['Semana', 'Confirmações', 'Nova tarefa', 'Chat', 'Recompensas', 'Família', 'Acessibilidade']);
+    expect(labels).toEqual(['Semana', 'Confirmações', 'Tarefas', 'Chat', 'Recompensas', 'Família', 'Acessibilidade']);
   });
 
   it('marca o item da rota atual, inclusive em sub-rotas', () => {

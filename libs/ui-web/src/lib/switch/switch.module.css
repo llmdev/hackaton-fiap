@@ -1,0 +1,82 @@
+/* Interruptor do DS (Rotininha.Switch): trilho em pílula, ligado na cor primária. O checkbox cobre o trilho. */
+.switch {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+}
+
+.input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--space-6) * 1.75);
+  height: var(--target-min);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: calc(var(--space-6) * 1.75);
+  height: var(--space-6);
+  margin-top: calc((var(--target-min) - var(--space-6)) / 2);
+  padding: var(--space-1);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+
+.thumb {
+  width: calc(var(--space-6) - var(--space-3));
+  height: calc(var(--space-6) - var(--space-3));
+  border-radius: var(--radius-pill);
+  background: var(--ink-muted);
+}
+
+.input:checked + .track {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.input:checked + .track .thumb {
+  background: var(--surface);
+  transform: translateX(calc(var(--space-6) * 0.75));
+}
+
+.input:focus-visible + .track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+}
+
+.label {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+  cursor: pointer;
+}
+
+.description {
+  color: var(--ink-muted);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+}
+
+.disabled {
+  opacity: 0.6;
+}
+
+.disabled .input,
+.disabled .label {
+  cursor: not-allowed;
+}

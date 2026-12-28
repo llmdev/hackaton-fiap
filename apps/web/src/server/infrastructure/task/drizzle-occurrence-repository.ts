@@ -1,4 +1,9 @@
-import type { CalendarDate, Occurrence, OccurrenceEvent, OccurrenceRepository } from '@rotininha/core';
+import type {
+  CalendarDate,
+  Occurrence,
+  OccurrenceEvent,
+  OccurrenceRepository,
+} from '@rotininha/core';
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
 import { occurrences, type StoredOccurrenceEvent } from '../db/schema.ts';
@@ -17,7 +22,10 @@ export class DrizzleOccurrenceRepository implements OccurrenceRepository {
   }
 
   async create(occurrence: Occurrence): Promise<void> {
-    await this.db.insert(occurrences).values(toRow(occurrence)).onConflictDoNothing({ target: occurrences.id });
+    await this.db
+      .insert(occurrences)
+      .values(toRow(occurrence))
+      .onConflictDoNothing({ target: occurrences.id });
   }
 
   async save(occurrence: Occurrence): Promise<void> {
@@ -32,19 +40,35 @@ export class DrizzleOccurrenceRepository implements OccurrenceRepository {
         setWhere: eq(occurrences.familyId, occurrence.familyId),
       })
       .returning({ id: occurrences.id });
-    if (saved.length === 0) throw new Error(`A ocorrência ${occurrence.id} não pertence a esta família.`);
+    if (saved.length === 0)
+      throw new Error(
+        `A ocorrência ${occurrence.id} não pertence a esta família.`,
+      );
   }
 
   async findById(id: string): Promise<Occurrence | null> {
-    const [row] = await this.db.select().from(occurrences).where(eq(occurrences.id, id));
+    const [row] = await this.db
+      .select()
+      .from(occurrences)
+      .where(eq(occurrences.id, id));
     return row ? toOccurrence(row) : null;
   }
 
-  async listByChild(childId: string, from: CalendarDate, to: CalendarDate): Promise<Occurrence[]> {
+  async listByChild(
+    childId: string,
+    from: CalendarDate,
+    to: CalendarDate,
+  ): Promise<Occurrence[]> {
     const rows = await this.db
       .select()
       .from(occurrences)
-      .where(and(eq(occurrences.childId, childId), gte(occurrences.date, from), lte(occurrences.date, to)))
+      .where(
+        and(
+          eq(occurrences.childId, childId),
+          gte(occurrences.date, from),
+          lte(occurrences.date, to),
+        ),
+      )
       .orderBy(asc(occurrences.date), asc(occurrences.id));
     return rows.map(toOccurrence);
   }
@@ -54,14 +78,34 @@ function toRow(occurrence: Occurrence): typeof occurrences.$inferInsert {
   return { ...occurrence, history: occurrence.history.map(toStoredEvent) };
 }
 
-function toStoredEvent({ kind, at, by, comment }: OccurrenceEvent): StoredOccurrenceEvent {
-  return { kind, at: at.toISOString(), by, ...(comment === undefined ? {} : { comment }) };
+function toStoredEvent({
+  kind,
+  at,
+  by,
+  comment,
+}: OccurrenceEvent): StoredOccurrenceEvent {
+  return {
+    kind,
+    at: at.toISOString(),
+    by,
+    ...(comment === undefined ? {} : { comment }),
+  };
 }
 
 function toOccurrence(row: OccurrenceRow): Occurrence {
   return { ...row, history: row.history.map(toEvent) };
 }
 
-function toEvent({ kind, at, by, comment }: StoredOccurrenceEvent): OccurrenceEvent {
-  return { kind, at: new Date(at), by, ...(comment === undefined ? {} : { comment }) };
+function toEvent({
+  kind,
+  at,
+  by,
+  comment,
+}: StoredOccurrenceEvent): OccurrenceEvent {
+  return {
+    kind,
+    at: new Date(at),
+    by,
+    ...(comment === undefined ? {} : { comment }),
+  };
 }

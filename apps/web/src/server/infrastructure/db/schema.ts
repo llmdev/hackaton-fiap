@@ -15,9 +15,19 @@ import type {
   TaskRevision,
   TaskTiming,
 } from '@rotininha/core';
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
-const instant = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
+const instant = (name: string) =>
+  timestamp(name, { withTimezone: true, mode: 'date' });
 
 // --- Autenticação (Better Auth, ADR-0017) ---
 // Tabelas do modelo do Better Auth 1.7 (user, session, account, verification), com nomes no plural e
@@ -167,7 +177,9 @@ export const familyHistory = pgTable(
   'family_history',
   {
     id: text('id').primaryKey(),
-    position: bigint('position', { mode: 'number' }).generatedAlwaysAsIdentity(),
+    position: bigint('position', {
+      mode: 'number',
+    }).generatedAlwaysAsIdentity(),
     familyId: text('family_id')
       .notNull()
       .references(() => families.id, { onDelete: 'cascade' }),
@@ -179,7 +191,12 @@ export const familyHistory = pgTable(
     subjectId: text('subject_id'),
     subjectName: text('subject_name'),
   },
-  (table) => [index('family_history_family_id_position_idx').on(table.familyId, table.position)],
+  (table) => [
+    index('family_history_family_id_position_idx').on(
+      table.familyId,
+      table.position,
+    ),
+  ],
 );
 
 // --- Tarefas (ADR-0029) ---
@@ -211,7 +228,10 @@ export const tasks = pgTable(
     revisions: jsonb('revisions').$type<TaskRevision[]>().notNull(),
     createdAt: instant('created_at').notNull().defaultNow(),
   },
-  (table) => [index('tasks_child_id_idx').on(table.childId), index('tasks_family_id_idx').on(table.familyId)],
+  (table) => [
+    index('tasks_child_id_idx').on(table.childId),
+    index('tasks_family_id_idx').on(table.familyId),
+  ],
 );
 
 /** Ocorrências com estado. O id é `taskId@data`, o que impede duas Ocorrências da mesma Tarefa no dia. */
@@ -240,7 +260,9 @@ export const occurrences = pgTable(
     seedsCredited: boolean('seeds_credited').notNull(),
     history: jsonb('history').$type<StoredOccurrenceEvent[]>().notNull(),
   },
-  (table) => [index('occurrences_child_id_date_idx').on(table.childId, table.date)],
+  (table) => [
+    index('occurrences_child_id_date_idx').on(table.childId, table.date),
+  ],
 );
 
 /** Escolhas: 2 ou 3 Tarefas oferecidas num dia e período; a criança escolhe uma (CA-001-19). */
@@ -278,4 +300,9 @@ export const schema = {
 };
 
 /** Tabelas no formato que o adaptador Drizzle do Better Auth recebe. */
-export const authSchema = { user: users, session: sessions, account: accounts, verification: verifications };
+export const authSchema = {
+  user: users,
+  session: sessions,
+  account: accounts,
+  verification: verifications,
+};

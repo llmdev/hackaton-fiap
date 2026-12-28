@@ -1,0 +1,183 @@
+/*
+ * Nova tarefa e Editar tarefa (protótipo Nova tarefa): grupos em painel e o "Como a criança vê" ao lado,
+ * no mesmo desenho do formulário de Criança. Só tokens do DS.
+ */
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.column {
+  display: flex;
+  flex: 999 1 calc(var(--space-8) * 7.5);
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: calc(var(--space-8) * 11.25);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--type-title-1-family);
+  font-size: var(--type-title-1-size);
+  font-weight: var(--type-title-1-weight);
+  line-height: var(--type-title-1-line-height);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.groupTitle {
+  margin: 0;
+  font-family: var(--type-title-3-family);
+  font-size: var(--type-title-3-size);
+  font-weight: var(--type-title-2-weight);
+  line-height: var(--type-title-3-line-height);
+}
+
+.label {
+  padding: 0;
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line-height);
+}
+
+.text {
+  margin: 0;
+  font-weight: var(--type-label-weight);
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+}
+
+.error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--danger);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-label-weight);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.row > * {
+  flex: 1 1 calc(var(--space-8) * 2.5);
+}
+
+/* Ícone da Tarefa: rádios desenhados como ladrilhos, marcados na cor primária suave. */
+.iconPicker {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.iconOption {
+  position: relative;
+  display: inline-flex;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.iconFace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.radio:checked + .iconFace {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+
+.radio:focus-visible + .iconFace {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.step > :first-child {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.preview {
+  position: sticky;
+  top: var(--space-5);
+  display: flex;
+  flex: 1 1 calc(var(--space-8) * 4.5);
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--space-8) * 5.5);
+}

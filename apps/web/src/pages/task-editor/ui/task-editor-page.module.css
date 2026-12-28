@@ -1,0 +1,6 @@
+/* Nova tarefa ou Editar tarefa. Só tokens do DS. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
