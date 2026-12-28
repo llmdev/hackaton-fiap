@@ -31,3 +31,9 @@ export * from './access/entities/drawn-pattern.ts';
 export * from './access/entities/pattern-lock.ts';
 export * from './access/entities/linked-device.ts';
 export * from './access/entities/child-credential.ts';
+// --- Chat da família e "Preciso de ajuda" (spec 004, #25) ---
+export * from './chat/entities/quick-messages.ts';
+export * from './chat/entities/message.ts';
+export * from './chat/entities/help-request.ts';
+export * from './chat/entities/conversation-read.ts';
+export * from './chat/rules/chat-permissions.ts';
