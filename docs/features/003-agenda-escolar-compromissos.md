@@ -1,10 +1,10 @@
 # Feature 003: Agenda escolar (Compromissos: provas, entregas e eventos)
 
-- **Status:** Rascunho
+- **Status:** Validada
 - **Plataformas:** web (Responsável cadastra e vê no painel semanal), mobile (Criança vê no "Meu dia")
 - **ADRs relacionados:** [0012](../adr/0012-clean-architecture-com-nucleo-em-libs-core.md), [0013](../adr/0013-interfaces-com-a-skill-frontend-design.md), [0016](../adr/0016-postgres-neon-drizzle-e-isolamento-por-familia.md), [0021](../adr/0021-erros-problem-json-e-atualizacao-por-polling.md), [0022](../adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md), [0029](../adr/0029-persistencia-de-tarefas-ocorrencias-e-escolhas.md). O [ADR-0030](../adr/0030-sessao-da-crianca-aparelho-vinculado-e-padrao.md) (sessão da Criança e Aparelho vinculado) ainda está em `Proposta` e define como a sessão da Criança chega à API.
 
-> Rascunho escrito por agente a partir da issue #24. Precisa de validação humana antes de qualquer código: cada pergunta em aberto traz uma proposta de resposta, e o corpo da spec já segue essas propostas.
+> Validada pelo humano em 2026-12-28, que aceitou as propostas da própria spec para as perguntas em aberto (ver Decisões da validação). Pronta para implementar, depois do painel semanal (#23).
 
 ## Problema
 
@@ -162,29 +162,21 @@ Cada critério vira pelo menos um teste que cita o id no nome. Nenhum está marc
 
 ## Perguntas em aberto
 
-Cada pergunta traz uma proposta. O corpo da spec já segue as propostas; a validação humana confirma ou troca cada uma.
+- Nenhuma. As perguntas da validação viraram as decisões abaixo.
 
-1. **Tipos de Compromisso:** só Prova, Entrega e Evento, ou também outros (ex.: "Passeio", "Aula extra")?
-   *Proposta:* lista fixa com os três tipos dos requisitos e do protótipo. "Evento" cobre escola e Família.
-2. **Para quem:** o Compromisso é por Criança (cópia por Criança, como a Tarefa) ou pode ser da Família toda?
-   *Proposta:* um registro com alcance "Família toda" (inclui Crianças cadastradas depois) ou uma lista de Crianças escolhidas, como pedem RF06 e RN08. Não há estado por Criança, então não precisa de cópia.
-3. **Recorrência:** só data única, ou também repetição?
-   *Proposta:* data única ou toda semana nos dias escolhidos, com término opcional (cobre "Natação às terças"). Sem exceções numa data da série; editar muda todas as datas.
-4. **Período e horário:** o período é obrigatório e o horário opcional, como na Tarefa?
-   *Proposta:* sim. Sem horário, o Compromisso vai para o topo do período no "Meu dia" e para "Dia todo" no painel.
-5. **Lembretes:** há push ou aviso fora do app?
-   *Proposta:* não no MVP. O lembrete é o "Vem aí" do "Meu dia", com Provas e Entregas dos próximos 3 dias. A antecedência é fixa, sem configuração por Compromisso.
-6. **Eventos no "Vem aí":** entram também?
-   *Proposta:* não. Eventos aparecem só no dia, para o "Vem aí" não virar lista longa e ficar com o que pede preparo.
-7. **"Estudar para a prova":** o Compromisso cria uma Tarefa?
-   *Proposta:* não automaticamente. Há o atalho "Criar tarefa de estudo", que só pré-preenche a Nova tarefa (dia anterior, tarde, Estudos). A Tarefa é independente do Compromisso.
-8. **Responsável no mobile:** cadastra ou vê Compromissos pelo app?
-   *Proposta:* não nesta spec. O cadastro é só no web, como pede a issue; uma agenda no mobile do Responsável pode virar outra issue.
-9. **Exclusão da Criança:** o que acontece com Compromissos compartilhados?
-   *Proposta:* a Criança sai da lista; o Compromisso que fica sem nenhuma Criança é apagado; os da Família toda continuam.
-10. **Compromisso no passado:** o painel marca como "feito", como no protótipo ("Natação")?
-    *Proposta:* não. Compromisso não tem estado; o passado só fica com aparência de passado. O protótipo deve ser ajustado.
-11. **Cadastro com data no passado:** é aceito?
-    *Proposta:* sim, sem aviso (serve para registrar algo esquecido). Não muda Sementes nem progresso.
-12. **Onde cadastrar no web:** há item "Agenda" no menu?
-    *Proposta:* não. "Novo compromisso" fica na barra da Agenda do painel semanal (#23) e a edição abre ao tocar no bloco. O formulário é uma página nova, desenhada com a skill `frontend-design`.
+## Decisões da validação
+
+Decididas pelo humano em 2026-12-28, aceitando a proposta da spec para cada pergunta. O corpo da spec já segue estas respostas.
+
+1. **Tipos de Compromisso:** lista fixa com Prova, Entrega e Evento; "Evento" cobre escola e Família.
+2. **Para quem:** um registro só, com alcance "Família toda" (inclui Crianças cadastradas depois) ou uma lista de Crianças escolhidas, sem cópia por Criança.
+3. **Recorrência:** data única ou toda semana nos dias escolhidos, com término opcional. Sem exceções numa data da série; editar muda todas as datas.
+4. **Período e horário:** período obrigatório e horário opcional, como na Tarefa. Sem horário, o Compromisso vai para o topo do período no "Meu dia" e para "Dia todo" no painel.
+5. **Lembretes:** sem push, e-mail ou som no MVP. O lembrete é o "Vem aí" do "Meu dia", com Provas e Entregas dos próximos 3 dias, antecedência fixa.
+6. **Eventos no "Vem aí":** não entram; aparecem só no dia.
+7. **"Estudar para a prova":** nada é criado automaticamente. O atalho "Criar tarefa de estudo" só pré-preenche a Nova tarefa (dia anterior, tarde, Estudos), e a Tarefa é independente do Compromisso.
+8. **Responsável no mobile:** não cadastra nem vê Compromissos pelo app nesta spec; o cadastro é só no web.
+9. **Exclusão da Criança:** ela sai da lista; o Compromisso que fica sem nenhuma Criança é apagado; os da Família toda continuam.
+10. **Compromisso no passado:** nunca fica "feito", só com aparência de passado. O protótipo ("Natação" feita no Painel) deve ser ajustado.
+11. **Cadastro com data no passado:** aceito, sem aviso, sem mudar Sementes nem progresso.
+12. **Onde cadastrar no web:** "Novo compromisso" na barra da Agenda do painel semanal (#23) e edição ao tocar no bloco, sem item "Agenda" no menu. O formulário é uma página nova, desenhada com a skill `frontend-design`.
