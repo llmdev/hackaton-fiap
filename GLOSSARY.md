@@ -50,9 +50,13 @@ _Evite_: atividade, missão, item, to-do
 Uma vez concreta em que uma **Tarefa** acontece, num dia, para uma **Criança**, com estado próprio. Mudar a **Tarefa** afeta só as ocorrências futuras.
 _Evite_: instância, execução, tarefa do dia
 
+**Compromisso**:
+Item informativo da agenda, do tipo Prova, Entrega ou **Evento**, cadastrado por um **Responsável** para a **Família** toda ou para **Crianças** escolhidas. Aparece na linha do tempo do "Meu dia" e no painel semanal, mas a **Criança** não o executa: não tem estado, não vira **Ocorrência** e não rende **Sementes**.
+_Evite_: evento (para o conjunto), tarefa escolar, lembrete, atividade
+
 **Evento**:
-Compromisso informativo na linha do tempo (prova, entrega, evento escolar ou da **Família**) que a **Criança** não executa e que não rende **Sementes**.
-_Evite_: atividade, tarefa escolar, lembrete
+Tipo de **Compromisso** para um acontecimento da escola ou da **Família** (reunião, aula extra, almoço na vó), ao lado de Prova e Entrega.
+_Evite_: compromisso (para o tipo), atividade, lembrete
 
 **Habilidade**:
 Área de desenvolvimento a que toda **Tarefa** pertence, numa lista fixa: Autocuidado, Organização, Estudos, Casa, Convivência e Corpo em movimento. Evolui por constância e autonomia, não por volume.
