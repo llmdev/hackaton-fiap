@@ -63,8 +63,16 @@ Como uma **Ocorrência** é dada por terminada: pela confirmação de um **Respo
 _Evite_: aprovação, validação
 
 **Pedido de ajuda**:
-Aviso da **Criança** aos **Responsáveis** durante uma **Ocorrência**. Nunca tira **Sementes**.
+Aviso da **Criança** aos **Responsáveis**, ligado à **Ocorrência** e à etapa em que ela travou, que abre a **Conversa** e fica aberto até um **Responsável** marcar como resolvido. Nunca tira **Sementes** nem muda o estado da **Ocorrência**.
 _Evite_: SOS, reclamação, alerta da criança
+
+**Conversa**:
+O chat de uma **Criança** com todos os **Responsáveis** da **Família**. Cada criança tem uma só, e ela é apagada junto com a criança.
+_Evite_: grupo, thread, DM, sala
+
+**Mensagem rápida**:
+Texto pronto, de uma lista fixa, que a **Criança** ou o **Responsável** envia na **Conversa** com um toque. "Preciso de ajuda" é a única que abre um **Pedido de ajuda**.
+_Evite_: atalho, template, figurinha
 
 **Conquista**:
 Marco automático e permanente no progresso da **Criança**. Não rende **Sementes**.
