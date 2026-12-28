@@ -1,6 +1,7 @@
 // Raiz de composição (ADR-0012): monta os casos de uso do core com os adaptadores reais.
 // Route Handlers e Server Actions usam só o que sai daqui; nunca o banco ou um repositório direto.
 import {
+  DomainError,
   acceptInviteUseCase,
   addChildUseCase,
   createFamilyTaskUseCase,
@@ -11,14 +12,23 @@ import {
   editFamilyTaskUseCase,
   findChildUseCase,
   findFamilyTaskUseCase,
+  findGuardianMembershipUseCase,
+  linkDeviceUseCase,
   listChildTasksUseCase,
   listChildrenUseCase,
+  listDeviceChildrenUseCase,
   listFamilyHistoryUseCase,
   offerFamilyChoiceUseCase,
   previewInviteUseCase,
   readChildPhotoUseCase,
   readFamilyPhotoUseCase,
   removeGuardianUseCase,
+  setChildPatternUseCase,
+  setSignInWithoutPatternUseCase,
+  signInWithPatternUseCase,
+  signInWithoutPatternUseCase,
+  unlinkDeviceUseCase,
+  unlockChildPatternUseCase,
   updateChildUseCase,
   updateFamilyUseCase,
   type AcceptInviteCommand,
@@ -27,15 +37,23 @@ import {
   type Clock,
   type CreateFamilyCommand,
   type CreateFamilyTaskCommand,
+  type DeviceTokenGenerator,
   type FileStorage,
   type IdGenerator,
   type InviteCodeGenerator,
   type OfferFamilyChoiceCommand,
+  type PatternHasher,
+  type PatternLockAlerts,
   type TaskChanges,
   type UpdateChildCommand,
   type UpdateFamilyCommand,
 } from '@rotininha/core';
 import { createGuardianAccounts } from './account/guardian-accounts.ts';
+import { childUsers } from './infrastructure/access/child-users.ts';
+import { DrizzleChildCredentialRepository } from './infrastructure/access/drizzle-child-credential-repository.ts';
+import { DrizzleDeviceRepository } from './infrastructure/access/drizzle-device-repository.ts';
+import { logPatternLockAlerts } from './infrastructure/access/log-pattern-lock-alerts.ts';
+import { scryptPatternHasher } from './infrastructure/access/pattern-hasher.ts';
 import { authEnvFromProcess, createAuth, type AuthConfig } from './infrastructure/auth/create-auth.ts';
 import { logPasswordResetMailer } from './infrastructure/auth/password-reset-mailer.ts';
 import { DrizzleChildRepository } from './infrastructure/child/drizzle-child-repository.ts';
@@ -44,7 +62,7 @@ import { DrizzleFamilyHistoryRepository } from './infrastructure/family/drizzle-
 import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
 import { fileStorageFromEnv } from './infrastructure/storage/file-storage-from-env.ts';
-import { randomIds, randomInviteCodes, systemClock } from './infrastructure/system/system-ports.ts';
+import { randomDeviceTokens, randomIds, randomInviteCodes, systemClock } from './infrastructure/system/system-ports.ts';
 import { DrizzleChoiceRepository } from './infrastructure/task/drizzle-choice-repository.ts';
 import { DrizzleOccurrenceRepository } from './infrastructure/task/drizzle-occurrence-repository.ts';
 import { DrizzleTaskRepository } from './infrastructure/task/drizzle-task-repository.ts';
@@ -56,6 +74,12 @@ export interface SystemPorts {
   readonly codes: InviteCodeGenerator;
   /** Fotos (ADR-0018): Vercel Blob privado ou disco local, conforme o ambiente. */
   readonly files: FileStorage;
+  /** Tokens dos Aparelhos vinculados (ADR-0030). */
+  readonly deviceTokens: DeviceTokenGenerator;
+  /** Alerta de login por padrão pausado; até a central de Alertas (#26), vai para o log. */
+  readonly patternLockAlerts: PatternLockAlerts;
+  /** Hash do Padrão de desenho (scrypt); os testes de integração o embrulham para contar verificações. */
+  readonly patternHasher: PatternHasher;
 }
 
 export function createServer(db: Database, system: Partial<SystemPorts> = {}, authConfig: Partial<AuthConfig> = {}) {
@@ -71,9 +95,23 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     tasks: new DrizzleTaskRepository(db),
     choices: new DrizzleChoiceRepository(db),
     occurrences: new DrizzleOccurrenceRepository(db),
+    devices: new DrizzleDeviceRepository(db),
+    credentials: new DrizzleChildCredentialRepository(db),
+    hasher: system.patternHasher ?? scryptPatternHasher,
+    deviceTokens: system.deviceTokens ?? randomDeviceTokens,
+    patternLockAlerts: system.patternLockAlerts ?? logPatternLockAlerts,
   };
   const config: AuthConfig = { ...authEnvFromProcess(), mailer: logPasswordResetMailer, ...authConfig };
-  const auth = createAuth(db, config);
+  // Login da Criança (ADR-0030): o plugin do Better Auth recebe os casos de uso já montados.
+  const auth = createAuth(db, config, {
+    signInWithPattern: (command) => signInWithPatternUseCase(ports, command),
+    signInWithoutPattern: async (guardianUserId, command) => {
+      const membership = await findGuardianMembershipUseCase(ports, guardianUserId);
+      if (!membership) throw new DomainError('access.child-not-allowed', 'Só um Responsável pode fazer esta ação.');
+      return signInWithoutPatternUseCase(ports, membership.actor, command);
+    },
+    ensureChildUser: childUsers(db).ensure,
+  });
 
   return {
     /** Better Auth: só o Route Handler de /api/auth usa direto. */
@@ -106,6 +144,16 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
       edit: (actor: Actor, taskId: string, changes: TaskChanges) => editFamilyTaskUseCase(ports, actor, taskId, changes),
       delete: (actor: Actor, taskId: string) => deleteFamilyTaskUseCase(ports, actor, taskId),
       offerChoice: (actor: Actor, command: OfferFamilyChoiceCommand) => offerFamilyChoiceUseCase(ports, actor, command),
+    },
+    /** Acesso da Criança no mobile (ADR-0017, ADR-0030). O login em si fica no plugin do Better Auth. */
+    access: {
+      linkDevice: (actor: Actor) => linkDeviceUseCase(ports, actor),
+      unlinkDevice: (actor: Actor, deviceToken: string) => unlinkDeviceUseCase(ports, actor, deviceToken),
+      deviceChildren: (deviceToken: string) => listDeviceChildrenUseCase(ports, deviceToken),
+      setPattern: (actor: Actor, childId: string, pattern: readonly number[]) => setChildPatternUseCase(ports, actor, childId, pattern),
+      unlock: (actor: Actor, childId: string) => unlockChildPatternUseCase(ports, actor, childId),
+      setSignInWithoutPattern: (actor: Actor, childId: string, enabled: boolean) =>
+        setSignInWithoutPatternUseCase(ports, actor, childId, enabled),
     },
   };
 }

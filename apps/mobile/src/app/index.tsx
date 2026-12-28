@@ -1,1 +1,1 @@
-export { HomePage as default } from '../pages/home/index.ts';
+export { StartPage as default } from '../pages/start/index.ts';

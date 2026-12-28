@@ -26,6 +26,17 @@ export const SEED_GUARDIANS = {
 /** Senha fictícia das contas do seed, só para desenvolvimento e demonstração. */
 export const SEED_PASSWORD = 'rotininha123';
 
+/**
+ * Padrões de desenho fictícios das Crianças do seed (grade 3×3, pontos 0 a 8 linha por linha). Só para
+ * desenvolvimento e demonstração. Lia desenha um "L" (0-3-6-7), Davi uma diagonal com cauda (2-4-6-7);
+ * Theo tem padrão em "Z" (0-1-2-4-6-7-8) e também "Entrar sem desenho" ligado.
+ */
+export const SEED_PATTERNS = {
+  'seed-lia': [0, 3, 6, 7],
+  'seed-theo': [0, 1, 2, 4, 6, 7, 8],
+  'seed-davi': [2, 4, 6, 7],
+} as const;
+
 /** Convite aberto da Família Silva, para testar a entrada de um novo Responsável. */
 export const SEED_OPEN_INVITE = 'CASA23';
 
@@ -96,6 +107,8 @@ export async function seedDatabase(db: Database): Promise<SeedResult> {
     id: carla.userId,
     familyId: souza.id,
   });
+
+  await seedChildCredentials(server, { silva: silva.id, souza: souza.id });
 
   return { silvaFamilyId: silva.id, souzaFamilyId: souza.id };
 }
@@ -218,4 +231,14 @@ async function insertSeedUsers(db: Database): Promise<void> {
         password,
       })),
     );
+}
+
+/** Padrões de desenho e "Entrar sem desenho" das Crianças do seed, pelos casos de uso, como no app. */
+async function seedChildCredentials(server: ReturnType<typeof createServer>, families: { silva: string; souza: string }): Promise<void> {
+  const ana = { role: 'responsavel', id: SEED_GUARDIANS.ana.userId, familyId: families.silva } as const;
+  const carla = { role: 'responsavel', id: SEED_GUARDIANS.carla.userId, familyId: families.souza } as const;
+  await server.access.setPattern(ana, 'seed-lia', SEED_PATTERNS['seed-lia']);
+  await server.access.setPattern(ana, 'seed-theo', SEED_PATTERNS['seed-theo']);
+  await server.access.setSignInWithoutPattern(ana, 'seed-theo', true);
+  await server.access.setPattern(carla, 'seed-davi', SEED_PATTERNS['seed-davi']);
 }

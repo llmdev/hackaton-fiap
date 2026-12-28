@@ -24,6 +24,7 @@
     }
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.31",
     "@expo-google-fonts/lexend": "^0.4.1",
     "@expo-google-fonts/nunito": "^0.4.2",
     "@expo/metro": "*",
@@ -31,11 +32,14 @@
     "@rotininha/api-client": "workspace:*",
     "@rotininha/contracts": "workspace:*",
     "@rotininha/design-tokens": "workspace:*",
+    "@rotininha/ui-mobile": "workspace:*",
+    "better-auth": "^1.7.31",
     "expo": "*",
     "expo-constants": "~56.0.27",
     "expo-font": "~56.0.7",
     "expo-linking": "~56.0.19",
     "expo-router": "~56.2.22",
+    "expo-secure-store": "~56.0.4",
     "expo-splash-screen": "*",
     "expo-status-bar": "*",
     "expo-system-ui": "*",
@@ -45,8 +49,7 @@
     "react-native-screens": "~4.26.2",
     "react-native-svg": "*",
     "react-native-svg-transformer": "*",
-    "react-native-web": "*",
-    "@rotininha/ui-mobile": "workspace:*"
+    "react-native-web": "*"
   },
   "devDependencies": {
     "@babel/core": "^7.29.17",

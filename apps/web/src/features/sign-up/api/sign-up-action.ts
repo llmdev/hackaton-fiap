@@ -24,7 +24,7 @@ export async function signUpAction(_previous: FormState<SignUpField>, formData: 
     const known = errorCode(error);
     if (!known) throw error;
     if (known.code.startsWith('invite.')) return { status: 'error', fieldErrors: { inviteCode: known.message }, values };
-    if (known.code === 'auth.email-taken') return { status: 'error', fieldErrors: { email: known.message }, values };
+    if (known.code === 'auth.email-taken' || known.code === 'auth.email-reserved') return { status: 'error', fieldErrors: { email: known.message }, values };
     return { status: 'error', message: known.message, values };
   }
   redirect(joinedFamily ? ROUTES.home : ROUTES.createFamily);

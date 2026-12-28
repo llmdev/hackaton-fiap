@@ -35,3 +35,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0027](0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Link de troca de senha atrás de uma porta, sem provedor de e-mail no MVP | Proposta |
 | [0028](0028-migracoes-no-build-da-vercel.md) | Migrações no build da Vercel, com o driver pg e só em produção | Proposta |
 | [0029](0029-persistencia-de-tarefas-ocorrencias-e-escolhas.md) | Persistência de Tarefas, Ocorrências e Escolhas | Proposta |
+| [0030](0030-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Sessão da Criança no Better Auth, Aparelho vinculado e Padrão de desenho guardados só em hash | Proposta |
