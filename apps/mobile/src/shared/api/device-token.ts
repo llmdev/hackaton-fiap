@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-// Token do Aparelho vinculado (ADR-0028). Fica só no SecureStore do aparelho; o servidor guarda o hash.
+// Token do Aparelho vinculado (ADR-0030). Fica só no SecureStore do aparelho; o servidor guarda o hash.
 const KEY = 'rotininha_device_token';
 
 export async function readDeviceToken(): Promise<string | null> {

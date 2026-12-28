@@ -9,7 +9,7 @@ export function toMeResponse(person: SessionPerson): MeResponse {
   return meResponseSchema.parse({ user: person.user, family });
 }
 
-/** Corpo de GET /api/me para Responsável ou Criança (ADR-0028: a Criança não tem e-mail). */
+/** Corpo de GET /api/me para Responsável ou Criança (ADR-0030: a Criança não tem e-mail). */
 export function toProfileMeResponse(profile: SessionProfile): MeResponse {
   if (profile.kind === 'guardian') return toMeResponse(profile.person);
   const { actor, nickname, familyName } = profile.child;

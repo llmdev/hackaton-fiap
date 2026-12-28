@@ -7,7 +7,7 @@ import type { DeviceTokenGenerator } from '../ports/device-token-generator.ts';
 import type { PatternHasher } from '../ports/pattern-hasher.ts';
 import type { PatternLockAlerts } from '../ports/pattern-lock-alerts.ts';
 
-/** Portas do acesso da Criança no mobile (ADR-0017, ADR-0028). */
+/** Portas do acesso da Criança no mobile (ADR-0017, ADR-0030). */
 export interface AccessDeps {
   readonly devices: DeviceRepository;
   readonly credentials: ChildCredentialRepository;

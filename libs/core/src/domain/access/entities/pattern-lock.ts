@@ -21,7 +21,7 @@ export function isPatternLocked(lock: PatternLock, now: Date): boolean {
 }
 
 /**
- * A tentativa de número `attempt` (reservada antes de verificar o desenho, ADR-0028) pode ser verificada?
+ * A tentativa de número `attempt` (reservada antes de verificar o desenho, ADR-0030) pode ser verificada?
  * Só as 5 primeiras: uma rajada de pedidos ao mesmo tempo não verifica mais que o limite.
  */
 export function canVerifyAttempt(attempt: number): boolean {

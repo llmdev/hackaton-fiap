@@ -10,7 +10,7 @@ export function hashDeviceToken(token: string): string {
 }
 
 /**
- * Aparelhos vinculados no Postgres (ADR-0028). O token entra só para gravar e buscar; a tabela guarda o hash.
+ * Aparelhos vinculados no Postgres (ADR-0030). O token entra só para gravar e buscar; a tabela guarda o hash.
  * Atualizar só mexe no fim do vínculo (revoked_at) de um aparelho da mesma Família.
  */
 export class DrizzleDeviceRepository implements DeviceRepository {

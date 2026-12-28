@@ -33,7 +33,7 @@ export interface SessionPerson {
   readonly membership: GuardianMembership | null;
 }
 
-/** Criança da sessão (ADR-0028): só vale junto com um Aparelho vinculado da Família dela. */
+/** Criança da sessão (ADR-0030): só vale junto com um Aparelho vinculado da Família dela. */
 export interface SessionChild {
   readonly actor: Actor;
   readonly nickname: string;
@@ -134,7 +134,7 @@ const AUTH_MESSAGES: Record<string, { code: string; message: string }> = {
   INVALID_TOKEN: { code: 'auth.invalid-token', message: 'Este link de troca de senha expirou ou já foi usado. Peça um novo.' },
   PASSWORD_TOO_SHORT: { code: 'auth.password-too-short', message: 'A senha precisa de pelo menos 8 caracteres.' },
   PASSWORD_TOO_LONG: { code: 'auth.password-too-long', message: 'A senha pode ter até 128 caracteres.' },
-  // Domínio sintético da Criança, recusado em infrastructure/auth/reserved-email.ts (ADR-0028).
+  // Domínio sintético da Criança, recusado em infrastructure/auth/reserved-email.ts (ADR-0030).
   RESERVED_EMAIL: { code: 'auth.email-reserved', message: 'Este e-mail é reservado. Use o seu próprio e-mail.' },
 };
 

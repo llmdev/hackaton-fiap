@@ -70,7 +70,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
 | Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
 | Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
-| Acesso da criança | Usuário do Better Auth com e-mail `.invalid`; `linked_devices` e `child_credentials` só com hashes; plugin `/sign-in/pattern` | [0028](adr/0028-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Proposta |
+| Acesso da criança | Usuário do Better Auth com e-mail `.invalid`; `linked_devices` e `child_credentials` só com hashes; plugin `/sign-in/pattern` | [0030](adr/0030-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Proposta |
 | Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta. Dados (2026-12-21): PostgreSQL 17 (Docker no local e no CI; o projeto do Neon precisa usar a mesma versão major), Drizzle ORM 0.45 e drizzle-kit 0.31.

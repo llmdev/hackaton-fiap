@@ -3,7 +3,7 @@ import { DomainError } from '../../shared/domain-error.ts';
 /**
  * Aparelho vinculado (ADR-0017, GLOSSARY): celular ou tablet que um Responsável ligou à Família.
  * Sem esse vínculo, nenhuma Criança entra. O token do aparelho só existe no próprio aparelho; o servidor
- * guarda apenas o hash dele (ADR-0028).
+ * guarda apenas o hash dele (ADR-0030).
  */
 export interface LinkedDevice {
   readonly id: string;

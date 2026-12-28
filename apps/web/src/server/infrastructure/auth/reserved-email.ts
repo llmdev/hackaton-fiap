@@ -1,4 +1,4 @@
-// O e-mail sintético das Crianças (ADR-0028) é do sistema: ninguém cria conta, troca de e-mail nem pede
+// O e-mail sintético das Crianças (ADR-0030) é do sistema: ninguém cria conta, troca de e-mail nem pede
 // link de senha com ele. Sem isto, um cadastro com `<childId>@crianca.rotininha.invalid` ocuparia o e-mail
 // antes da Criança entrar (a UNIQUE de users estouraria em childUsers.ensure) e o reset aceitaria o e-mail.
 import { APIError, createAuthMiddleware } from 'better-auth/api';

@@ -23,7 +23,7 @@ export interface PatternGridProps {
   accessibilityLabel?: string;
   /**
    * Dica para o leitor de tela. Desenhar com o leitor ligado é difícil, então a dica aponta o caminho
-   * acessível: o Responsável liga "Entrar sem desenho" (ADR-0028).
+   * acessível: o Responsável liga "Entrar sem desenho" (ADR-0030).
    */
   accessibilityHint?: string;
 }

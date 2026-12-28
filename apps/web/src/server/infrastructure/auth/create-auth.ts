@@ -1,6 +1,6 @@
 // Better Auth (ADR-0017): e-mail e senha para Responsáveis, sessão por cookie httpOnly no web e, no
 // mobile, pelo plugin @better-auth/expo (token no SecureStore). A Criança entra pelo plugin próprio de
-// child-sign-in-plugin.ts (ADR-0028). O core não conhece o Better Auth: guardian-accounts.ts converte a
+// child-sign-in-plugin.ts (ADR-0030). O core não conhece o Better Auth: guardian-accounts.ts converte a
 // sessão em Actor.
 import { expo } from '@better-auth/expo';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@rotininha/contracts';
@@ -34,7 +34,7 @@ export function createAuth(db: Database, config: AuthConfig, childSignIn: ChildS
     secret: config.secret,
     database: drizzleAdapter(db, { provider: 'pg', schema: authSchema }),
     trustedOrigins: [MOBILE_APP_ORIGIN],
-    // O e-mail sintético da Criança não serve para cadastro, troca de e-mail nem link de senha (ADR-0028).
+    // O e-mail sintético da Criança não serve para cadastro, troca de e-mail nem link de senha (ADR-0030).
     hooks: { before: rejectReservedEmail },
     emailAndPassword: {
       enabled: true,

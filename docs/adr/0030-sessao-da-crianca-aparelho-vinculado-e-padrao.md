@@ -1,10 +1,8 @@
-# ADR-0028: Sessão da Criança no Better Auth, Aparelho vinculado e Padrão de desenho guardados só em hash
+# ADR-0030: Sessão da Criança no Better Auth, Aparelho vinculado e Padrão de desenho guardados só em hash
 
 - **Status:** Proposta
 - **Data:** 2026-12-28
 - **Decisores:** agente (issue #17), aguardando revisão humana
-
-> Numeração: o número é o próximo livre na `main` na hora do merge (o sensor `adr-sequencia` não aceita buracos). Se outro ADR entrar antes, este é renumerado no rebase, junto com a migração `0003_child_access`.
 
 ## Contexto
 

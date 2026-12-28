@@ -1,4 +1,4 @@
-// Plugin do Better Auth para a sessão da Criança (ADR-0017, regras 3 a 7; ADR-0028).
+// Plugin do Better Auth para a sessão da Criança (ADR-0017, regras 3 a 7; ADR-0030).
 // As regras (aparelho vinculado, padrão, pausa por erros, "Entrar sem desenho") ficam nos casos de uso do
 // core, que chegam aqui por closure. O plugin só converte o resultado numa sessão do Better Auth: cria o
 // usuário da Criança na primeira entrada, cria a sessão pelo internalAdapter e grava o cookie com

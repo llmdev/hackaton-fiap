@@ -74,7 +74,7 @@ export interface SystemPorts {
   readonly codes: InviteCodeGenerator;
   /** Fotos (ADR-0018): Vercel Blob privado ou disco local, conforme o ambiente. */
   readonly files: FileStorage;
-  /** Tokens dos Aparelhos vinculados (ADR-0028). */
+  /** Tokens dos Aparelhos vinculados (ADR-0030). */
   readonly deviceTokens: DeviceTokenGenerator;
   /** Alerta de login por padrão pausado; até a central de Alertas (#26), vai para o log. */
   readonly patternLockAlerts: PatternLockAlerts;
@@ -102,7 +102,7 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     patternLockAlerts: system.patternLockAlerts ?? logPatternLockAlerts,
   };
   const config: AuthConfig = { ...authEnvFromProcess(), mailer: logPasswordResetMailer, ...authConfig };
-  // Login da Criança (ADR-0028): o plugin do Better Auth recebe os casos de uso já montados.
+  // Login da Criança (ADR-0030): o plugin do Better Auth recebe os casos de uso já montados.
   const auth = createAuth(db, config, {
     signInWithPattern: (command) => signInWithPatternUseCase(ports, command),
     signInWithoutPattern: async (guardianUserId, command) => {
@@ -145,7 +145,7 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
       delete: (actor: Actor, taskId: string) => deleteFamilyTaskUseCase(ports, actor, taskId),
       offerChoice: (actor: Actor, command: OfferFamilyChoiceCommand) => offerFamilyChoiceUseCase(ports, actor, command),
     },
-    /** Acesso da Criança no mobile (ADR-0017, ADR-0028). O login em si fica no plugin do Better Auth. */
+    /** Acesso da Criança no mobile (ADR-0017, ADR-0030). O login em si fica no plugin do Better Auth. */
     access: {
       linkDevice: (actor: Actor) => linkDeviceUseCase(ports, actor),
       unlinkDevice: (actor: Actor, deviceToken: string) => unlinkDeviceUseCase(ports, actor, deviceToken),

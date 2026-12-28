@@ -47,7 +47,7 @@ export class DrizzleChildRepository implements ChildRepository, ChildDirectory {
         .delete(children)
         .where(and(eq(children.familyId, familyId), eq(children.id, childId)))
         .returning({ id: children.id });
-      // O usuário da Criança no Better Auth tem o mesmo id (ADR-0028); apagá-lo leva as sessões junto.
+      // O usuário da Criança no Better Auth tem o mesmo id (ADR-0030); apagá-lo leva as sessões junto.
       if (deleted.length > 0) await tx.delete(users).where(eq(users.id, childId));
     });
   }

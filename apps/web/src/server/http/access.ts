@@ -1,4 +1,4 @@
-// API do acesso da Criança, usada pelo mobile (ADR-0017, ADR-0028). Os Route Handlers em app/api só
+// API do acesso da Criança, usada pelo mobile (ADR-0017, ADR-0030). Os Route Handlers em app/api só
 // chamam estas funções: aqui se lê a sessão, valida o corpo com os contracts e traduz erros em problem+json.
 import {
   DEVICE_TOKEN_HEADER,

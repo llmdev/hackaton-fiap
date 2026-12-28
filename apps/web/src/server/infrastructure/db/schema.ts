@@ -35,7 +35,7 @@ const instant = (name: string) =>
 // não renomeie sem conferir a documentação da versão instalada.
 
 /**
- * Usuários autenticados. Responsáveis entram com e-mail e senha. A Criança (ADR-0028) tem id igual ao
+ * Usuários autenticados. Responsáveis entram com e-mail e senha. A Criança (ADR-0030) tem id igual ao
  * da linha em children, e-mail sintético `<id>@crianca.rotininha.invalid` e nenhuma linha em accounts.
  */
 export const users = pgTable('users', {
@@ -287,7 +287,7 @@ export const choices = pgTable(
   (table) => [index('choices_child_id_date_idx').on(table.childId, table.date)],
 );
 
-// --- Acesso da criança (ADR-0017, ADR-0028) ---
+// --- Acesso da criança (ADR-0017, ADR-0030) ---
 
 /**
  * Aparelhos vinculados à Família. Só o hash SHA-256 do token fica aqui: o token em si existe apenas

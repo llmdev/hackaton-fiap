@@ -1,7 +1,7 @@
 import type { Database } from '../db/client.ts';
 import { users } from '../db/schema.ts';
 
-/** Domínio reservado (RFC 2606) do e-mail sintético da Criança: nunca recebe mensagem (ADR-0028). */
+/** Domínio reservado (RFC 2606) do e-mail sintético da Criança: nunca recebe mensagem (ADR-0030). */
 export const CHILD_EMAIL_DOMAIN = 'crianca.rotininha.invalid';
 
 export function childEmail(childId: string): string {
@@ -9,7 +9,7 @@ export function childEmail(childId: string): string {
 }
 
 /**
- * Usuário da Criança no Better Auth (ADR-0028): id igual ao da Criança, nome neutro e e-mail sintético,
+ * Usuário da Criança no Better Auth (ADR-0030): id igual ao da Criança, nome neutro e e-mail sintético,
  * sem senha (nenhuma linha em accounts). Criado na primeira entrada; o apelido não sai da tabela children.
  */
 export function childUsers(db: Database) {

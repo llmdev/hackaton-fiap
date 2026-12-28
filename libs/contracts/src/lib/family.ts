@@ -17,7 +17,7 @@ export type InviteDto = z.infer<typeof inviteSchema>;
 
 /**
  * GET /api/me — quem é a pessoa da sessão. Responsável: `family` é nulo enquanto ela não cria nem entra
- * numa Família. Criança (ADR-0028): sem e-mail, sempre com Família.
+ * numa Família. Criança (ADR-0030): sem e-mail, sempre com Família.
  */
 export const meResponseSchema = z.union([
   z.object({

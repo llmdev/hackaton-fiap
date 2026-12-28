@@ -1,4 +1,4 @@
-// Login da Criança contra o Postgres real: plugin do Better Auth + casos de uso de acesso (ADR-0017, ADR-0028).
+// Login da Criança contra o Postgres real: plugin do Better Auth + casos de uso de acesso (ADR-0017, ADR-0030).
 // Cobre o que o ADR-0017 pede de teste: aparelho não vinculado, hash, limite de tentativas e outra Família.
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

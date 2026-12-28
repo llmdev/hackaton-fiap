@@ -38,7 +38,7 @@ export class DrizzleChildCredentialRepository implements ChildCredentialReposito
   }
 
   // Os três métodos abaixo são um só UPDATE condicional cada: o banco decide, sem ler antes e gravar
-  // depois, então pedidos simultâneos não furam o limite de tentativas (ADR-0028).
+  // depois, então pedidos simultâneos não furam o limite de tentativas (ADR-0030).
 
   async reserveAttempt(familyId: string, childId: string, now: Date): Promise<number | null> {
     const [row] = await this.db

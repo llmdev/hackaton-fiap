@@ -2,7 +2,7 @@ import type { LinkedDevice } from '../../../domain/access/entities/linked-device
 
 /**
  * Aparelhos vinculados. O token do aparelho entra só para gravar e para buscar: o adaptador guarda
- * apenas o hash dele (ADR-0028), então um vazamento do banco não dá acesso a nenhum aparelho.
+ * apenas o hash dele (ADR-0030), então um vazamento do banco não dá acesso a nenhum aparelho.
  */
 export interface DeviceRepository {
   /** Grava o aparelho; `token` só vem na criação. */

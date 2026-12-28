@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { childAvatarToneSchema } from './child.ts';
 
-// Acesso da Criança no mobile (ADR-0017, ADR-0028): Aparelho vinculado, Padrão de desenho e
+// Acesso da Criança no mobile (ADR-0017, ADR-0030): Aparelho vinculado, Padrão de desenho e
 // "Entrar sem desenho". As regras (tamanho do padrão, pausa por erros) ficam no core.
 
 /** Cabeçalho com o token do Aparelho vinculado. O token nunca vai na URL. */

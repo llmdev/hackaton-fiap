@@ -30,7 +30,7 @@ export class PatternLockedError extends DomainError {
  * Criança da Família do aparelho. Errar 5 vezes seguidas pausa o login por 5 minutos e avisa os
  * Responsáveis; acertar zera os erros. Devolve o Actor da Criança, que o adaptador converte em sessão.
  *
- * Contra rajadas de pedidos ao mesmo tempo (ADR-0028), a tentativa é reservada de forma atômica ANTES de
+ * Contra rajadas de pedidos ao mesmo tempo (ADR-0030), a tentativa é reservada de forma atômica ANTES de
  * verificar o desenho: só as 5 primeiras reservas são verificadas, e durante a pausa nenhuma é.
  */
 export async function signInWithPatternUseCase(deps: AccessDeps, command: PatternSignInCommand): Promise<Actor> {

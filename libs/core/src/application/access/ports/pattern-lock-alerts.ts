@@ -8,7 +8,7 @@ export interface PatternLockAlert {
 
 /**
  * Saída do alerta de login pausado. A central de Alertas (guardar, mostrar, sumir quando alguém age)
- * fica fora do core; até ela existir (#26), o adaptador escreve no log (ADR-0028).
+ * fica fora do core; até ela existir (#26), o adaptador escreve no log (ADR-0030).
  */
 export interface PatternLockAlerts {
   send(alert: PatternLockAlert): Promise<void>;

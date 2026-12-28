@@ -6,7 +6,7 @@ export interface ChildCredentialRepository {
   listByFamily(familyId: string): Promise<ChildCredential[]>;
   save(credential: ChildCredential): Promise<void>;
   /**
-   * Reserva uma tentativa de login antes de verificar o desenho (ADR-0028): soma 1 ao contador num só
+   * Reserva uma tentativa de login antes de verificar o desenho (ADR-0030): soma 1 ao contador num só
    * comando atômico, só se o login não estiver pausado em `now`, e devolve o número da tentativa.
    * Nulo quando está pausado (ou não há credencial). Pedidos simultâneos recebem números diferentes.
    */

@@ -1,7 +1,7 @@
 import type { PatternLock } from './pattern-lock.ts';
 
 /**
- * Como uma Criança entra num Aparelho vinculado (ADR-0017, ADR-0028): o hash do Padrão de desenho,
+ * Como uma Criança entra num Aparelho vinculado (ADR-0017, ADR-0030): o hash do Padrão de desenho,
  * a pausa por erros e a preferência "Entrar sem desenho". O padrão em si nunca é guardado.
  */
 export interface ChildCredential extends PatternLock {
