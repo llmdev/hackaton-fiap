@@ -4,6 +4,7 @@ import {
   DomainError,
   acceptInviteUseCase,
   addChildUseCase,
+  chooseMyTaskUseCase,
   createFamilyTaskUseCase,
   createFamilyUseCase,
   createInviteUseCase,
@@ -13,6 +14,7 @@ import {
   findChildUseCase,
   findFamilyTaskUseCase,
   findGuardianMembershipUseCase,
+  getMyDayUseCase,
   linkDeviceUseCase,
   listChildTasksUseCase,
   listChildrenUseCase,
@@ -22,6 +24,7 @@ import {
   previewInviteUseCase,
   readChildPhotoUseCase,
   readFamilyPhotoUseCase,
+  reorderMyTaskUseCase,
   removeGuardianUseCase,
   setChildPatternUseCase,
   setSignInWithoutPatternUseCase,
@@ -34,6 +37,7 @@ import {
   type AcceptInviteCommand,
   type Actor,
   type AddChildCommand,
+  type ChooseMyTaskCommand,
   type Clock,
   type CreateFamilyCommand,
   type CreateFamilyTaskCommand,
@@ -44,6 +48,7 @@ import {
   type OfferFamilyChoiceCommand,
   type PatternHasher,
   type PatternLockAlerts,
+  type ReorderMyTaskCommand,
   type TaskChanges,
   type UpdateChildCommand,
   type UpdateFamilyCommand,
@@ -61,6 +66,7 @@ import type { Database } from './infrastructure/db/client.ts';
 import { DrizzleFamilyHistoryRepository } from './infrastructure/family/drizzle-family-history-repository.ts';
 import { DrizzleFamilyRepository } from './infrastructure/family/drizzle-family-repository.ts';
 import { DrizzleInviteRepository } from './infrastructure/family/drizzle-invite-repository.ts';
+import { DrizzleSeedLedger } from './infrastructure/seeds/drizzle-seed-ledger.ts';
 import { fileStorageFromEnv } from './infrastructure/storage/file-storage-from-env.ts';
 import { randomDeviceTokens, randomIds, randomInviteCodes, systemClock } from './infrastructure/system/system-ports.ts';
 import { DrizzleChoiceRepository } from './infrastructure/task/drizzle-choice-repository.ts';
@@ -95,6 +101,7 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     tasks: new DrizzleTaskRepository(db),
     choices: new DrizzleChoiceRepository(db),
     occurrences: new DrizzleOccurrenceRepository(db),
+    seeds: new DrizzleSeedLedger(db),
     devices: new DrizzleDeviceRepository(db),
     credentials: new DrizzleChildCredentialRepository(db),
     hasher: system.patternHasher ?? scryptPatternHasher,
@@ -144,6 +151,18 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
       edit: (actor: Actor, taskId: string, changes: TaskChanges) => editFamilyTaskUseCase(ports, actor, taskId, changes),
       delete: (actor: Actor, taskId: string) => deleteFamilyTaskUseCase(ports, actor, taskId),
       offerChoice: (actor: Actor, command: OfferFamilyChoiceCommand) => offerFamilyChoiceUseCase(ports, actor, command),
+    },
+    /** "Meu dia" e "Eu escolho" pela sessão da Criança (ADR-0031). As ações devolvem o dia já atualizado. */
+    myDay: {
+      get: (actor: Actor) => getMyDayUseCase(ports, actor),
+      choose: async (actor: Actor, command: ChooseMyTaskCommand) => {
+        await chooseMyTaskUseCase(ports, actor, command);
+        return getMyDayUseCase(ports, actor);
+      },
+      reorder: async (actor: Actor, command: ReorderMyTaskCommand) => {
+        await reorderMyTaskUseCase(ports, actor, command);
+        return getMyDayUseCase(ports, actor);
+      },
     },
     /** Acesso da Criança no mobile (ADR-0017, ADR-0030). O login em si fica no plugin do Better Auth. */
     access: {

@@ -4,4 +4,5 @@ export * from './lib/auth.ts';
 export * from './lib/family.ts';
 export * from './lib/child.ts';
 export * from './lib/task.ts';
+export * from './lib/my-day.ts';
 export * from './lib/access.ts';

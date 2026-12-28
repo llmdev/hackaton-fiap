@@ -7,6 +7,7 @@ import {
   type Problem,
 } from '@rotininha/contracts';
 import { accessApi } from './access-api.ts';
+import { myDayApi } from './my-day-api.ts';
 
 export interface ApiClientOptions {
   /** URL base da API em apps/web, ex.: https://rotininha.app */
@@ -68,6 +69,7 @@ export function createApiClient({ baseUrl, fetch: doFetch = fetch, headers }: Ap
     async me(): Promise<MeResponse> {
       return meResponseSchema.parse(await http.getJson('/api/me'));
     },
+    ...myDayApi(http),
     ...accessApi(http),
   };
 }

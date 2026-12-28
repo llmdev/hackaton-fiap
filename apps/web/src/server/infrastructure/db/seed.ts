@@ -1,10 +1,11 @@
 // Dados fictícios para desenvolvimento e demonstração (ADR-0016). Nenhum dado real.
 // As Famílias passam pelos casos de uso do core, como no app; as Crianças entram direto na tabela
 // até existir o caso de uso de cadastro (#15).
-import type { InviteCodeGenerator } from '@rotininha/core';
+import { createGift, createAdjustment, toSaoPauloDate, type InviteCodeGenerator } from '@rotininha/core';
 import { hashPassword } from 'better-auth/crypto';
 import { getTableName, sql } from 'drizzle-orm';
 import { createServer, type Server } from '../../composition.ts';
+import { DrizzleSeedLedger } from '../seeds/drizzle-seed-ledger.ts';
 import type { Database } from './client.ts';
 import { accounts, children, schema, users } from './schema.ts';
 
@@ -107,6 +108,7 @@ export async function seedDatabase(db: Database): Promise<SeedResult> {
     id: carla.userId,
     familyId: souza.id,
   });
+  await seedMyDay(db, server, anaActor);
 
   await seedChildCredentials(server, { silva: silva.id, souza: souza.id });
 
@@ -206,6 +208,50 @@ async function seedTasks(
       skill: 'home',
       recurrence: { kind: 'daily' },
       period: 'evening',
+      seeds: 2,
+    },
+  });
+}
+
+/**
+ * O "Meu dia" da Lia (#18): sementes no livro (dois Brindes e um Ajuste fictícios), uma Escolha para a tarde
+ * de hoje e uma Tarefa da noite, sem horário, que ela pode mudar de lugar.
+ */
+async function seedMyDay(db: Database, server: Server, silva: SeedActor): Promise<void> {
+  const ledger = new DrizzleSeedLedger(db);
+  const base = { familyId: silva.familyId, childId: 'seed-lia', by: silva.id };
+  const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  await ledger.add(createGift({ ...base, id: 'seed-lia-gift-1', seeds: 10, reason: 'Semana inteira escovando os dentes', at: daysAgo(6) }));
+  await ledger.add(createGift({ ...base, id: 'seed-lia-gift-2', seeds: 8, reason: 'Ajudou a arrumar a sala', at: daysAgo(3) }));
+  await ledger.add(
+    createAdjustment({ ...base, id: 'seed-lia-adjustment-1', direction: 'credit', seeds: 4, reason: 'Leitura de ontem que não foi marcada', at: daysAgo(1) }, 18),
+  );
+
+  const lia = { kind: 'child', childId: 'seed-lia' } as const;
+  const option = (title: string, icon: string, skill: 'home' | 'studies') =>
+    server.tasks.create(silva, {
+      target: lia,
+      task: { title, icon, skill, recurrence: { kind: 'daily' }, period: 'afternoon', seeds: 2 },
+    });
+  const [plants] = await option('Regar as plantas', 'casa', 'home');
+  const [drawing] = await option('Fazer um desenho', 'estrela', 'studies');
+  if (plants && drawing) {
+    await server.tasks.offerChoice(silva, {
+      childId: 'seed-lia',
+      date: toSaoPauloDate(new Date()),
+      period: 'afternoon',
+      taskIds: [plants.id, drawing.id],
+    });
+  }
+  await server.tasks.create(silva, {
+    target: lia,
+    task: {
+      title: 'Separar a roupa de amanhã',
+      icon: 'casa',
+      skill: 'organization',
+      recurrence: { kind: 'daily' },
+      period: 'evening',
+      childCanReorder: true,
       seeds: 2,
     },
   });

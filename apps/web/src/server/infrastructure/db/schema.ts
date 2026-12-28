@@ -11,6 +11,7 @@ import type {
   OccurrenceStatus,
   Period,
   Schedule,
+  SeedEntry,
   Skill,
   TaskRevision,
   TaskTiming,
@@ -329,6 +330,40 @@ export const childCredentials = pgTable(
   (table) => [index('child_credentials_family_id_idx').on(table.familyId)],
 );
 
+// --- Livro de Sementes (ADR-0032) ---
+
+/**
+ * O que cada tipo de linha do Livro de Sementes guarda além das colunas comuns, no formato do core.
+ * Instantes vão em texto ISO (o repositório converte para Date).
+ */
+export type StoredSeedDetails =
+  | { readonly kind: 'occurrence'; readonly occurrenceId: string; readonly skill: Skill }
+  | { readonly kind: 'adjustment'; readonly direction: 'credit' | 'debit'; readonly reason: string; readonly by: string }
+  | { readonly kind: 'gift'; readonly reason: string | null; readonly by: string; readonly seenAt: string | null }
+  | { readonly kind: 'exchange'; readonly exchangeRequestId: string; readonly rewardName: string; readonly by: string };
+
+/**
+ * Livro de Sementes: créditos de Ocorrência, Ajustes, Brindes e débitos de troca. O saldo é a soma do livro,
+ * calculada no core. O livro só cresce; o crédito de uma Ocorrência tem id próprio e entra uma vez só.
+ */
+export const seedEntries = pgTable(
+  'seed_entries',
+  {
+    id: text('id').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<SeedEntry['kind']>().notNull(),
+    seeds: integer('seeds').notNull(),
+    at: instant('at').notNull(),
+    details: jsonb('details').$type<StoredSeedDetails>().notNull(),
+  },
+  (table) => [index('seed_entries_child_id_idx').on(table.childId)],
+);
+
 export const schema = {
   users,
   sessions,
@@ -344,6 +379,7 @@ export const schema = {
   choices,
   linkedDevices,
   childCredentials,
+  seedEntries,
 };
 
 /** Tabelas no formato que o adaptador Drizzle do Better Auth recebe. */
