@@ -16,6 +16,7 @@
     "db:generate": "nx run web:db-generate",
     "db:migrate": "nx run web:db-migrate",
     "db:seed": "nx run web:db-seed",
+    "deploy:build": "pnpm db:migrate --outputStyle=static && nx run web:build --outputStyle=static",
     "prepare": "git config core.hooksPath .githooks"
   },
   "private": true,
