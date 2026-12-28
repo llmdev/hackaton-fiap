@@ -1,10 +1,33 @@
 // Schema Drizzle do Rotininha (ADR-0016). As migrações em ./migrations são geradas dele com
 // `pnpm db:generate` e versionadas; nunca edite uma migração já aplicada.
 // Isolamento por família: toda tabela de dados de uma Família tem family_id, e todo repositório filtra por ele.
-import type { ActorRole, ChildAvatarTone, FamilyHistoryAction } from '@rotininha/core';
-import { bigint, boolean, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import type {
+  ActorRole,
+  CalendarDate,
+  ChildAvatarTone,
+  ConfirmationMode,
+  FamilyHistoryAction,
+  OccurrenceEventKind,
+  OccurrenceStatus,
+  Period,
+  Schedule,
+  Skill,
+  TaskRevision,
+  TaskTiming,
+} from '@rotininha/core';
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
-const instant = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
+const instant = (name: string) =>
+  timestamp(name, { withTimezone: true, mode: 'date' });
 
 // --- Autenticação (Better Auth, ADR-0017) ---
 // Tabelas do modelo do Better Auth 1.7 (user, session, account, verification), com nomes no plural e
@@ -154,7 +177,9 @@ export const familyHistory = pgTable(
   'family_history',
   {
     id: text('id').primaryKey(),
-    position: bigint('position', { mode: 'number' }).generatedAlwaysAsIdentity(),
+    position: bigint('position', {
+      mode: 'number',
+    }).generatedAlwaysAsIdentity(),
     familyId: text('family_id')
       .notNull()
       .references(() => families.id, { onDelete: 'cascade' }),
@@ -166,10 +191,118 @@ export const familyHistory = pgTable(
     subjectId: text('subject_id'),
     subjectName: text('subject_name'),
   },
-  (table) => [index('family_history_family_id_position_idx').on(table.familyId, table.position)],
+  (table) => [
+    index('family_history_family_id_position_idx').on(
+      table.familyId,
+      table.position,
+    ),
+  ],
 );
 
-export const schema = { users, sessions, accounts, verifications, families, guardians, children, invites, familyHistory };
+// --- Tarefas (ADR-0029) ---
+// Uniões do core (recorrência, tempo, forma de confirmação) e listas (revisões, histórico) ficam em jsonb,
+// no formato dos tipos do core. As portas de Tarefa não recebem a Família, mas toda tabela tem family_id:
+// os repositórios gravam e conferem por ele, e a Criança é apagada em cascata (CA-002-09).
+
+/** Uma linha do histórico da Ocorrência, com o instante em texto ISO (o repositório converte para Date). */
+export interface StoredOccurrenceEvent {
+  readonly kind: OccurrenceEventKind;
+  readonly at: string;
+  readonly by: { readonly role: ActorRole; readonly id: string } | null;
+  readonly comment?: string;
+}
+
+/** Tarefas: a definição vive nas revisões, para que editar mude só o futuro (CA-001-02). */
+export const tasks = pgTable(
+  'tasks',
+  {
+    id: text('id').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    endsFrom: text('ends_from').$type<CalendarDate>(),
+    revisions: jsonb('revisions').$type<TaskRevision[]>().notNull(),
+    createdAt: instant('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('tasks_child_id_idx').on(table.childId),
+    index('tasks_family_id_idx').on(table.familyId),
+  ],
+);
+
+/** Ocorrências com estado. O id é `taskId@data`, o que impede duas Ocorrências da mesma Tarefa no dia. */
+export const occurrences = pgTable(
+  'occurrences',
+  {
+    id: text('id').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    taskId: text('task_id')
+      .notNull()
+      .references(() => tasks.id, { onDelete: 'cascade' }),
+    date: text('date').$type<CalendarDate>().notNull(),
+    skill: text('skill').$type<Skill>().notNull(),
+    seeds: integer('seeds').notNull(),
+    confirmation: jsonb('confirmation').$type<ConfirmationMode>().notNull(),
+    schedule: jsonb('schedule').$type<Schedule | null>(),
+    timing: jsonb('timing').$type<TaskTiming>().notNull(),
+    status: text('status').$type<OccurrenceStatus>().notNull(),
+    attempt: integer('attempt').notNull(),
+    reviewComment: text('review_comment'),
+    seedsCredited: boolean('seeds_credited').notNull(),
+    history: jsonb('history').$type<StoredOccurrenceEvent[]>().notNull(),
+  },
+  (table) => [
+    index('occurrences_child_id_date_idx').on(table.childId, table.date),
+  ],
+);
+
+/** Escolhas: 2 ou 3 Tarefas oferecidas num dia e período; a criança escolhe uma (CA-001-19). */
+export const choices = pgTable(
+  'choices',
+  {
+    id: text('id').primaryKey(),
+    familyId: text('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    childId: text('child_id')
+      .notNull()
+      .references(() => children.id, { onDelete: 'cascade' }),
+    date: text('date').$type<CalendarDate>().notNull(),
+    period: text('period').$type<Period>().notNull(),
+    taskIds: jsonb('task_ids').$type<string[]>().notNull(),
+    chosenTaskId: text('chosen_task_id'),
+  },
+  (table) => [index('choices_child_id_date_idx').on(table.childId, table.date)],
+);
+
+export const schema = {
+  users,
+  sessions,
+  accounts,
+  verifications,
+  families,
+  guardians,
+  children,
+  invites,
+  familyHistory,
+  tasks,
+  occurrences,
+  choices,
+};
 
 /** Tabelas no formato que o adaptador Drizzle do Better Auth recebe. */
-export const authSchema = { user: users, session: sessions, account: accounts, verification: verifications };
+export const authSchema = {
+  user: users,
+  session: sessions,
+  account: accounts,
+  verification: verifications,
+};
