@@ -1,4 +1,4 @@
-import { COLOR_MODES, CONTRASTS, FONT_SIZE_LEVELS, PALETTES } from '@rotininha/core';
+import { COLOR_MODES, CONTRASTS, DEFAULT_PREFERENCES, FONT_SIZE_LEVELS, PALETTES } from '@rotininha/core';
 import { z } from 'zod';
 
 // Preferências de acessibilidade por Criança (ADR-0022, spec 002). Quem pode mudar o quê (CA-002-12)
@@ -23,6 +23,9 @@ export const accessibilityPreferencesSchema = z.object({
 });
 
 export type AccessibilityPreferencesDto = z.infer<typeof accessibilityPreferencesSchema>;
+
+/** As do padrão do core, para o app usar antes de a API responder (e quando não há Criança na sessão). */
+export const defaultPreferences: AccessibilityPreferencesDto = DEFAULT_PREFERENCES;
 
 /**
  * GET e PATCH de preferências. `signInWithoutPattern` ("Entrar sem desenho") só vem para o Responsável:
