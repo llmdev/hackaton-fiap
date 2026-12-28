@@ -1,15 +1,12 @@
 import {
-  deviceChildrenResponseSchema,
   healthResponseSchema,
-  linkDeviceResponseSchema,
   meResponseSchema,
   problemSchema,
-  type DeviceChildrenResponse,
   type HealthResponse,
-  type LinkDeviceResponse,
   type MeResponse,
   type Problem,
 } from '@rotininha/contracts';
+import { accessApi } from './access-api.ts';
 
 export interface ApiClientOptions {
   /** URL base da API em apps/web, ex.: https://rotininha.app */
@@ -38,6 +35,14 @@ export class ApiError extends Error {
   }
 }
 
+/** Transporte comum dos módulos por contexto: URL base, cabeçalhos do pedido e erros em ApiError. */
+export interface ApiHttp {
+  /** Faz o pedido; resposta fora de 2xx vira ApiError. `body` vai como JSON. */
+  request(method: string, path: string, body?: unknown): Promise<Response>;
+  /** GET que devolve o JSON cru; quem chama valida com o schema do contracts. */
+  getJson(path: string): Promise<unknown>;
+}
+
 export function createApiClient({ baseUrl, fetch: doFetch = fetch, headers }: ApiClientOptions) {
   const url = (path: string) => `${baseUrl.replace(/\/$/, '')}${path}`;
 
@@ -52,36 +57,18 @@ export function createApiClient({ baseUrl, fetch: doFetch = fetch, headers }: Ap
     return response;
   }
 
-  const getJson = async (path: string): Promise<unknown> => (await request('GET', path)).json();
+  const http: ApiHttp = { request, getJson: async (path) => (await request('GET', path)).json() };
 
+  // Um módulo por contexto, cada um em arquivo próprio e numa linha própria aqui (menos conflito entre issues).
   return {
     async health(): Promise<HealthResponse> {
-      return healthResponseSchema.parse(await getJson('/api/health'));
+      return healthResponseSchema.parse(await http.getJson('/api/health'));
     },
     /** Quem é a pessoa da sessão: Responsável ou Criança. */
     async me(): Promise<MeResponse> {
-      return meResponseSchema.parse(await getJson('/api/me'));
+      return meResponseSchema.parse(await http.getJson('/api/me'));
     },
-    /** Vincula o aparelho à Família do Responsável logado. Guarde o token: ele só vem agora. */
-    async linkDevice(): Promise<LinkDeviceResponse> {
-      return linkDeviceResponseSchema.parse(await (await request('POST', '/api/aparelhos')).json());
-    },
-    async unlinkDevice(): Promise<void> {
-      await request('DELETE', '/api/aparelhos');
-    },
-    /** Crianças da Família do aparelho vinculado (exige o cabeçalho do token do aparelho). */
-    async deviceChildren(): Promise<DeviceChildrenResponse> {
-      return deviceChildrenResponseSchema.parse(await getJson('/api/aparelho/criancas'));
-    },
-    async setChildPattern(childId: string, pattern: readonly number[]): Promise<void> {
-      await request('PUT', `/api/criancas/${encodeURIComponent(childId)}/padrao`, { pattern });
-    },
-    async unlockChildPattern(childId: string): Promise<void> {
-      await request('POST', `/api/criancas/${encodeURIComponent(childId)}/padrao/destravar`);
-    },
-    async setSignInWithoutPattern(childId: string, enabled: boolean): Promise<void> {
-      await request('PUT', `/api/criancas/${encodeURIComponent(childId)}/entrar-sem-desenho`, { enabled });
-    },
+    ...accessApi(http),
   };
 }
 

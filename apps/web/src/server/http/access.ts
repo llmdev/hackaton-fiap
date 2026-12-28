@@ -7,9 +7,8 @@ import {
   setPatternSchema,
   setSignInWithoutPatternSchema,
 } from '@rotininha/contracts';
-import { DomainError, type Actor } from '@rotininha/core';
 import type { Server } from '../composition.ts';
-import { problemResponse, unauthenticated } from './problem.ts';
+import { NO_STORE, parseBody, withActor, withDomainErrors } from './route-kit.ts';
 
 type AccessServer = Pick<Server, 'access'> & { accounts: Pick<Server['accounts'], 'findSessionActor'> };
 
@@ -69,52 +68,6 @@ export async function setSignInWithoutPatternResponse(server: AccessServer, requ
   });
 }
 
-const NO_STORE = { 'cache-control': 'no-store' };
-
 function deviceToken(request: Request): string {
   return request.headers.get(DEVICE_TOKEN_HEADER) ?? '';
-}
-
-async function withActor(server: AccessServer, request: Request, handle: (actor: Actor) => Promise<Response>): Promise<Response> {
-  const actor = await server.accounts.findSessionActor(request.headers);
-  if (!actor) return unauthenticated();
-  return withDomainErrors(() => handle(actor));
-}
-
-/** Regras do core viram problem+json com o código estável e o texto do próprio core (ADR-0021). */
-async function withDomainErrors(handle: () => Promise<Response>): Promise<Response> {
-  try {
-    return await handle();
-  } catch (error) {
-    if (error instanceof DomainError) {
-      const status = statusOf(error.code);
-      return problemResponse({ status, title: TITLES[status] ?? 'Não deu certo', detail: error.message, code: error.code });
-    }
-    throw error;
-  }
-}
-
-function statusOf(code: string): number {
-  if (code === 'child.not-in-family') return 404;
-  if (code.startsWith('access.') || code === 'device.not-linked') return 403;
-  return 422;
-}
-
-const TITLES: Record<number, string> = { 403: 'Sem permissão', 404: 'Não encontrado', 422: 'Pedido recusado' };
-
-/** O que este arquivo usa de um schema do contracts, sem depender do Zod aqui. */
-interface BodySchema<T> {
-  safeParse(value: unknown): { success: true; data: T } | { success: false; error: { issues: readonly { message: string }[] } };
-}
-
-async function parseBody<T>(request: Request, schema: BodySchema<T>): Promise<T | Response> {
-  const json: unknown = await request.json().catch(() => null);
-  const parsed = schema.safeParse(json);
-  if (parsed.success) return parsed.data;
-  return problemResponse({
-    status: 422,
-    title: 'Pedido recusado',
-    detail: parsed.error.issues[0]?.message ?? 'Confira os dados enviados.',
-    code: 'request.invalid',
-  });
 }

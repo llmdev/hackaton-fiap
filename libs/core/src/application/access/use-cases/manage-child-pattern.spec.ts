@@ -1,7 +1,13 @@
 import { accessScenario } from '../../../adapters/in-memory/access-scenario.ts';
 import { linkDeviceUseCase } from './link-device.ts';
 import { listDeviceChildrenUseCase } from './list-device-children.ts';
+import type { ChildCredential } from '../../../domain/access/entities/child-credential.ts';
 import { setChildPatternUseCase, setSignInWithoutPatternUseCase, unlockChildPatternUseCase } from './manage-child-pattern.ts';
+
+function present(credential: ChildCredential | null): ChildCredential {
+  if (!credential) throw new Error('credencial não gravada');
+  return credential;
+}
 
 describe('Padrão de desenho e "Entrar sem desenho" da Criança', () => {
   it('o Responsável cadastra o padrão; só o hash fica guardado', async () => {
@@ -24,7 +30,7 @@ describe('Padrão de desenho e "Entrar sem desenho" da Criança', () => {
     await setChildPatternUseCase(deps, ana, 'lia', [0, 1, 2, 5]);
     await setSignInWithoutPatternUseCase(deps, ana, 'lia', true);
     const before = await credentials.find('silva', 'lia');
-    await credentials.save({ ...before!, failedAttempts: 0, lockedUntil: new Date('2027-01-10T12:05:00.000Z') });
+    await credentials.save({ ...present(before), failedAttempts: 0, lockedUntil: new Date('2027-01-10T12:05:00.000Z') });
 
     await setChildPatternUseCase(deps, ana, 'lia', [8, 7, 6, 3]);
 
@@ -37,7 +43,7 @@ describe('Padrão de desenho e "Entrar sem desenho" da Criança', () => {
     const { deps, credentials, ana } = await accessScenario();
     await setChildPatternUseCase(deps, ana, 'lia', [0, 1, 2, 5]);
     const credential = await credentials.find('silva', 'lia');
-    await credentials.save({ ...credential!, failedAttempts: 3, lockedUntil: new Date('2027-01-10T12:05:00.000Z') });
+    await credentials.save({ ...present(credential), failedAttempts: 3, lockedUntil: new Date('2027-01-10T12:05:00.000Z') });
 
     await unlockChildPatternUseCase(deps, ana, 'lia');
 
@@ -76,7 +82,7 @@ describe('Crianças do aparelho vinculado', () => {
     await setSignInWithoutPatternUseCase(deps, ana, 'theo', true);
     const lia = await credentials.find('silva', 'lia');
     const lockedUntil = new Date('2027-01-10T12:05:00.000Z');
-    await credentials.save({ ...lia!, lockedUntil });
+    await credentials.save({ ...present(lia), lockedUntil });
 
     expect(await listDeviceChildrenUseCase(deps, token)).toEqual([
       { id: 'lia', nickname: 'Lia', avatarTone: 'tarde', hasPhoto: false, hasPattern: true, lockedUntil, signInWithoutPattern: false },

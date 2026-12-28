@@ -4,7 +4,7 @@
 - **Data:** 2026-12-28
 - **Decisores:** agente (issue #17), aguardando revisão humana
 
-> Numeração provisória: o ADR-0028 foi reservado para a persistência de Tarefas (#16). Quando o #16 entrar na `main`, este ADR vira **0029** no rebase, como a migração `0003_child_access` vira `0004`.
+> Numeração: o número é o próximo livre na `main` na hora do merge (o sensor `adr-sequencia` não aceita buracos). Se outro ADR entrar antes, este é renumerado no rebase, junto com a migração `0003_child_access`.
 
 ## Contexto
 

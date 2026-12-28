@@ -101,7 +101,7 @@ apps/
                        (lib/form-state: estado dos formulários; ui/account-form.module.css)
     src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores;
                        app-server.ts (servidor dentro do Next), session.ts (guardas de sessão: requireGuardian…),
-                       account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs)
+                       account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs; route-kit.ts: withActor, withDomainErrors, parseBody, statusOf)
     src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
                        auth/ (Better Auth, plugin do login da Criança e entrega do link de senha), family/, child/ e task/ (repositórios Drizzle;
                        Tarefas, Ocorrências e Escolhas em jsonb no formato do core, ADR-0029),
@@ -128,7 +128,8 @@ libs/
     src/application/   ports/ comuns; <contexto>/ports e <contexto>/use-cases
     src/adapters/      in-memory/: portas em memória para testes (adaptadores reais ficam no apps/web)
   contracts/           schemas Zod de request/response (adaptador HTTP)
-  api-client/          cliente HTTP tipado (adaptador do mobile): erros problem+json em ApiError, cabeçalhos por pedido
+  api-client/          cliente HTTP tipado (adaptador do mobile): erros problem+json em ApiError, cabeçalhos por pedido;
+                       um módulo por contexto (access-api.ts) montado sobre o transporte comum `http`
 docs/                  conhecimento do projeto (este diretório)
 scripts/harness/       sensores computacionais próprios e ponte com os hooks
 .githooks/             pre-commit (ativado por `pnpm install` via script `prepare`)
