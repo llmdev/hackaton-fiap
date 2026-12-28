@@ -21,7 +21,15 @@ export interface PatternGridProps {
   message?: string;
   /** Nome da grade para o leitor de tela. */
   accessibilityLabel?: string;
+  /**
+   * Dica para o leitor de tela. Desenhar com o leitor ligado é difícil, então a dica aponta o caminho
+   * acessível: o Responsável liga "Entrar sem desenho" (ADR-0028).
+   */
+  accessibilityHint?: string;
 }
+
+export const PATTERN_GRID_HINT =
+  'Arraste o dedo ligando pelo menos 4 pontos. Se usa leitor de tela, peça a um responsável para ligar Entrar sem desenho.';
 
 const DOT_RATIO = 0.22;
 
@@ -38,6 +46,7 @@ export function PatternGrid({
   status = 'idle',
   message,
   accessibilityLabel = 'Grade para desenhar o caminho',
+  accessibilityHint = PATTERN_GRID_HINT,
 }: PatternGridProps) {
   const styles = useThemedStyles(createStyles);
   const [points, setPoints] = useState<number[]>([]);
@@ -73,6 +82,7 @@ export function PatternGrid({
         testID="pattern-grid"
         accessible
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
         accessibilityState={{ disabled: locked }}
         style={[styles.grid, { width: size, height: size }, locked && styles.locked]}
         onStartShouldSetResponder={() => !locked}

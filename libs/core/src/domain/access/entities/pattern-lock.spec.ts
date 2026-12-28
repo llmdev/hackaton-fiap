@@ -1,4 +1,12 @@
-import { LOCK_MINUTES, MAX_FAILED_ATTEMPTS, UNLOCKED, isPatternLocked, lockAfterFailure } from './pattern-lock.ts';
+import {
+  LOCK_MINUTES,
+  MAX_FAILED_ATTEMPTS,
+  UNLOCKED,
+  canVerifyAttempt,
+  failurePausesLogin,
+  isPatternLocked,
+  lockEnd,
+} from './pattern-lock.ts';
 
 const now = new Date('2027-01-10T12:00:00.000Z');
 const minutes = (n: number) => new Date(now.getTime() + n * 60 * 1000);
@@ -9,20 +17,21 @@ describe('pausa do login por padrão', () => {
     expect(LOCK_MINUTES).toBe(5);
   });
 
-  it('até o 4º erro só conta, sem pausar', () => {
-    for (let attempts = 1; attempts < MAX_FAILED_ATTEMPTS; attempts++) {
-      expect(lockAfterFailure(attempts, now)).toEqual({ failedAttempts: attempts, lockedUntil: null, justLocked: false });
-    }
+  it('só as 5 primeiras tentativas reservadas chegam a ser verificadas', () => {
+    for (let attempt = 1; attempt <= MAX_FAILED_ATTEMPTS; attempt++) expect(canVerifyAttempt(attempt)).toBe(true);
+    expect(canVerifyAttempt(6)).toBe(false);
+    expect(canVerifyAttempt(20)).toBe(false);
   });
 
-  it('o 5º erro pausa por 5 minutos, zera o contador e avisa uma vez', () => {
-    expect(lockAfterFailure(5, now)).toEqual({ failedAttempts: 0, lockedUntil: minutes(5), justLocked: true });
-    // Dois erros simultâneos podem passar do limite: pausa igual, sem segundo alerta.
-    expect(lockAfterFailure(6, now)).toMatchObject({ lockedUntil: minutes(5), justLocked: false });
+  it('até o 4º erro só conta; do 5º em diante, pausa', () => {
+    for (let attempt = 1; attempt < MAX_FAILED_ATTEMPTS; attempt++) expect(failurePausesLogin(attempt)).toBe(false);
+    expect(failurePausesLogin(5)).toBe(true);
+    expect(failurePausesLogin(6)).toBe(true);
   });
 
-  it('a pausa vale até o horário marcado e acaba sozinha', () => {
-    const lock = { failedAttempts: 0, lockedUntil: minutes(5) };
+  it('a pausa dura 5 minutos, vale até o horário marcado e acaba sozinha', () => {
+    expect(lockEnd(now)).toEqual(minutes(5));
+    const lock = { failedAttempts: 0, lockedUntil: lockEnd(now) };
     expect(isPatternLocked(lock, now)).toBe(true);
     expect(isPatternLocked(lock, minutes(4.9))).toBe(true);
     expect(isPatternLocked(lock, minutes(5))).toBe(false);

@@ -42,6 +42,7 @@ import {
   type IdGenerator,
   type InviteCodeGenerator,
   type OfferFamilyChoiceCommand,
+  type PatternHasher,
   type PatternLockAlerts,
   type TaskChanges,
   type UpdateChildCommand,
@@ -77,6 +78,8 @@ export interface SystemPorts {
   readonly deviceTokens: DeviceTokenGenerator;
   /** Alerta de login por padrão pausado; até a central de Alertas (#26), vai para o log. */
   readonly patternLockAlerts: PatternLockAlerts;
+  /** Hash do Padrão de desenho (scrypt); os testes de integração o embrulham para contar verificações. */
+  readonly patternHasher: PatternHasher;
 }
 
 export function createServer(db: Database, system: Partial<SystemPorts> = {}, authConfig: Partial<AuthConfig> = {}) {
@@ -94,7 +97,7 @@ export function createServer(db: Database, system: Partial<SystemPorts> = {}, au
     occurrences: new DrizzleOccurrenceRepository(db),
     devices: new DrizzleDeviceRepository(db),
     credentials: new DrizzleChildCredentialRepository(db),
-    hasher: scryptPatternHasher,
+    hasher: system.patternHasher ?? scryptPatternHasher,
     deviceTokens: system.deviceTokens ?? randomDeviceTokens,
     patternLockAlerts: system.patternLockAlerts ?? logPatternLockAlerts,
   };

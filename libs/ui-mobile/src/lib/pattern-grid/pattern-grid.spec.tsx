@@ -43,6 +43,8 @@ describe('PatternGrid', () => {
     await renderWithTheme(<PatternGrid size={SIZE} onComplete={() => undefined} message="Desenhe o seu caminho" />);
 
     expect(screen.getByLabelText('Grade para desenhar o caminho')).toBeTruthy();
+    // Leitor de tela: a dica aponta para "Entrar sem desenho" (ADR-0028).
+    expect(screen.getByLabelText('Grade para desenhar o caminho').props.accessibilityHint).toMatch(/Entrar sem desenho/);
     expect(screen.getByText('Desenhe o seu caminho')).toBeTruthy();
   });
 

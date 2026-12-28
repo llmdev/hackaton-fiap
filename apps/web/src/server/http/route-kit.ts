@@ -35,6 +35,8 @@ export async function withDomainErrors(handle: () => Promise<Response>): Promise
 /**
  * Status HTTP de um código de erro do core: `*.not-found` e `child.not-in-family` → 404 (não revela o que é
  * de outra Família); `access.*` e `device.not-linked` → 403; `request.invalid` e o resto → 422.
+ * Mantenha em sintonia com `STATUS_BY_CODE` em infrastructure/auth/child-sign-in-plugin.ts, que faz o
+ * mesmo para os endpoints de login da Criança no Better Auth.
  */
 export function statusOf(code: string): number {
   if (code.endsWith('.not-found') || code === 'child.not-in-family') return 404;

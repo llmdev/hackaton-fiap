@@ -6,6 +6,7 @@ import type { PatternLockAlert, PatternLockAlerts } from '../../application/acce
 import type { ChildCredential } from '../../domain/access/entities/child-credential.ts';
 import { serializeDrawnPattern, type DrawnPattern } from '../../domain/access/entities/drawn-pattern.ts';
 import type { LinkedDevice } from '../../domain/access/entities/linked-device.ts';
+import { isPatternLocked } from '../../domain/access/entities/pattern-lock.ts';
 
 /** Aparelhos em memória, indexados pelo "hash" do token, como o adaptador do banco. */
 export class InMemoryDeviceRepository implements DeviceRepository {
@@ -36,8 +37,7 @@ export class InMemoryChildCredentialRepository implements ChildCredentialReposit
   constructor(private readonly childFamilies: (childId: string) => Promise<string | null> = async () => null) {}
 
   async find(familyId: string, childId: string): Promise<ChildCredential | null> {
-    const credential = this.credentials.get(childId);
-    return credential && credential.familyId === familyId ? credential : null;
+    return this.current(familyId, childId);
   }
 
   async listByFamily(familyId: string): Promise<ChildCredential[]> {
@@ -50,12 +50,32 @@ export class InMemoryChildCredentialRepository implements ChildCredentialReposit
     this.credentials.set(credential.childId, credential);
   }
 
-  async incrementFailedAttempts(familyId: string, childId: string): Promise<number> {
-    const credential = await this.find(familyId, childId);
-    if (!credential) throw new Error(`Credencial de ${childId} não encontrada.`);
+  // Ler e gravar sem `await` no meio deixa cada método atômico, como o UPDATE condicional do Postgres.
+  async reserveAttempt(familyId: string, childId: string, now: Date): Promise<number | null> {
+    const credential = this.current(familyId, childId);
+    if (!credential || isPatternLocked(credential, now)) return null;
     const failedAttempts = credential.failedAttempts + 1;
     this.credentials.set(childId, { ...credential, failedAttempts });
     return failedAttempts;
+  }
+
+  async clearAttempts(familyId: string, childId: string, attempt: number, now: Date): Promise<void> {
+    const credential = this.current(familyId, childId);
+    if (!credential || credential.failedAttempts !== attempt || isPatternLocked(credential, now)) return;
+    this.credentials.set(childId, { ...credential, failedAttempts: 0, lockedUntil: null });
+  }
+
+  async pauseIfUnpaused(familyId: string, childId: string, lockedUntil: Date, now: Date): Promise<{ lockedUntil: Date; paused: boolean }> {
+    const credential = this.current(familyId, childId);
+    if (!credential) throw new Error(`Credencial de ${childId} não encontrada.`);
+    if (credential.lockedUntil && isPatternLocked(credential, now)) return { lockedUntil: credential.lockedUntil, paused: false };
+    this.credentials.set(childId, { ...credential, failedAttempts: 0, lockedUntil });
+    return { lockedUntil, paused: true };
+  }
+
+  private current(familyId: string, childId: string): ChildCredential | null {
+    const credential = this.credentials.get(childId);
+    return credential && credential.familyId === familyId ? credential : null;
   }
 
   async findFamilyOfChild(childId: string): Promise<string | null> {

@@ -8,6 +8,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createServer } from './composition.ts';
 import { toProfileMeResponse } from './http/me.ts';
 import { childCredentials, linkedDevices, sessions, users } from './infrastructure/db/schema.ts';
+import { scryptPatternHasher } from './infrastructure/access/pattern-hasher.ts';
 import { resetDatabase } from './infrastructure/db/seed.ts';
 import { LocalFileStorage } from './infrastructure/storage/local-file-storage.ts';
 import { RecordingPatternLockAlertsForTests } from './testing/recording-pattern-lock-alerts.ts';
@@ -24,10 +25,27 @@ const guardian = (id: string, familyId: string): Actor => ({ role: 'responsavel'
 async function setup() {
   const clock = manualClock('2027-01-04T12:00:00.000Z');
   const alerts = new RecordingPatternLockAlertsForTests();
+  const resetLinks: string[] = [];
+  // Conta quantos desenhos chegam a ser verificados (o scrypt é o caminho caro que o limite protege).
+  const verifications = { count: 0 };
+  const patternHasher = {
+    hash: scryptPatternHasher.hash,
+    verify: async (...args: Parameters<typeof scryptPatternHasher.verify>) => {
+      verifications.count += 1;
+      return scryptPatternHasher.verify(...args);
+    },
+  };
   const server = createServer(
     db,
-    { clock, ids: sequentialIds(), codes: queuedCodes('AAA234'), files: new LocalFileStorage(join(tmpdir(), 'rotininha-child-sign-in')), patternLockAlerts: alerts },
-    { baseURL: BASE_URL, secret: 'segredo-dos-testes-de-integracao-0123456789', mailer: { send: async () => undefined } },
+    {
+      clock,
+      ids: sequentialIds(),
+      codes: queuedCodes('AAA234'),
+      files: new LocalFileStorage(join(tmpdir(), 'rotininha-child-sign-in')),
+      patternLockAlerts: alerts,
+      patternHasher,
+    },
+    { baseURL: BASE_URL, secret: 'segredo-dos-testes-de-integracao-0123456789', mailer: { send: async (message) => void resetLinks.push(message.to) } },
   );
   const anaAccount = await server.accounts.signUp({ name: 'Ana', email: 'ana@teste.rotininha', password: 'senha-da-ana' }, new Headers());
   const carlaAccount = await server.accounts.signUp({ name: 'Carla', email: 'carla@teste.rotininha', password: 'senha-da-carla' }, new Headers());
@@ -40,7 +58,7 @@ async function setup() {
   await server.access.setPattern(ana, lia.id, liaPattern);
   await server.access.setPattern(carla, davi.id, liaPattern);
   const { token } = await server.access.linkDevice(ana);
-  return { server, clock, alerts, ana, carla, lia, davi, token };
+  return { server, clock, alerts, verifications, resetLinks, ana, carla, lia, davi, token };
 }
 
 type Server = Awaited<ReturnType<typeof setup>>['server'];
@@ -137,6 +155,30 @@ describe('login da Criança pelo Padrão de desenho', () => {
     expect(alerts.sent).toHaveLength(1);
   });
 
+  it('rajada simultânea: 19 erros e 1 acerto verificam no máximo 5 desenhos, e o certo é recusado na pausa', async () => {
+    const { server, alerts, verifications, lia, token } = await setup();
+
+    const responses = await Promise.all([
+      ...Array.from({ length: 19 }, () => signInWithPattern(server, token, lia.id, wrong)),
+      signInWithPattern(server, token, lia.id, liaPattern),
+    ]);
+    const statuses = responses.map((response) => response.status);
+
+    expect(verifications.count).toBeLessThanOrEqual(5);
+    // Desenho errado verificado responde 401; o resto foi recusado pela pausa (429) sem verificar.
+    expect(statuses.filter((status) => status === 401).length).toBeLessThanOrEqual(4);
+    expect(statuses.filter((status) => status === 429).length).toBeGreaterThanOrEqual(15);
+    expect(alerts.sent).toHaveLength(1);
+    const [credential] = await db.select().from(childCredentials).where(eq(childCredentials.childId, lia.id));
+    expect(credential?.lockedUntil).toEqual(new Date('2027-01-04T12:05:00.000Z'));
+
+    // Durante a pausa, o desenho certo não entra e não chega a ser verificado.
+    const before = verifications.count;
+    const during = await signInWithPattern(server, token, lia.id, liaPattern);
+    expect(during.status).toBe(429);
+    expect(verifications.count).toBe(before);
+  });
+
   it('o Responsável destrava na hora', async () => {
     const { server, ana, lia, token } = await setup();
     for (let i = 0; i < 5; i++) await signInWithPattern(server, token, lia.id, wrong);
@@ -200,5 +242,29 @@ describe('"Entrar sem desenho"', () => {
 
     const anonymous = await callAuth(server, '/sign-in/child', { childId: lia.id }, { 'x-rotininha-device': token });
     expect(anonymous.status).toBe(401);
+  });
+});
+
+describe('e-mail sintético da Criança', () => {
+  it('ninguém cria conta com ele, e a Criança continua entrando', async () => {
+    const { server, lia, token } = await setup();
+    const taken = await callAuth(server, '/sign-up/email', { name: 'Intrusa', email: `${lia.id}@crianca.rotininha.invalid`, password: 'senha-qualquer-123' });
+    expect(taken.status).toBe(400);
+    expect(await taken.json()).toMatchObject({ code: 'RESERVED_EMAIL' });
+    await expect(
+      server.accounts.signUp({ name: 'Intrusa', email: `outra@CRIANCA.rotininha.invalid`, password: 'senha-qualquer-123' }, new Headers()),
+    ).rejects.toMatchObject({ code: 'auth.email-reserved' });
+
+    expect((await signInWithPattern(server, token, lia.id, liaPattern)).status).toBe(200);
+  });
+
+  it('não recebe link de troca de senha', async () => {
+    const { server, resetLinks, lia, token } = await setup();
+    expect((await signInWithPattern(server, token, lia.id, liaPattern)).status).toBe(200);
+
+    const reset = await callAuth(server, '/request-password-reset', { email: `${lia.id}@crianca.rotininha.invalid`, redirectTo: `${BASE_URL}/trocar-senha` });
+    expect(reset.status).toBe(400);
+    expect(await reset.json()).toMatchObject({ code: 'RESERVED_EMAIL' });
+    expect(resetLinks).toHaveLength(0);
   });
 });

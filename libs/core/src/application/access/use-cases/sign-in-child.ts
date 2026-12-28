@@ -1,6 +1,6 @@
 import type { Actor } from '../../../domain/access/entities/actor.ts';
 import { validateDrawnPattern, type DrawnPattern } from '../../../domain/access/entities/drawn-pattern.ts';
-import { UNLOCKED, isPatternLocked, lockAfterFailure } from '../../../domain/access/entities/pattern-lock.ts';
+import { canVerifyAttempt, failurePausesLogin, lockEnd } from '../../../domain/access/entities/pattern-lock.ts';
 import { assertGuardianOfFamily } from '../../../domain/access/rules/permissions.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
 import type { AccessDeps } from './access-deps.ts';
@@ -29,6 +29,9 @@ export class PatternLockedError extends DomainError {
  * Login da Criança pelo Padrão de desenho (ADR-0017, regras 4 a 6). Só num Aparelho vinculado, só para
  * Criança da Família do aparelho. Errar 5 vezes seguidas pausa o login por 5 minutos e avisa os
  * Responsáveis; acertar zera os erros. Devolve o Actor da Criança, que o adaptador converte em sessão.
+ *
+ * Contra rajadas de pedidos ao mesmo tempo (ADR-0028), a tentativa é reservada de forma atômica ANTES de
+ * verificar o desenho: só as 5 primeiras reservas são verificadas, e durante a pausa nenhuma é.
  */
 export async function signInWithPatternUseCase(deps: AccessDeps, command: PatternSignInCommand): Promise<Actor> {
   const device = await findLinkedDevice(deps, command.deviceToken);
@@ -38,23 +41,24 @@ export async function signInWithPatternUseCase(deps: AccessDeps, command: Patter
     throw new DomainError('pattern.not-set', 'Ainda não há desenho para você. Peça a um responsável para criar o seu.');
   }
   const now = deps.clock.now();
-  if (isPatternLocked(credential, now) && credential.lockedUntil) throw new PatternLockedError(credential.lockedUntil);
-
-  const pattern = parsePattern(command.pattern);
-  if (pattern && (await deps.hasher.verify(pattern, credential.patternHash))) {
-    if (credential.failedAttempts > 0 || credential.lockedUntil) await deps.credentials.save({ ...credential, ...UNLOCKED });
-    return { role: 'crianca', id: child.id, familyId: device.familyId };
-  }
-
-  const failures = await deps.credentials.incrementFailedAttempts(device.familyId, child.id);
-  const lock = lockAfterFailure(failures, now);
-  if (lock.lockedUntil) {
-    await deps.credentials.save({ ...credential, failedAttempts: lock.failedAttempts, lockedUntil: lock.lockedUntil });
-    if (lock.justLocked) {
+  const pause = async (): Promise<never> => {
+    const lock = await deps.credentials.pauseIfUnpaused(device.familyId, child.id, lockEnd(now), now);
+    if (lock.paused) {
       await deps.patternLockAlerts.send({ familyId: device.familyId, childId: child.id, childNickname: child.nickname, lockedUntil: lock.lockedUntil });
     }
     throw new PatternLockedError(lock.lockedUntil);
+  };
+
+  const attempt = await deps.credentials.reserveAttempt(device.familyId, child.id, now);
+  if (attempt === null) return pause(); // já pausado: devolve a pausa vigente, sem novo alerta
+  if (!canVerifyAttempt(attempt)) return pause();
+
+  const pattern = parsePattern(command.pattern);
+  if (pattern && (await deps.hasher.verify(pattern, credential.patternHash))) {
+    await deps.credentials.clearAttempts(device.familyId, child.id, attempt, now);
+    return { role: 'crianca', id: child.id, familyId: device.familyId };
   }
+  if (failurePausesLogin(attempt)) return pause();
   throw new DomainError('pattern.wrong', 'Esse desenho não é o seu. Tente de novo com calma.');
 }
 

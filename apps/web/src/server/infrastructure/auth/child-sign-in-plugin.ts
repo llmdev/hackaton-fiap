@@ -19,7 +19,11 @@ export interface ChildSignInHandlers {
 
 type ApiStatus = ConstructorParameters<typeof APIError>[0];
 
-/** Como cada erro de regra chega ao app. O código estável vai no corpo; o texto é o do core. */
+/**
+ * Como cada erro de regra chega ao app. O código estável vai no corpo; o texto é o do core.
+ * Mantenha em sintonia com `statusOf` em http/route-kit.ts, que faz o mesmo para os Route Handlers
+ * (lá não há 401/409/429 do login, que só existem aqui).
+ */
 const STATUS_BY_CODE: Record<string, ApiStatus> = {
   'device.not-linked': 'FORBIDDEN',
   'child.not-in-family': 'NOT_FOUND',

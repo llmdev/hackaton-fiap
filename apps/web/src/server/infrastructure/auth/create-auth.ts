@@ -10,6 +10,7 @@ import type { Database } from '../db/client.ts';
 import { authSchema } from '../db/schema.ts';
 import { childSignInPlugin, type ChildSignInHandlers } from './child-sign-in-plugin.ts';
 import type { PasswordResetMailer } from './password-reset-mailer.ts';
+import { rejectReservedEmail } from './reserved-email.ts';
 
 /** O link de troca de senha vale 1 hora (protótipo WebLogin). */
 export const PASSWORD_RESET_TTL_SECONDS = 60 * 60;
@@ -33,6 +34,8 @@ export function createAuth(db: Database, config: AuthConfig, childSignIn: ChildS
     secret: config.secret,
     database: drizzleAdapter(db, { provider: 'pg', schema: authSchema }),
     trustedOrigins: [MOBILE_APP_ORIGIN],
+    // O e-mail sintético da Criança não serve para cadastro, troca de e-mail nem link de senha (ADR-0028).
+    hooks: { before: rejectReservedEmail },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: PASSWORD_MIN_LENGTH,

@@ -134,6 +134,8 @@ const AUTH_MESSAGES: Record<string, { code: string; message: string }> = {
   INVALID_TOKEN: { code: 'auth.invalid-token', message: 'Este link de troca de senha expirou ou já foi usado. Peça um novo.' },
   PASSWORD_TOO_SHORT: { code: 'auth.password-too-short', message: 'A senha precisa de pelo menos 8 caracteres.' },
   PASSWORD_TOO_LONG: { code: 'auth.password-too-long', message: 'A senha pode ter até 128 caracteres.' },
+  // Domínio sintético da Criança, recusado em infrastructure/auth/reserved-email.ts (ADR-0028).
+  RESERVED_EMAIL: { code: 'auth.email-reserved', message: 'Este e-mail é reservado. Use o seu próprio e-mail.' },
 };
 
 /** Traduz os erros do Better Auth para AccountError; o resto segue adiante. */

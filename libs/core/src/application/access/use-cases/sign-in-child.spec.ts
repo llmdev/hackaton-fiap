@@ -78,6 +78,23 @@ describe('login da Criança pelo Padrão de desenho', () => {
     await expect(attempt(liaPattern)).resolves.toMatchObject({ role: 'crianca', id: 'lia' });
   });
 
+  it('uma rajada simultânea verifica no máximo 5 desenhos e o certo não fura a pausa', async () => {
+    const { deps, patternLockAlerts, token } = await linkedFamily();
+    let verified = 0;
+    const counting = { ...deps, hasher: { ...deps.hasher, verify: async (...args: Parameters<typeof deps.hasher.verify>) => {
+      verified += 1;
+      return deps.hasher.verify(...args);
+    } } };
+    const attempt = (pattern: number[]) => signInWithPatternUseCase(counting, { deviceToken: token, childId: 'lia', pattern });
+
+    const results = await Promise.allSettled([...Array.from({ length: 19 }, () => attempt(wrong)), attempt(liaPattern)]);
+
+    expect(verified).toBeLessThanOrEqual(5);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(0);
+    expect(patternLockAlerts.sent).toHaveLength(1);
+    await expect(attempt(liaPattern)).rejects.toMatchObject({ code: 'pattern.locked' });
+  });
+
   it('acertar zera os erros: a contagem é de erros seguidos', async () => {
     const { deps, credentials, token } = await linkedFamily();
     const attempt = (pattern: number[]) => signInWithPatternUseCase(deps, { deviceToken: token, childId: 'lia', pattern });
