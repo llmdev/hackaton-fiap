@@ -1,11 +1,13 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeTheme } from '@rotininha/design-tokens';
-import { strokeWidth, useThemedStyles } from '@rotininha/ui-mobile';
+import { useRouter } from 'expo-router';
+import { Button, strokeWidth, useThemedStyles } from '@rotininha/ui-mobile';
 import { AppHeader } from '../../../widgets/app-header/index.ts';
 
-/** Tela inicial de exemplo: mostra o cabeçalho padrão. As tarefas do dia entram com a feature do Meu dia. */
+/** "Meu dia" da Criança (placeholder): as tarefas do dia entram com a feature do Meu dia (#18). */
 export function HomePage() {
   const styles = useThemedStyles(createStyles);
+  const router = useRouter();
 
   return (
     <View style={styles.page}>
@@ -17,6 +19,10 @@ export function HomePage() {
         <View style={styles.empty}>
           <Text style={styles.emptyText}>Suas tarefas de hoje vão aparecer aqui.</Text>
         </View>
+        {/* Trocar de criança ou abrir a área do Responsável passa sempre pelo login dele (ADR-0017). */}
+        <Button variant="quiet" size="sm" onPress={() => router.push('/responsavel/entrar')}>
+          Sou responsável
+        </Button>
       </ScrollView>
     </View>
   );

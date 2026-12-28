@@ -72,7 +72,7 @@ Conta do Responsável no mobile: só entrar, com e-mail e senha. Criar conta, ac
 - [ ] **CA-002-11** **Dado** preferências salvas para uma Criança, **quando** ela entra em outro Aparelho vinculado, **então** as mesmas preferências são aplicadas.
 - [ ] **CA-002-12** **Dado** uma sessão de Criança, **quando** ela tenta mudar o tamanho da fonte, **então** a ação é recusada; **quando** muda a paleta ou o som, **então** a mudança é salva.
 - [x] **CA-002-13** **Dado** 23h50 em São Paulo, **quando** o dia é avaliado, **então** vale a data de São Paulo, qualquer que seja o fuso do aparelho.
-- [ ] **CA-002-14** **Dado** o app mobile, **quando** um Responsável sem conta ou que esqueceu a senha abre a tela de login, **então** não há cadastro nem recuperação de senha no app, e a tela indica que isso é feito no web.
+- [x] **CA-002-14** **Dado** o app mobile, **quando** um Responsável sem conta ou que esqueceu a senha abre a tela de login, **então** não há cadastro nem recuperação de senha no app, e a tela indica que isso é feito no web.
 
 ## Fora do escopo
 

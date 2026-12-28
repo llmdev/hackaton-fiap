@@ -84,3 +84,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** o `build` usa a pasta `.next` inteira como saída cacheada, e o `next dev` escreve na mesma pasta. Nenhum guide avisava que os dois disputam o mesmo diretório.
 - **Guide criado ou ajustado:** esta entrada. **Regra:** depois de rodar `next dev` (ou `pnpm web`) numa worktree, apague `apps/web/.next` antes de commitar. `git check-ignore apps/web/.next` confirma que a pasta é só artefato. Rodar `nx run web:build --skip-nx-cache` mostra se o erro é do cache e não do código.
 - **Sensor criado ou ajustado:** nenhum. Fica como candidato: separar a saída do `next dev` (`distDir`) da saída do build, ou tirar `.next/dev` das saídas cacheadas do Nx.
+
+## 2026-12-28 — Edição por script no Windows trocou as quebras de linha da spec
+
+- **O que aconteceu:** um agente editou arquivos com um script Python no Windows, que grava `\r\n`. A spec 002 ficou com CRLF na cópia de trabalho, e o `check-acceptance` deixou de achar todos os critérios dela ("o teste cita CA-002-08, que não existe"), embora o Git normalize para LF no commit.
+- **Por que o harness não pegou:** o sensor pegou, mas a mensagem aponta para o id do teste, não para a quebra de linha do arquivo.
+- **Guide criado ou ajustado:** esta entrada. **Regra:** no Windows, edite com as ferramentas de edição do agente ou grave em modo binário/`newline='\n'`; se um sensor de docs disser que critérios existentes sumiram, confira as quebras de linha.
+- **Sensor criado ou ajustado:** nenhum; proposta para o time: o `check-docs` avisar quando um `.md` tiver CRLF.

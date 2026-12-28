@@ -70,6 +70,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
 | Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
 | Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
+| Acesso da criança | Usuário do Better Auth com e-mail `.invalid`; `linked_devices` e `child_credentials` só com hashes; plugin `/sign-in/pattern` | [0028](adr/0028-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Proposta |
 | Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta. Dados (2026-12-21): PostgreSQL 17 (Docker no local e no CI; o projeto do Neon precisa usar a mesma versão major), Drizzle ORM 0.45 e drizzle-kit 0.31.
@@ -102,29 +103,32 @@ apps/
                        app-server.ts (servidor dentro do Next), session.ts (guardas de sessão: requireGuardian…),
                        account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs)
     src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
-                       auth/ (Better Auth e entrega do link de senha), family/, child/ e task/ (repositórios Drizzle;
+                       auth/ (Better Auth, plugin do login da Criança e entrega do link de senha), family/, child/ e task/ (repositórios Drizzle;
                        Tarefas, Ocorrências e Escolhas em jsonb no formato do core, ADR-0029),
+                       access/ (aparelhos vinculados, credenciais da Criança, hash do padrão, alerta no log),
                        storage/ (fotos: Vercel Blob privado com `BLOB_READ_WRITE_TOKEN`; sem ele, disco em `.data/uploads` no local),
                        system/ (relógio, ids, códigos de convite)
     src/server/testing/  apoio dos testes de integração contra o Postgres (*.integration.spec.ts)
   mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
     src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
     src/providers/     camada app do FSD: AppProviders (área segura, tema do DS, status bar) e registro das fontes (expo-font)
-    src/pages/         FSD: uma tela por slice (hoje home, tela de exemplo)
+    src/pages/         FSD: uma tela por slice (start, child-picker, pattern-sign-in, guardian-sign-in, guardian-area,
+                       pattern-setup; home = "Meu dia" provisório)
     src/widgets/       FSD: blocos grandes de uma tela (hoje app-header: cabeçalho com menu hambúrguer e gaveta de navegação)
     src/features/, src/entities/, src/shared/
-                       mesmas camadas do FSD do web; features chamam a API pelo api-client (a criar)
+                       mesmas camadas do FSD do web; features chamam a API pelo api-client e o Better Auth pelo
+                       cliente do Expo (shared/api; cookie e token do aparelho no SecureStore; shared/session = AccessProvider)
 libs/
   ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web): Button, TextField, Notice, Card, Icon, Logo, PhotoField,
                        Avatar, Segmented, Switch, Select, ChipGroup
-  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem
+  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem, PatternGrid, TextField, Notice, Avatar
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
     src/domain/        <contexto>/entities e <contexto>/rules; shared/ com DomainError (ADR-0024)
     src/application/   ports/ comuns; <contexto>/ports e <contexto>/use-cases
     src/adapters/      in-memory/: portas em memória para testes (adaptadores reais ficam no apps/web)
   contracts/           schemas Zod de request/response (adaptador HTTP)
-  api-client/          cliente HTTP tipado (adaptador do mobile)
+  api-client/          cliente HTTP tipado (adaptador do mobile): erros problem+json em ApiError, cabeçalhos por pedido
 docs/                  conhecimento do projeto (este diretório)
 scripts/harness/       sensores computacionais próprios e ponte com os hooks
 .githooks/             pre-commit (ativado por `pnpm install` via script `prepare`)

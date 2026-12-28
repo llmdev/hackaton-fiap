@@ -6,3 +6,8 @@ export * from './lib/button/button.tsx';
 export * from './lib/menu-button/menu-button.tsx';
 export * from './lib/drawer/drawer.tsx';
 export * from './lib/drawer/drawer-item.tsx';
+export * from './lib/pattern-grid/pattern-geometry.ts';
+export * from './lib/pattern-grid/pattern-grid.tsx';
+export * from './lib/text-field/text-field.tsx';
+export * from './lib/notice/notice.tsx';
+export * from './lib/avatar/avatar.tsx';
