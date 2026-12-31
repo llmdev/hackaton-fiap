@@ -31,3 +31,5 @@ export * from './access/entities/drawn-pattern.ts';
 export * from './access/entities/pattern-lock.ts';
 export * from './access/entities/linked-device.ts';
 export * from './access/entities/child-credential.ts';
+export * from './alerts/entities/alert.ts';
+export * from './alerts/rules/alert-resolution.ts';
