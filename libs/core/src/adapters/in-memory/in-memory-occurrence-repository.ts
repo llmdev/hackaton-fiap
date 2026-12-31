@@ -21,4 +21,9 @@ export class InMemoryOccurrenceRepository implements OccurrenceRepository {
     const all = [...this.occurrences.values()];
     return all.filter((occurrence) => occurrence.childId === childId && occurrence.date >= from && occurrence.date <= to);
   }
+
+  async listAwaitingConfirmation(familyId: string): Promise<Occurrence[]> {
+    const all = [...this.occurrences.values()];
+    return all.filter((occurrence) => occurrence.familyId === familyId && occurrence.status === 'awaiting-confirmation');
+  }
 }

@@ -11,4 +11,6 @@ export interface OccurrenceRepository {
   save(occurrence: Occurrence): Promise<void>;
   findById(id: string): Promise<Occurrence | null>;
   listByChild(childId: string, from: CalendarDate, to: CalendarDate): Promise<Occurrence[]>;
+  /** Ocorrências da Família Aguardando confirmação, de qualquer dia e de todas as Crianças (fila do Responsável). */
+  listAwaitingConfirmation(familyId: string): Promise<Occurrence[]>;
 }

@@ -72,6 +72,20 @@ export class DrizzleOccurrenceRepository implements OccurrenceRepository {
       .orderBy(asc(occurrences.date), asc(occurrences.id));
     return rows.map(toOccurrence);
   }
+
+  async listAwaitingConfirmation(familyId: string): Promise<Occurrence[]> {
+    const rows = await this.db
+      .select()
+      .from(occurrences)
+      .where(
+        and(
+          eq(occurrences.familyId, familyId),
+          eq(occurrences.status, 'awaiting-confirmation'),
+        ),
+      )
+      .orderBy(asc(occurrences.date), asc(occurrences.id));
+    return rows.map(toOccurrence);
+  }
 }
 
 function toRow(occurrence: Occurrence): typeof occurrences.$inferInsert {

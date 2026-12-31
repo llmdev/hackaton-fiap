@@ -40,6 +40,7 @@ export * from './occurrence/use-cases/occurrence-progress.ts';
 export * from './occurrence/use-cases/complete-occurrence.ts';
 export * from './occurrence/use-cases/confirm-occurrence.ts';
 export * from './occurrence/use-cases/request-review.ts';
+export * from './occurrence/use-cases/confirmation-queue.ts';
 export * from './occurrence/use-cases/close-day.ts';
 export * from './occurrence/ports/time-up-alerts.ts';
 export * from './occurrence/use-cases/register-time-up.ts';
