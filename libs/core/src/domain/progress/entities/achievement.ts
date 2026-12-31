@@ -73,3 +73,26 @@ export function newBadges(facts: ProgressFacts, owned: readonly Achievement[]): 
   const ownedKeys = new Set(owned.map((achievement) => achievementKey(achievement.badge)));
   return earnedBadges(facts).filter((badge) => !ownedKeys.has(achievementKey(badge)));
 }
+
+/**
+ * As Conquistas que a criança ainda pode ganhar ("as que faltam" em Meu progresso), na ordem da lista fixa:
+ * as de marco único e de dias que ela ainda não tem e, por Habilidade, só a subida para o próximo nível
+ * (Floresta não tem próximo). Mostrar as 24 subidas de uma vez afogaria o que está perto.
+ */
+export function upcomingBadges(
+  owned: readonly Achievement[],
+  levels: Partial<Readonly<Record<Skill, SkillLevel>>>,
+): AchievementBadge[] {
+  const ownedKeys = new Set(owned.map((achievement) => achievementKey(achievement.badge)));
+  const candidates: AchievementBadge[] = [
+    { kind: 'first-task' },
+    { kind: 'first-task-without-help' },
+    { kind: 'first-exchange' },
+    ...COMPLETED_DAYS_MILESTONES.map((days): AchievementBadge => ({ kind: 'completed-days', days })),
+  ];
+  for (const skill of SKILLS) {
+    const current = levels[skill] ?? 1;
+    if (current < 5) candidates.push({ kind: 'level-up', skill, level: (current + 1) as ReachedSkillLevel });
+  }
+  return candidates.filter((badge) => !ownedKeys.has(achievementKey(badge)));
+}

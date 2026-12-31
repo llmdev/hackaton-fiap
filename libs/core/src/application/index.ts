@@ -74,3 +74,5 @@ export * from './access/use-cases/link-device.ts';
 export * from './access/use-cases/list-device-children.ts';
 export * from './access/use-cases/manage-child-pattern.ts';
 export * from './access/use-cases/sign-in-child.ts';
+export * from './progress/use-cases/skill-progress.ts';
+export * from './progress/use-cases/child-skills.ts';
