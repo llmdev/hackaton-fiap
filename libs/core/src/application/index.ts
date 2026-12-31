@@ -72,3 +72,6 @@ export * from './access/use-cases/link-device.ts';
 export * from './access/use-cases/list-device-children.ts';
 export * from './access/use-cases/manage-child-pattern.ts';
 export * from './access/use-cases/sign-in-child.ts';
+export * from './commitment/ports/commitment-repository.ts';
+export * from './commitment/use-cases/manage-commitments.ts';
+export * from './commitment/use-cases/child-agenda.ts';
