@@ -5,7 +5,7 @@ import type { Reward } from './reward.ts';
 
 const at = new Date('2026-12-21T12:00:00-03:00');
 const later = new Date('2026-12-21T18:00:00-03:00');
-const sorvete: Reward = { id: 'r1', familyId: 'f1', name: 'Sorvete', seeds: 8 };
+const sorvete: Reward = { id: 'r1', familyId: 'f1', name: 'Sorvete', seeds: 8, archivedAt: null };
 const credit = (seeds: number): SeedEntry => ({ kind: 'gift', id: `g${seeds}`, familyId: 'f1', childId: 'ana', seeds, reason: null, by: 'mom', at, seenAt: null });
 
 function pending(overrides: Partial<ExchangeRequest> = {}): ExchangeRequest {
