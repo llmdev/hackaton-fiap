@@ -8,9 +8,9 @@ import type { IdempotencyOwner, IdempotencyStore } from '../../application/ports
 export class InMemoryIdempotencyStore implements IdempotencyStore {
   private readonly keys = new Map<string, Promise<void>>();
   /** Dono informado na primeira chamada de cada chave que rodou. */
-  readonly owners = new Map<string, IdempotencyOwner | undefined>();
+  readonly owners = new Map<string, IdempotencyOwner>();
 
-  async once(key: string, action: () => Promise<void>, owner?: IdempotencyOwner): Promise<boolean> {
+  async once(key: string, action: () => Promise<void>, owner: IdempotencyOwner): Promise<boolean> {
     const running = this.keys.get(key);
     if (running) {
       await running;

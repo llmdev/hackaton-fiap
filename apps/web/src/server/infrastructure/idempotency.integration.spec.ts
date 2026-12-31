@@ -187,6 +187,52 @@ describe('transação compartilhada', () => {
     expect((await seedLedger.listByChild('lia')).map((entry) => entry.id).sort()).toEqual(['g1', 'g2']);
   });
 
+  it('once dentro de transactional com a criança travada é recusado, e o once simultâneo roda sem deadlock', async () => {
+    // Reprodução do QA: a ordem criança → chave, contra um once que faz chave → criança, dava 40P01.
+    let runs = 0;
+    const action = async () => {
+      runs += 1;
+    };
+    const inverted = inTransaction(
+      db,
+      async () => {
+        await sleep(50);
+        return store.once('K', action, lia);
+      },
+      { childId: 'lia', familyId: 'silva' },
+    );
+    const plain = store.once('K', action, lia);
+
+    const [invertedResult, plainResult] = await withinMs(10_000, Promise.allSettled([inverted, plain]));
+
+    expect(invertedResult).toMatchObject({ status: 'rejected', reason: expect.objectContaining({ message: expect.stringMatching(/depois de travar uma criança/) }) });
+    expect(plainResult).toEqual({ status: 'fulfilled', value: true });
+    expect(runs).toBe(1);
+  });
+
+  it('once dentro de outro once é recusado e desfaz a chave de fora', async () => {
+    const nested = store.once('fora', () => store.once('dentro', async () => undefined, lia).then(() => undefined), lia);
+
+    await expect(nested).rejects.toThrow(/dentro de outra \(once dentro de once\)/);
+    expect(await storedKeys()).toEqual([]);
+  });
+
+  it('once dentro de transactional sem criança travada entra na transação', async () => {
+    const ran = await inTransaction(db, () => store.once('k1', () => rewardRepository.save({ id: 'r1', familyId: 'silva', name: 'Sorvete', seeds: 8 }), lia));
+
+    expect(ran).toBe(true);
+    expect(await storedKeys()).toEqual(['k1']);
+  });
+
+  it('uma transação nunca trava duas crianças', async () => {
+    const twoChildren = inTransaction(db, async () => {
+      await lockChild(db, 'lia', 'silva');
+      await lockChild(db, 'theo', 'silva');
+    });
+
+    await expect(twoChildren).rejects.toThrow('A transação já travou outra criança');
+  });
+
   it('lockChild fora de uma transação é erro de programação', async () => {
     await expect(lockChild(db, 'lia')).rejects.toThrow('lockChild só roda dentro de inTransaction.');
   });

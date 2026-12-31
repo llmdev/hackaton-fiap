@@ -19,8 +19,8 @@ export interface IdempotencyStore {
   /**
    * Roda `action` se a chave ainda não foi usada e devolve `true`. Se a chave já foi usada (ou está
    * em uso por uma chamada simultânea), espera essa chamada terminar, não roda nada e devolve `false`.
-   * Com `owner.childId`, o adaptador serializa a ação com as outras escritas da mesma criança, para as
+   * O dono é obrigatório: toda chave pertence a uma Família. Com `owner.childId`, o adaptador serializa a ação com as outras escritas da mesma criança, para as
    * leituras de saldo dentro de `action` valerem até o fim dela.
    */
-  once(key: string, action: () => Promise<void>, owner?: IdempotencyOwner): Promise<boolean>;
+  once(key: string, action: () => Promise<void>, owner: IdempotencyOwner): Promise<boolean>;
 }

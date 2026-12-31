@@ -1,5 +1,5 @@
 {
-  "id": "6a4d8110-e4ef-4dac-8bbe-5d164978fe8d",
+  "id": "b8abbbfa-1452-4e0b-87eb-09b9e0aa685f",
   "prevId": "906dbe6b-861c-4db0-bb3c-2acb8a340c63",
   "version": "7",
   "dialect": "postgresql",
@@ -186,6 +186,21 @@
           ],
           "columnsTo": [
             "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "achievements_child_family_fk": {
+          "name": "achievements_child_family_fk",
+          "tableFrom": "achievements",
+          "tableTo": "children",
+          "columnsFrom": [
+            "child_id",
+            "family_id"
+          ],
+          "columnsTo": [
+            "id",
+            "family_id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -509,7 +524,16 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "children_id_family_id_unique": {
+          "name": "children_id_family_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "family_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -756,6 +780,21 @@
           ],
           "columnsTo": [
             "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exchange_requests_child_family_fk": {
+          "name": "exchange_requests_child_family_fk",
+          "tableFrom": "exchange_requests",
+          "tableTo": "children",
+          "columnsFrom": [
+            "child_id",
+            "family_id"
+          ],
+          "columnsTo": [
+            "id",
+            "family_id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -1074,6 +1113,21 @@
           ],
           "columnsTo": [
             "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "idempotency_keys_child_family_fk": {
+          "name": "idempotency_keys_child_family_fk",
+          "tableFrom": "idempotency_keys",
+          "tableTo": "children",
+          "columnsFrom": [
+            "child_id",
+            "family_id"
+          ],
+          "columnsTo": [
+            "id",
+            "family_id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -1775,6 +1829,21 @@
           ],
           "columnsTo": [
             "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "skill_days_child_family_fk": {
+          "name": "skill_days_child_family_fk",
+          "tableFrom": "skill_days",
+          "tableTo": "children",
+          "columnsFrom": [
+            "child_id",
+            "family_id"
+          ],
+          "columnsTo": [
+            "id",
+            "family_id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"

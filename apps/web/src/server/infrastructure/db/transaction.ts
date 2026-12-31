@@ -20,8 +20,10 @@ interface TransactionContext {
   /** O banco que abriu a transação: um contexto não vale para outra conexão. */
   readonly root: Database;
   readonly tx: Database;
-  /** Crianças já travadas nesta transação e a Família de cada uma. */
+  /** Crianças já travadas nesta transação e a Família de cada uma (no máximo uma). */
   readonly lockedChildren: Map<string, string>;
+  /** Uma chave de idempotência está em andamento nesta transação (ver `inIdempotencyKeyTransaction`). */
+  insideKey: boolean;
 }
 
 /** Travar uma criança no começo da transação: serializa saldo e estado dela (ver `lockChild`). */
@@ -55,7 +57,7 @@ export async function inTransaction<T>(db: Database, fn: (tx: Database) => Promi
     return fn(context.tx);
   }
   return db.transaction((tx) =>
-    storage.run({ root: db, tx, lockedChildren: new Map() }, async () => {
+    storage.run({ root: db, tx, lockedChildren: new Map(), insideKey: false }, async () => {
       if (scope) await lockChild(db, scope.childId, scope.familyId);
       return fn(tx);
     }),
@@ -63,9 +65,38 @@ export async function inTransaction<T>(db: Database, fn: (tx: Database) => Promi
 }
 
 /**
+ * A transação de uma chave de idempotência (`IdempotencyStore.once`). Recusa, com erro de programação, os
+ * dois jeitos de inverter a ordem dos locks (chave → criança) e causar deadlock com um `once` simultâneo:
+ * - abrir a chave depois de travar uma criança (`once` dentro de `transactional` com escopo);
+ * - abrir uma chave dentro de outra (`once` dentro de `once`; a segunda chave viria depois da criança).
+ * Dentro de uma transação sem criança travada (`transactional` sem escopo), o `once` entra nela.
+ */
+export async function inIdempotencyKeyTransaction<T>(db: Database, key: string, fn: (tx: Database) => Promise<T>): Promise<T> {
+  const outer = contextOf(db);
+  if (outer?.insideKey) {
+    throw new Error(`A chave de idempotência ${key} foi aberta dentro de outra (once dentro de once). Ordem dos locks: chave → criança (ADR-0035).`);
+  }
+  if (outer && outer.lockedChildren.size > 0) {
+    throw new Error(
+      `A chave de idempotência ${key} foi aberta depois de travar uma criança (once dentro de transactional com escopo). Ordem dos locks: chave → criança (ADR-0035).`,
+    );
+  }
+  return inTransaction(db, async (tx) => {
+    const context = requireContext(db);
+    context.insideKey = true;
+    try {
+      return await fn(tx);
+    } finally {
+      context.insideKey = false;
+    }
+  });
+}
+
+/**
  * `SELECT … FOR NO KEY UPDATE` na linha da criança: até a transação terminar, outra transação que trave a
  * mesma criança espera. É o que impede duas trocas (ou um ajuste e uma troca) de passarem do saldo disponível.
- * Travar de novo na mesma transação não vai ao banco. Só roda dentro de `inTransaction`.
+ * Travar de novo na mesma transação não vai ao banco. Só roda dentro de `inTransaction`. Uma transação
+ * trava no máximo uma criança: duas, em ordens diferentes em duas transações, dariam deadlock.
  *
  * Não é `FOR UPDATE` de propósito: gravar uma linha com chave estrangeira para a criança (a chave de
  * idempotência, por exemplo) já põe um `FOR KEY SHARE` nela. Duas transações nesse ponto pediriam
@@ -73,16 +104,24 @@ export async function inTransaction<T>(db: Database, fn: (tx: Database) => Promi
  * `KEY SHARE` e continua exclusivo entre quem trava a criança.
  */
 export async function lockChild(db: Database, childId: string, familyId?: string): Promise<void> {
-  const context = contextOf(db);
-  if (!context) throw new Error('lockChild só roda dentro de inTransaction.');
+  const context = requireContext(db);
   let lockedFamily = context.lockedChildren.get(childId);
   if (lockedFamily === undefined) {
+    if (context.lockedChildren.size > 0) {
+      throw new Error(`A transação já travou outra criança; não trave ${childId} também (ADR-0035).`);
+    }
     const [row] = await context.tx.select({ familyId: children.familyId }).from(children).where(eq(children.id, childId)).for('no key update');
     if (!row) throw notInFamily();
     lockedFamily = row.familyId;
     context.lockedChildren.set(childId, lockedFamily);
   }
   if (familyId !== undefined && lockedFamily !== familyId) throw notInFamily();
+}
+
+function requireContext(db: Database): TransactionContext {
+  const context = contextOf(db);
+  if (!context) throw new Error('lockChild só roda dentro de inTransaction.');
+  return context;
 }
 
 const notInFamily = () => new DomainError('child.not-in-family', 'Esta criança não faz parte da família.');

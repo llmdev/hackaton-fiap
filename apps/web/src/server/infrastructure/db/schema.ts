@@ -26,6 +26,7 @@ import type {
 import {
   bigint,
   boolean,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -33,6 +34,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
@@ -162,7 +164,12 @@ export const children = pgTable(
     photoKey: text('photo_key'),
     createdAt: instant('created_at').notNull(),
   },
-  (table) => [index('children_family_id_idx').on(table.familyId)],
+  (table) => [
+    index('children_family_id_idx').on(table.familyId),
+    // Alvo das chaves estrangeiras (child_id, family_id) das tabelas de progresso e loja (ADR-0035):
+    // o banco garante que a Criança é da Família da linha.
+    unique('children_id_family_id_unique').on(table.id, table.familyId),
+  ],
 );
 
 /**
@@ -403,7 +410,8 @@ export const seedEntries = pgTable(
 
 // --- Progresso, loja e idempotência (ADR-0035) ---
 // Tabelas das portas do core que ainda viviam só em memória. Todas têm family_id e são apagadas em
-// cascata com a Família e com a Criança (CA-002-09).
+// cascata com a Família e com a Criança (CA-002-09). A chave estrangeira (child_id, family_id) garante
+// no banco que a Criança da linha é da Família da linha.
 
 /**
  * Chaves de idempotência já usadas (`IdempotencyStore.once`). A chave entra na mesma transação das
@@ -419,7 +427,7 @@ export const idempotencyKeys = pgTable(
     childId: text('child_id').references(() => children.id, { onDelete: 'cascade' }),
     createdAt: instant('created_at').notNull().defaultNow(),
   },
-  (table) => [index('idempotency_keys_family_id_idx').on(table.familyId)],
+  (table) => [index('idempotency_keys_family_id_idx').on(table.familyId), foreignKey({ name: 'idempotency_keys_child_family_fk', columns: [table.childId, table.familyId], foreignColumns: [children.id, children.familyId] }).onDelete('cascade')],
 );
 
 /** Pontos de domínio por criança, Habilidade e dia (spec 001, Habilidades). */
@@ -436,7 +444,7 @@ export const skillDays = pgTable(
       .references(() => families.id, { onDelete: 'cascade' }),
     points: integer('points').$type<DailyMasteryPoints>().notNull(),
   },
-  (table) => [primaryKey({ columns: [table.childId, table.skill, table.date] })],
+  (table) => [primaryKey({ columns: [table.childId, table.skill, table.date] }), foreignKey({ name: 'skill_days_child_family_fk', columns: [table.childId, table.familyId], foreignColumns: [children.id, children.familyId] }).onDelete('cascade')],
 );
 
 /** Conquistas: uma por criança e chave (`achievementKey`). Nunca se apagam, só com a criança. */
@@ -453,7 +461,7 @@ export const achievements = pgTable(
     badge: jsonb('badge').$type<AchievementBadge>().notNull(),
     earnedAt: instant('earned_at').notNull(),
   },
-  (table) => [primaryKey({ columns: [table.childId, table.key] })],
+  (table) => [primaryKey({ columns: [table.childId, table.key] }), foreignKey({ name: 'achievements_child_family_fk', columns: [table.childId, table.familyId], foreignColumns: [children.id, children.familyId] }).onDelete('cascade')],
 );
 
 /** Recompensas da loja da Família. Arquivar tira da loja sem apagar os Pedidos que a citam. */
@@ -498,6 +506,7 @@ export const exchangeRequests = pgTable(
   (table) => [
     uniqueIndex('exchange_requests_child_request_key_idx').on(table.childId, table.requestKey),
     index('exchange_requests_family_status_idx').on(table.familyId, table.status),
+    foreignKey({ name: 'exchange_requests_child_family_fk', columns: [table.childId, table.familyId], foreignColumns: [children.id, children.familyId] }).onDelete('cascade'),
   ],
 );
 

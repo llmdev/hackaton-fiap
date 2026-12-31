@@ -105,6 +105,9 @@ describe('progresso e loja (ADR-0035)', () => {
     expect(await skillDays.find('lia', 'home', calendarDate('2027-01-04'))).toBeNull();
     expect((await skillDays.listByChild('lia')).map((saved) => saved.date)).toEqual(['2027-01-03', '2027-01-04']);
     await expect(skillDays.save({ ...day, familyId: 'souza' })).rejects.toThrow('não pertence a esta família');
+    // Linha nova com a Criança de outra Família: a chave estrangeira (child_id, family_id) recusa.
+    await expect(skillDays.save({ ...day, date: calendarDate('2027-01-05'), familyId: 'souza' })).rejects.toThrow();
+    expect(await skillDays.find('lia', 'studies', calendarDate('2027-01-05'))).toBeNull();
   });
 
   it('DrizzleAchievementRepository: ganhar de novo a mesma Conquista não muda nada', async () => {
@@ -116,6 +119,7 @@ describe('progresso e loja (ADR-0035)', () => {
     await achievements.add({ ...first, badge: { kind: 'first-task' }, earnedAt: t1 });
 
     expect(await achievements.listByChild('lia')).toEqual([first, { ...first, badge: { kind: 'first-task' }, earnedAt: t1 }]);
+    await expect(achievements.add({ ...first, familyId: 'souza', badge: { kind: 'first-exchange' } })).rejects.toThrow();
   });
 
   it('DrizzleRewardRepository: grava, edita e não deixa outra Família sobrescrever', async () => {
@@ -156,6 +160,8 @@ describe('progresso e loja (ADR-0035)', () => {
     expect(await exchangeRequests.listByChild('lia')).toEqual([approved]);
     await expect(exchangeRequests.save({ ...request, id: 'x2' })).rejects.toThrow();
     await expect(exchangeRequests.save({ ...request, familyId: 'souza' })).rejects.toThrow('não pertence a esta família');
+    await expect(exchangeRequests.save({ ...request, id: 'x3', requestKey: 'k3', familyId: 'souza' })).rejects.toThrow();
+    expect(await exchangeRequests.findById('x3')).toBeNull();
   });
 });
 
