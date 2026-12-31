@@ -40,6 +40,7 @@ export type DecisionResponse = z.infer<typeof decisionResponseSchema>;
 export const confirmationQueueItemSchema = z.object({
   occurrenceId: z.string(),
   childId: z.string(),
+  childNickname: z.string(),
   taskId: z.string(),
   date: z.string().regex(DATE_PATTERN),
   title: z.string(),

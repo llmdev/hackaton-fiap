@@ -1,4 +1,5 @@
-import { ana, anaDay, dad, mom } from '../../../adapters/in-memory/occurrence-scenario.ts';
+import { InMemoryChildRepository } from '../../../adapters/in-memory/in-memory-child-repository.ts';
+import { ana, anaDay as anaDayWithDirectory, dad, mom } from '../../../adapters/in-memory/occurrence-scenario.ts';
 import { taskInput } from '../../../adapters/in-memory/task-scenario.ts';
 import { SKILL_LEVEL_THRESHOLDS } from '../../../domain/progress/rules/skill-mastery.ts';
 import { calendarDate } from '../../../domain/shared/calendar-date.ts';
@@ -7,6 +8,16 @@ import { completeOccurrenceUseCase } from './complete-occurrence.ts';
 import { CONFIRM_MANY_LIMIT, confirmManyOccurrencesUseCase, listConfirmationQueueUseCase } from './confirmation-queue.ts';
 import { startOccurrenceUseCase } from './occurrence-progress.ts';
 import { requestReviewUseCase } from './request-review.ts';
+
+/** O dia da `ana` com o cadastro das Crianças da Família `f1` (Ana e Bia), de onde vem o apelido na fila. */
+async function anaDay(...args: Parameters<typeof anaDayWithDirectory>) {
+  const deps = await anaDayWithDirectory(...args);
+  const children = new InMemoryChildRepository();
+  const createdAt = new Date('2026-12-01T12:00:00-03:00');
+  await children.save({ id: 'ana', familyId: 'f1', nickname: 'Ana', birthYear: 2018, avatarTone: 'manha', photoKey: null, createdAt });
+  await children.save({ id: 'bia', familyId: 'f1', nickname: 'Bia', birthYear: 2020, avatarTone: 'tarde', photoKey: null, createdAt });
+  return { ...deps, children };
+}
 
 const guardian = { confirmation: { kind: 'guardian' } } as const;
 const otherFamily = { role: 'responsavel', id: 'x', familyId: 'f2' } as const;
@@ -25,6 +36,7 @@ describe('fila de confirmação', () => {
       {
         occurrenceId: 'id-1@2026-12-17',
         childId: 'ana',
+        childNickname: 'Ana',
         taskId: 'id-1',
         date: '2026-12-17',
         title: 'Arrumar a cama',

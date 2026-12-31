@@ -32,10 +32,11 @@ describe('schemas de concluir e confirmar', () => {
     expect(decisionResponseSchema.parse({ occurrence: reviewed }).occurrence.reviewComment).toBe('Faltou guardar os livros');
   });
 
-  it('a fila traz cada Ocorrência com título, etapas e o instante da conclusão', () => {
+  it('a fila traz cada Ocorrência com o apelido da criança, título, etapas e o instante da conclusão', () => {
     const item = {
       occurrenceId: occurrence.id,
       childId: 'ana',
+      childNickname: 'Ana',
       taskId: 'task-1',
       date: '2026-12-17',
       title: 'Arrumar a mochila',
