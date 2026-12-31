@@ -30,6 +30,9 @@ describe('subir e descer uma Tarefa', () => {
     await renderInApp(<ReorderControls taskId="bike" title="Bicicleta" visibility={{ up: true, down: true }} onReordered={vi.fn()} onError={vi.fn()} />);
     const adjustable = screen.getByLabelText('Mudar a ordem de Bicicleta');
     expect(adjustable.props.accessibilityRole).toBe('adjustable');
+    // O grupo recebe o foco do leitor de tela; os botões seguem disponíveis para o toque.
+    expect(adjustable.props.accessible).toBe(true);
+    expect(screen.getByRole('button', { name: 'Subir Bicicleta' })).toBeTruthy();
     await fireEvent(adjustable, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     expect(api.reorderMyTask).toHaveBeenCalledWith({ taskId: 'bike', direction: 'down' });
   });

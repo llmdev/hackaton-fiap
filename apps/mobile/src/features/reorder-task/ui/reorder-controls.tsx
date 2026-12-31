@@ -61,8 +61,11 @@ export function ReorderControls({ taskId, title, visibility, onReordered, onErro
     );
   };
 
+  // `accessible` faz do grupo um único foco ajustável no leitor de tela (deslizar para cima ou para baixo
+  // move a Tarefa); os botões continuam no toque para quem não usa leitor de tela.
   return (
     <View
+      accessible
       accessibilityRole="adjustable"
       accessibilityLabel={`Mudar a ordem de ${title}`}
       accessibilityActions={[
