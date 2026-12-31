@@ -98,3 +98,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** o teste falha, então o sensor pega; o que confunde é a mensagem, que aponta para a linha do mock e não diz que a recusa foi tratada.
 - **Guide criado ou ajustado:** esta entrada. **Regra:** nos testes de componente do mobile, simule recusa da API com `mockRejectedValueOnce` (um por chamada esperada).
 - **Sensor criado ou ajustado:** nenhum.
+
+## 2026-12-31 — Typecheck do mobile e do web verde sem checar nada
+
+- **O que aconteceu:** um erro TS2883 no app mobile passou pelo harness e pelo CI no PR #52; só aparecia com `tsc --noEmit -p apps/mobile/tsconfig.app.json`. O alvo `mobile:typecheck` rodava apenas um `echo`: o plugin `@nx/js/typescript` desliga o `tsc --build` quando algum tsconfig referenciado tem `noEmit: true`, e o `apps/mobile/tsconfig.spec.json` tinha. Conferindo os outros projetos, o `apps/web` nem tinha alvo `typecheck` (o plugin pula projetos Next.js): os testes do web nunca eram checados e acumulavam 10 erros de tipo.
+- **Por que o harness não pegou:** o `nx affected -t typecheck` conta um `echo` como sucesso e ignora projeto sem o alvo. Um sensor desligado parecia "tudo ok", como a regra de tokens em 2026-12-10.
+- **Guide criado ou ajustado:** [ADR-0034](../adr/0034-typecheck-de-verdade-em-todo-projeto.md). **Regra:** tsconfig referenciado no `tsconfig.json` de um projeto não usa `noEmit` (o de testes grava em `out-tsc/vitest`); projeto que o `@nx/js` não cobre declara o `typecheck` à mão com um `tsc --noEmit -p` por tsconfig.
+- **Sensor criado ou ajustado:** `noEmit` removido do tsconfig de testes do mobile; alvo `typecheck` explícito no `apps/web/package.json` (app e testes), com os erros corrigidos sem `any` nem `@ts-ignore`; novo `scripts/harness/check-typecheck-targets.mjs` no fim de turno, no pre-commit e no CI. Testes negativos: erro de tipo proposital no código e num teste do mobile e do web faz o `typecheck` falhar; o `noEmit` de volta ou o alvo do web removido faz o sensor falhar.

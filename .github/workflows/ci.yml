@@ -85,6 +85,11 @@ jobs:
           echo "Se falhar: rode 'pnpm nx sync' e commite os tsconfig.json alterados."
           pnpm nx sync:check
 
+      # O @nx/js troca o typecheck por um echo quando um tsconfig referenciado tem "noEmit: true" e não
+      # cria o alvo em projetos Next.js; nos dois casos o passo de typecheck ficaria verde sem checar nada.
+      - name: Typecheck de verdade em todo projeto (ADR-0034)
+        run: node scripts/harness/check-typecheck-targets.mjs
+
       - name: Projetos afetados por este PR
         run: |
           echo "Projetos que mudaram desde a base ($NX_BASE) ou dependem de algo que mudou:"

@@ -118,6 +118,10 @@ function nxSensors(action) {
   const sync = run('pnpm', ['nx', 'sync']);
   if (!sync.ok) fail('`nx sync` falhou. Rode `pnpm nx sync` e corrija o erro:', tail(sync.output));
 
+  // Typecheck de verdade em todo projeto (ADR-0034): o @nx/js troca o alvo por um echo em alguns casos.
+  const targets = run('node', ['scripts/harness/check-typecheck-targets.mjs']);
+  if (!targets.ok) fail('check-typecheck-targets: algum projeto está sem typecheck de verdade. Corrija sem afrouxar o tsconfig:', tail(targets.output));
+
   const scope = hasGitHead() ? ['affected', '--base=HEAD'] : ['run-many'];
   const r = run('pnpm', ['nx', ...scope, '-t', 'lint', 'lint-styles', 'typecheck', 'test', '--outputStyle=static']);
   if (!r.ok) {
