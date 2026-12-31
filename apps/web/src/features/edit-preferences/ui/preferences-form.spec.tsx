@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi } from 'vitest';
+import { type Mock, vi } from 'vitest';
 import { DEFAULT_PREFERENCES } from '@rotininha/core';
 import type { FormState } from '@/shared';
 import type { PreferencesField } from '../api/save-preferences-action.ts';
@@ -8,7 +8,9 @@ import { PreferencesForm } from './preferences-form.tsx';
 
 const saved = { ...DEFAULT_PREFERENCES, fontSize: 2 as const, palette: 'mar' as const };
 
-function renderForm(action = vi.fn(async (): Promise<FormState<PreferencesField>> => ({ status: 'idle' }))) {
+type SaveAction = (previous: FormState<PreferencesField>, formData: FormData) => Promise<FormState<PreferencesField>>;
+
+function renderForm(action: Mock<SaveAction> = vi.fn<SaveAction>(async () => ({ status: 'idle' }))) {
   const result = render(<PreferencesForm action={action} nickname="Lia" preferences={saved} signInWithoutPattern={false} />);
   return { ...result, action };
 }

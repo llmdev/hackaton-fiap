@@ -23,6 +23,7 @@ import {
   insertUsers,
   manualClock,
   queuedCodes,
+  selectRows,
   sequentialIds,
 } from './testing/test-database.ts';
 
@@ -190,10 +191,11 @@ describe('Tarefas no Postgres', () => {
     expect(await choiceRepository.listByChild(lia.id, today, tomorrow)).toEqual(
       [choice],
     );
-    const rows = await db.execute<{ family_id: string }>(
+    const rows = await selectRows<{ family_id: string }>(
+      db,
       sql`select family_id from choices where id = ${choice.id}`,
     );
-    expect(rows.rows).toEqual([{ family_id: ana.familyId }]);
+    expect(rows).toEqual([{ family_id: ana.familyId }]);
   });
 
   it('CA-002-08: outra Família não lista, vê, edita, exclui nem sobrescreve a Tarefa', async () => {
@@ -290,10 +292,11 @@ describe('Tarefas no Postgres', () => {
     await server.children.delete(ana, lia.id, 'Lia');
 
     for (const table of ['tasks', 'occurrences', 'choices']) {
-      const rows = await db.execute(
+      const rows = await selectRows<{ id: string }>(
+        db,
         sql`select id from ${sql.identifier(table)} where child_id = ${lia.id}`,
       );
-      expect(rows.rows).toEqual([]);
+      expect(rows).toEqual([]);
     }
     expect(await taskRepository.listByChild(theo.id)).toHaveLength(1);
   });

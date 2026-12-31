@@ -68,6 +68,7 @@ São servidores contínuos: um agente só deve subi-los em segundo plano e preci
 | `pnpm harness` | tudo abaixo de uma vez (é o mesmo que o pre-commit roda) |
 | `node scripts/harness/check-docs.mjs` | formato, numeração e índice dos ADRs e specs; links entre docs |
 | `node scripts/harness/check-acceptance.mjs` | todo critério de aceitação tem id `CA-NNN-XX`; critério marcado `[x]` tem teste que cita o id ([ADR-0023](docs/adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md)) |
+| `node scripts/harness/check-typecheck-targets.mjs` | todo projeto tem um `typecheck` que roda o `tsc` em todos os seus tsconfig, nunca o `echo` que o `@nx/js` põe no lugar ([ADR-0034](docs/adr/0034-typecheck-de-verdade-em-todo-projeto.md)) |
 | `pnpm nx affected -t lint --base=HEAD` | ESLint: fronteiras de módulo, camadas do FSD, cores literais, `any`, `@ts-ignore` |
 | `pnpm nx affected -t lint-styles --base=HEAD` | Stylelint: cor literal em `.css` (só `var(--…)` do design system) |
 | `pnpm nx affected -t typecheck --base=HEAD` | TypeScript strict com `noUncheckedIndexedAccess` |

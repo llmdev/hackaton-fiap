@@ -46,7 +46,8 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Tokens gerados em dia com o `tokens.json` do design system | computacional | testes de `design-tokens` | ✅ |
 | Contraste WCAG dos pares de cor nos 8 temas | computacional | testes de `design-tokens` | ✅ |
 | `any` explícito e `@ts-ignore` | computacional | lint | ✅ |
-| Typecheck | computacional | fim de turno, pre-commit | ✅ |
+| Typecheck | computacional | fim de turno, pre-commit, CI | ✅ |
+| Typecheck de verdade em todo projeto: alvo presente, rodando `tsc` e cobrindo todos os tsconfig (`check-typecheck-targets`, ADR-0034) | computacional | fim de turno, pre-commit, CI | ✅ teste negativo manual em 2026-12-31: com o `noEmit` de volta no `tsconfig.spec.json` do mobile, ou sem o alvo do web, o sensor falha |
 | Testes unitários (Vitest nas libs) | computacional | fim de turno, pre-commit, CI | ✅ |
 | Cobertura mínima do `libs/core` (90% linhas, funções e statements; 85% branches) (ADR-0023) | computacional | testes do core | ✅ |
 | Critério de aceitação ligado a teste: `check-acceptance` (ADR-0023) | computacional | edição de spec, fim de turno, pre-commit, CI | ✅ |

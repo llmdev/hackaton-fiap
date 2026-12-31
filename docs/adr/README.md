@@ -39,3 +39,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0031](0031-api-da-crianca-em-eu-e-recarga-por-foco.md) | API da Criança em /api/eu, kit de Route Handler e recarga por foco | Proposta |
 | [0032](0032-livro-de-sementes-no-postgres.md) | Livro de Sementes no Postgres | Proposta |
 | [0033](0033-aplicacao-das-preferencias-de-acessibilidade.md) | Aplicação das Preferências de acessibilidade no servidor, no web e no app | Proposta |
+| [0034](0034-typecheck-de-verdade-em-todo-projeto.md) | Typecheck de verdade em todo projeto, sem noEmit nos tsconfig referenciados | Proposta |

@@ -35,8 +35,8 @@ describe('FileStorage local', () => {
 
 describe('escolha do FileStorage pelo ambiente', () => {
   it('usa o Vercel Blob com token, o disco sem token e exige token na Vercel', () => {
-    expect(fileStorageFromEnv({ BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_x' } as NodeJS.ProcessEnv, root)).toBeInstanceOf(VercelBlobFileStorage);
-    expect(fileStorageFromEnv({} as NodeJS.ProcessEnv, root)).toBeInstanceOf(LocalFileStorage);
-    expect(() => fileStorageFromEnv({ VERCEL: '1' } as NodeJS.ProcessEnv, root)).toThrow('BLOB_READ_WRITE_TOKEN');
+    expect(fileStorageFromEnv({ NODE_ENV: 'test', BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_x' }, root)).toBeInstanceOf(VercelBlobFileStorage);
+    expect(fileStorageFromEnv({ NODE_ENV: 'test' }, root)).toBeInstanceOf(LocalFileStorage);
+    expect(() => fileStorageFromEnv({ NODE_ENV: 'test', VERCEL: '1' }, root)).toThrow('BLOB_READ_WRITE_TOKEN');
   });
 });

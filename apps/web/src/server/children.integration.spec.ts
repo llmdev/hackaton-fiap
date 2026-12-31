@@ -8,7 +8,7 @@ import { createServer } from './composition.ts';
 import { DrizzleChildRepository } from './infrastructure/child/drizzle-child-repository.ts';
 import { resetDatabase } from './infrastructure/db/seed.ts';
 import { LocalFileStorage } from './infrastructure/storage/local-file-storage.ts';
-import { connectTestDatabase, insertUsers, manualClock, queuedCodes, sequentialIds } from './testing/test-database.ts';
+import { connectTestDatabase, insertUsers, manualClock, queuedCodes, selectRows, sequentialIds } from './testing/test-database.ts';
 
 const connection = connectTestDatabase();
 const { db } = connection;
@@ -83,8 +83,8 @@ describe('cadastro de Crianças no Postgres', () => {
 
     await server.children.delete(ana, child.id, 'lia');
 
-    const rows = await db.execute(sql`select id from children where id = ${child.id}`);
-    expect(rows.rows).toEqual([]);
+    const rows = await selectRows<{ id: string }>(db, sql`select id from children where id = ${child.id}`);
+    expect(rows).toEqual([]);
     expect(await repository.listChildIds(ana.familyId)).toEqual([theo.id]);
     expect(await filesLeft()).toEqual([]);
   });
@@ -92,10 +92,10 @@ describe('cadastro de Crianças no Postgres', () => {
   it('CA-002-09: toda tabela com dados de uma Criança some junto com ela (chave estrangeira em cascata)', async () => {
     // Sensor para as tabelas que ainda vão chegar (Tarefas, Ocorrências, sementes…): uma coluna child_id
     // sem chave estrangeira para children com ON DELETE CASCADE deixaria dados depois da exclusão.
-    const columns = await db.execute<{ table_name: string }>(sql`
+    const columns = await selectRows<{ table_name: string }>(db, sql`
       select c.table_name from information_schema.columns c
       where c.table_schema = 'public' and c.column_name = 'child_id'`);
-    const cascades = await db.execute<{ table_name: string }>(sql`
+    const cascades = await selectRows<{ table_name: string }>(db, sql`
       select tc.table_name from information_schema.table_constraints tc
       join information_schema.key_column_usage kcu on kcu.constraint_name = tc.constraint_name and kcu.table_schema = tc.table_schema
       join information_schema.constraint_column_usage ccu on ccu.constraint_name = tc.constraint_name and ccu.table_schema = tc.table_schema
@@ -103,7 +103,7 @@ describe('cadastro de Crianças no Postgres', () => {
       where tc.constraint_type = 'FOREIGN KEY' and tc.table_schema = 'public'
         and kcu.column_name = 'child_id' and ccu.table_name = 'children' and ccu.column_name = 'id' and rc.delete_rule = 'CASCADE'`);
 
-    const withCascade = new Set(cascades.rows.map((row) => row.table_name));
-    expect(columns.rows.map((row) => row.table_name).filter((table) => !withCascade.has(table))).toEqual([]);
+    const withCascade = new Set(cascades.map((row) => row.table_name));
+    expect(columns.map((row) => row.table_name).filter((table) => !withCascade.has(table))).toEqual([]);
   });
 });
