@@ -31,7 +31,8 @@ let errors: Record<keyof typeof cases, string[]>;
 beforeAll(() => {
   const output = execFileSync(process.execPath, ['--input-type=module', '-e', LINT_SCRIPT, JSON.stringify(cases)], {
     cwd: webRoot,
-    env: { PATH: process.env['PATH'] ?? '', SystemRoot: process.env['SystemRoot'] ?? '' },
+    // Ambiente limpo (só o necessário para o Node achar o ESLint); NODE_ENV é exigido pelos tipos do Next.
+    env: { NODE_ENV: 'test', PATH: process.env['PATH'] ?? '', SystemRoot: process.env['SystemRoot'] ?? '' },
     encoding: 'utf8',
   });
   errors = JSON.parse(output) as Record<keyof typeof cases, string[]>;
