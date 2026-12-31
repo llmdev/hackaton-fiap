@@ -6,3 +6,4 @@ export * from './lib/child.ts';
 export * from './lib/task.ts';
 export * from './lib/my-day.ts';
 export * from './lib/access.ts';
+export * from './lib/progress.ts';
