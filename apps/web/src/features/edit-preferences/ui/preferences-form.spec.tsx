@@ -64,4 +64,29 @@ describe('PreferencesForm', () => {
     expect(screen.getByRole('switch', { name: 'Alto contraste' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Som' })).not.toBeChecked();
   });
+
+  it('salvando pelo teclado, o foco fica no botão e um segundo envio é ignorado', async () => {
+    let finish: (state: FormState<PreferencesField>) => void = () => undefined;
+    const action = vi.fn(
+      (_previous: FormState<PreferencesField>, _formData: FormData) =>
+        new Promise<FormState<PreferencesField>>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderForm(action);
+    const save = screen.getByRole('button', { name: 'Salvar preferências' });
+    save.focus();
+    await userEvent.keyboard('{Enter}');
+
+    const saving = await screen.findByRole('button', { name: 'Salvando…' });
+    expect(saving).toHaveFocus();
+    expect(saving).toHaveAttribute('aria-disabled', 'true');
+    expect(saving).toBeEnabled();
+    await userEvent.keyboard('{Enter}');
+    expect(action).toHaveBeenCalledTimes(1);
+
+    finish({ status: 'success', message: 'Preferências salvas.' });
+    expect(await screen.findByRole('status')).toHaveTextContent('Preferências salvas.');
+    expect(screen.getByRole('button', { name: 'Salvar preferências' })).toHaveFocus();
+  });
 });

@@ -39,6 +39,7 @@ export function PreferencesForm({ action, nickname, preferences: saved, signInWi
   // ficariam desligados na tela enquanto a prévia e o que foi salvo continuam ligados.
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const formData = new FormData(event.currentTarget);
     startTransition(() => formAction(formData));
   }
@@ -139,7 +140,9 @@ export function PreferencesForm({ action, nickname, preferences: saved, signInWi
         {state.status === 'error' && <Notice tone="danger">{state.message}</Notice>}
 
         <div>
-          <Button type="submit" icon="check" disabled={pending}>
+          {/* aria-disabled em vez de disabled: o botão não perde o foco enquanto salva (quem usa teclado ou
+              leitor de tela continua no mesmo lugar), e o envio repetido é barrado em `submit`. */}
+          <Button type="submit" icon="check" aria-disabled={pending}>
             {pending ? 'Salvando…' : 'Salvar preferências'}
           </Button>
         </div>
