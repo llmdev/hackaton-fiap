@@ -15,12 +15,12 @@ interface Case {
 }
 
 const cases = {
-  widgetToPage: { filePath: 'src/widgets/app-header/ui/bad.tsx', code: "export { HomePage } from '../../../pages/home/index.ts';\n" },
+  widgetToPage: { filePath: 'src/widgets/app-header/ui/bad.tsx', code: "export { MyDayPage } from '../../../pages/my-day/index.ts';\n" },
   widgetToOtherWidget: { filePath: 'src/widgets/other/ui/bad.tsx', code: "export { AppHeader } from '../../app-header/index.ts';\n" },
   routerToWidget: { filePath: 'src/app/bad.tsx', code: "export { AppHeader } from '../widgets/app-header/index.ts';\n" },
   pageToWidget: { filePath: 'src/pages/other/ui/ok.tsx', code: "export { AppHeader } from '../../../widgets/app-header/index.ts';\n" },
   sameSlice: { filePath: 'src/widgets/app-header/ui/ok.tsx', code: "export { childMenu } from '../model/menu.ts';\n" },
-  routerToPage: { filePath: 'src/app/ok.tsx', code: "export { HomePage } from '../pages/home/index.ts';\n" },
+  routerToPage: { filePath: 'src/app/ok.tsx', code: "export { MyDayPage } from '../pages/my-day/index.ts';\n" },
 } satisfies Record<string, Case>;
 
 type CaseName = keyof typeof cases;

@@ -21,6 +21,7 @@ export * from './family/entities/child.ts';
 export * from './occurrence/rules/confirmation-rule.ts';
 export * from './occurrence/entities/occurrence.ts';
 export * from './occurrence/entities/occurrence-timing.ts';
+export * from './occurrence/rules/day-view.ts';
 export * from './focus/entities/focus-block.ts';
 export * from './seeds/entities/seed-entry.ts';
 export * from './progress/rules/skill-mastery.ts';

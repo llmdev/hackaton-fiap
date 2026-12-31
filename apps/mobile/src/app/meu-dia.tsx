@@ -1,1 +1,1 @@
-export { HomePage as default } from '../pages/home/index.ts';
+export { MyDayPage as default } from '../pages/my-day/index.ts';

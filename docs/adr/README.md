@@ -36,3 +36,5 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0028](0028-migracoes-no-build-da-vercel.md) | Migrações no build da Vercel, com o driver pg e só em produção | Proposta |
 | [0029](0029-persistencia-de-tarefas-ocorrencias-e-escolhas.md) | Persistência de Tarefas, Ocorrências e Escolhas | Proposta |
 | [0030](0030-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Sessão da Criança no Better Auth, Aparelho vinculado e Padrão de desenho guardados só em hash | Proposta |
+| [0031](0031-api-da-crianca-em-eu-e-recarga-por-foco.md) | API da Criança em /api/eu, kit de Route Handler e recarga por foco | Proposta |
+| [0032](0032-livro-de-sementes-no-postgres.md) | Livro de Sementes no Postgres | Proposta |
