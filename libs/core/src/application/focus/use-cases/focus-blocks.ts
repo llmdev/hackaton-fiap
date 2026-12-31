@@ -15,7 +15,7 @@ export interface FocusBlockDeps {
 }
 
 /** Blocos de ontem e de hoje: um bloco que começa antes da meia-noite pode terminar depois. */
-async function recentBlocks(deps: FocusBlockDeps, childId: string, now: Date): Promise<FocusBlock[]> {
+async function recentBlocks(deps: Pick<FocusBlockDeps, 'focusBlocks'>, childId: string, now: Date): Promise<FocusBlock[]> {
   const today = toSaoPauloDate(now);
   return deps.focusBlocks.listByChild(childId, addDays(today, -1), today);
 }
@@ -85,6 +85,13 @@ export async function countFocusBlocksTodayUseCase(deps: CountFocusBlocksDeps, c
   } else if (!(await deps.children.listChildIds(actor.familyId)).includes(childId)) {
     throw new DomainError('access.other-family', 'Esta criança é de outra família.');
   }
-  const now = deps.clock.now();
+  return countDoneBlocksToday(deps, childId, deps.clock.now());
+}
+
+/**
+ * Blocos feitos hoje (America/Sao_Paulo) por uma criança, sem checar quem pergunta: quem chama já
+ * garantiu o acesso (a contagem acima, o painel semanal do Responsável).
+ */
+export async function countDoneBlocksToday(deps: Pick<FocusBlockDeps, 'focusBlocks'>, childId: string, now: Date): Promise<number> {
   return countDoneBlocks(await recentBlocks(deps, childId, now), toSaoPauloDate(now));
 }

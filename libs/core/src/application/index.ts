@@ -74,3 +74,6 @@ export * from './access/use-cases/link-device.ts';
 export * from './access/use-cases/list-device-children.ts';
 export * from './access/use-cases/manage-child-pattern.ts';
 export * from './access/use-cases/sign-in-child.ts';
+// Painel semanal do Responsável (#23)
+export * from './occurrence/ports/weekly-agenda.ts';
+export * from './occurrence/use-cases/get-weekly-dashboard.ts';
