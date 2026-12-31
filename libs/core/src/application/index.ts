@@ -72,3 +72,15 @@ export * from './access/use-cases/link-device.ts';
 export * from './access/use-cases/list-device-children.ts';
 export * from './access/use-cases/manage-child-pattern.ts';
 export * from './access/use-cases/sign-in-child.ts';
+// --- Chat da família e "Preciso de ajuda" (spec 004, #25) ---
+export * from './chat/ports/conversation-repository.ts';
+export * from './chat/ports/help-request-repository.ts';
+export * from './chat/ports/conversation-read-repository.ts';
+export * from './chat/ports/chat-notices.ts';
+export * from './chat/use-cases/conversation-access.ts';
+export * from './chat/use-cases/send-message.ts';
+export * from './chat/use-cases/list-messages.ts';
+export * from './chat/use-cases/ask-help.ts';
+export * from './chat/use-cases/resolve-help.ts';
+export * from './chat/use-cases/mark-read.ts';
+export * from './chat/use-cases/unread-counts.ts';
