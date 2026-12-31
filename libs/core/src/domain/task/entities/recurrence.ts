@@ -7,10 +7,20 @@ export type Recurrence =
   | { readonly kind: 'daily' }
   | { readonly kind: 'weekly'; readonly weekdays: readonly Weekday[] };
 
+/**
+ * Dias da semana sem repetição e em ordem, ou `null` se a lista estiver vazia ou tiver um dia inválido.
+ * Usada pela Tarefa e pelo Compromisso (que também se repete toda semana nos dias escolhidos).
+ */
+export function normalizeWeekdays(weekdays: readonly Weekday[]): Weekday[] | null {
+  const unique = [...new Set(weekdays)].sort((a, b) => a - b);
+  if (unique.length === 0 || unique.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) return null;
+  return unique;
+}
+
 export function validateRecurrence(recurrence: Recurrence): Recurrence {
   if (recurrence.kind !== 'weekly') return recurrence;
-  const weekdays = [...new Set(recurrence.weekdays)].sort((a, b) => a - b);
-  if (weekdays.length === 0 || weekdays.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) {
+  const weekdays = normalizeWeekdays(recurrence.weekdays);
+  if (!weekdays) {
     throw new DomainError('task.recurrence-invalid', 'Escolha pelo menos um dia da semana válido.');
   }
   return { kind: 'weekly', weekdays };

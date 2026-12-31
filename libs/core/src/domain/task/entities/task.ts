@@ -74,6 +74,11 @@ export interface Task {
 export const DEFAULT_CONFIRMATION: ConfirmationMode = { kind: 'by-level', level: 3 };
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+/** Um horário do dia em "HH:MM" (00:00 a 23:59), como no horário da Tarefa e do Compromisso. */
+export function isTimeOfDay(value: string): boolean {
+  return TIME_PATTERN.test(value);
+}
+
 function fail(code: string, message: string): never {
   throw new DomainError(code, message);
 }
@@ -107,7 +112,7 @@ function validateDefinition(definition: TaskDefinition, today: CalendarDate): Ta
     fail('task.date-in-past', 'A data da tarefa não pode estar no passado.');
   }
   const { schedule } = definition;
-  if (schedule && (!TIME_PATTERN.test(schedule.start) || !TIME_PATTERN.test(schedule.end) || schedule.start >= schedule.end)) {
+  if (schedule && (!isTimeOfDay(schedule.start) || !isTimeOfDay(schedule.end) || schedule.start >= schedule.end)) {
     fail('task.schedule-invalid', 'O horário precisa de início e fim, com o fim depois do início.');
   }
   if (schedule && definition.childCanReorder) {

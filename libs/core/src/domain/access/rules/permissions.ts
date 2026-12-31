@@ -1,8 +1,8 @@
 import { DomainError } from '../../shared/domain-error.ts';
 import type { Actor } from '../entities/actor.ts';
 
-/** Recursos que só um Responsável cadastra, edita e exclui (spec 002, RN04). */
-export type ManagedResource = 'child' | 'task' | 'reward';
+/** Recursos que só um Responsável cadastra, edita e exclui (spec 002, RN04; Compromisso, spec 003). */
+export type ManagedResource = 'child' | 'task' | 'reward' | 'commitment';
 
 /**
  * Garante que o Actor é Responsável da Família informada.

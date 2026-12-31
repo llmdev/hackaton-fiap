@@ -16,7 +16,7 @@ function codeOf(action: () => void): string | undefined {
 }
 
 describe('permissões por papel', () => {
-  const resources: ManagedResource[] = ['child', 'task', 'reward'];
+  const resources: ManagedResource[] = ['child', 'task', 'reward', 'commitment'];
   const operations = ['cadastrar', 'editar', 'excluir'] as const;
   const cases = resources.flatMap((resource) => operations.map((operation) => [operation, resource] as const));
 
