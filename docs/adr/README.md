@@ -40,3 +40,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0032](0032-livro-de-sementes-no-postgres.md) | Livro de Sementes no Postgres | Proposta |
 | [0033](0033-aplicacao-das-preferencias-de-acessibilidade.md) | Aplicação das Preferências de acessibilidade no servidor, no web e no app | Proposta |
 | [0034](0034-typecheck-de-verdade-em-todo-projeto.md) | Typecheck de verdade em todo projeto, sem noEmit nos tsconfig referenciados | Proposta |
+| [0035](0035-transacao-compartilhada-e-tabelas-de-progresso-e-loja.md) | Transação compartilhada por contexto e tabelas de progresso e loja | Proposta |

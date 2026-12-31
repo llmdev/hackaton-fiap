@@ -1,7 +1,7 @@
 import nx from '@nx/eslint-plugin';
 import boundaries from 'eslint-plugin-boundaries';
 import nextVitals from 'eslint-config-next/core-web-vitals';
-import baseConfig from '../../eslint.config.mjs';
+import baseConfig, { TOKEN_SYNTAX_RESTRICTIONS } from '../../eslint.config.mjs';
 
 // Camadas do Feature-Sliced Design no web (ADR-0019, ADR-0023, ADR-0025).
 // Fica aqui, e não na raiz, porque cada app tem as próprias pastas; o mobile tem a sua versão.
@@ -84,6 +84,23 @@ const eslintConfig = [
       ],
       // Todo arquivo de código do app pertence a uma camada (a regra não aceita mensagem própria).
       'boundaries/no-unknown-files': 'error',
+    },
+  },
+  {
+    // Transação só pelo helper (ADR-0035). Repete os seletores de tokens da raiz porque este bloco
+    // substitui o no-restricted-syntax inteiro. Teste negativo: sensors/transaction-boundary.spec.ts.
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    ignores: ['src/server/infrastructure/db/transaction.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...TOKEN_SYNTAX_RESTRICTIONS,
+        {
+          selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='transaction']",
+          message:
+            'Transação aberta fora do helper. POR QUÊ: uma transação dentro de outra pega uma segunda conexão e trava esperando o lock da primeira; a chave de idempotência e as escritas da ação precisam da mesma transação (docs/adr/0035-transacao-compartilhada-e-tabelas-de-progresso-e-loja.md). COMO CORRIGIR: use inTransaction(db, fn, scope?) de src/server/infrastructure/db/transaction.ts e, nos repositórios, currentDb(this.db).',
+        },
+      ],
     },
   },
 ];

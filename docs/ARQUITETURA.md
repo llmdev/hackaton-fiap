@@ -75,6 +75,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
 | API da criança | Rotas da própria Criança em `/api/eu/*`, ações devolvem o dia inteiro; o app recarrega ao ganhar foco, sem polling | [0031](adr/0031-api-da-crianca-em-eu-e-recarga-por-foco.md) | Proposta |
 | Livro de Sementes | Tabela `seed_entries` (um lançamento por linha, detalhes em jsonb), saldo calculado no core | [0032](adr/0032-livro-de-sementes-no-postgres.md) | Proposta |
+| Transação e idempotência | `inTransaction`/`currentDb` por AsyncLocalStorage em `db/transaction.ts` (único lugar com `.transaction(`); chave de idempotência na mesma transação da ação; criança travada com `FOR NO KEY UPDATE`; tabelas `idempotency_keys`, `skill_days`, `achievements`, `rewards`, `exchange_requests` | [0035](adr/0035-transacao-compartilhada-e-tabelas-de-progresso-e-loja.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta. Dados (2026-12-21): PostgreSQL 17 (Docker no local e no CI; o projeto do Neon precisa usar a mesma versão major), Drizzle ORM 0.45 e drizzle-kit 0.31.
 
@@ -105,10 +106,11 @@ apps/
     src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores;
                        app-server.ts (servidor dentro do Next), session.ts (guardas de sessão: requireGuardian…),
                        account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs; route-kit.ts: withActor, withDomainErrors, parseBody, statusOf; my-day.ts: rotas /api/eu da Criança)
-    src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
+    src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed; transaction.ts: transação compartilhada, ADR-0035),
                        auth/ (Better Auth, plugin do login da Criança e entrega do link de senha), family/, child/, task/ e seeds/ (repositórios Drizzle;
                        Tarefas, Ocorrências e Escolhas em jsonb no formato do core, ADR-0029; Livro de Sementes, ADR-0032),
                        access/ (aparelhos vinculados, credenciais da Criança, hash do padrão, alerta no log), preferences/ (preferências de acessibilidade, ADR-0033),
+                       idempotency/, progress/ e rewards/ (chave de idempotência, dias de domínio, Conquistas, Recompensas e Pedidos de troca, ADR-0035),
                        storage/ (fotos: Vercel Blob privado com `BLOB_READ_WRITE_TOKEN`; sem ele, disco em `.data/uploads` no local),
                        system/ (relógio, ids, códigos de convite)
     src/server/testing/  apoio dos testes de integração contra o Postgres (*.integration.spec.ts)

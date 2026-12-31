@@ -51,7 +51,7 @@ export async function requestExchangeUseCase(deps: RequestExchangeDeps, command:
       availableSeeds(entries, requests),
     );
     await deps.exchangeRequests.save(request);
-  });
+  }, { familyId: actor.familyId, childId });
   const request = await deps.exchangeRequests.findByRequestKey(childId, requestKey);
   if (!request || request.familyId !== actor.familyId) {
     throw new DomainError('exchange.not-found', 'Pedido de troca não encontrado.');

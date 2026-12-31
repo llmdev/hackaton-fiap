@@ -7,6 +7,11 @@ export const problemSchema = z.object({
   status: z.number().int(),
   detail: z.string(),
   code: z.string(),
+  /**
+   * Extensão do problem+json para `occurrence.minimum-time-not-reached`: quantos segundos de foco ainda
+   * faltam, para a tela mostrar "faltam N min" sem ler o texto (CA-001-22).
+   */
+  remainingSeconds: z.number().int().optional(),
 });
 
 export type Problem = z.infer<typeof problemSchema>;

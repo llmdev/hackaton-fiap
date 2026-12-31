@@ -1,6 +1,7 @@
 import type { Child, ChildDirectory, ChildRepository } from '@rotininha/core';
 import { and, asc, eq } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
+import { currentDb, inTransaction } from '../db/transaction.ts';
 import { children, users } from '../db/schema.ts';
 
 /**
@@ -16,7 +17,7 @@ export class DrizzleChildRepository implements ChildRepository, ChildDirectory {
 
   async save(child: Child): Promise<void> {
     const { nickname, birthYear, avatarTone, photoKey } = child;
-    const saved = await this.db
+    const saved = await currentDb(this.db)
       .insert(children)
       .values(child)
       .onConflictDoUpdate({
@@ -30,7 +31,7 @@ export class DrizzleChildRepository implements ChildRepository, ChildDirectory {
   }
 
   async findById(familyId: string, childId: string): Promise<Child | null> {
-    const [row] = await this.db
+    const [row] = await currentDb(this.db)
       .select()
       .from(children)
       .where(and(eq(children.familyId, familyId), eq(children.id, childId)));
@@ -38,11 +39,11 @@ export class DrizzleChildRepository implements ChildRepository, ChildDirectory {
   }
 
   async listByFamily(familyId: string): Promise<Child[]> {
-    return this.db.select().from(children).where(eq(children.familyId, familyId)).orderBy(asc(children.createdAt), asc(children.id));
+    return currentDb(this.db).select().from(children).where(eq(children.familyId, familyId)).orderBy(asc(children.createdAt), asc(children.id));
   }
 
   async delete(familyId: string, childId: string): Promise<void> {
-    await this.db.transaction(async (tx) => {
+    await inTransaction(this.db, async (tx) => {
       const deleted = await tx
         .delete(children)
         .where(and(eq(children.familyId, familyId), eq(children.id, childId)))

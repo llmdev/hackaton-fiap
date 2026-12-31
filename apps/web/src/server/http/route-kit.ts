@@ -1,7 +1,7 @@
 // Auxiliares dos Route Handlers da API HTTP (ADR-0021): sessão, corpo validado pelos contracts e regras do
 // core traduzidas em problem+json. Cada contexto (acesso, Meu dia, preferências…) monta as suas funções
 // de resposta com estes blocos, em vez de repetir try/catch e mapeamento de status.
-import { DomainError, type Actor } from '@rotininha/core';
+import { DomainError, MinimumTimeNotReachedError, type Actor } from '@rotininha/core';
 import { problemResponse, unauthenticated } from './problem.ts';
 
 /** Respostas com dados da Família ou segredos não ficam em cache. */
@@ -26,7 +26,9 @@ export async function withDomainErrors(handle: () => Promise<Response>): Promise
   } catch (error) {
     if (error instanceof DomainError) {
       const status = statusOf(error.code);
-      return problemResponse({ status, title: TITLES[status] ?? 'Não deu certo', detail: error.message, code: error.code });
+      // Extensões do problem+json que a tela usa sem ler o texto (CA-001-22: quanto falta de foco).
+      const extensions = error instanceof MinimumTimeNotReachedError ? { remainingSeconds: error.remainingSeconds } : {};
+      return problemResponse({ status, title: TITLES[status] ?? 'Não deu certo', detail: error.message, code: error.code, ...extensions });
     }
     throw error;
   }

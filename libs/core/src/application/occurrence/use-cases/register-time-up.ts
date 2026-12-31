@@ -35,6 +35,6 @@ export async function registerTimeUpUseCase(deps: RegisterTimeUpDeps, command: R
     if (!alert) return;
     await deps.occurrences.save(occurrence);
     await deps.alerts.send(alert);
-  });
+  }, { familyId: actor.familyId, childId: actor.id });
   return findFamilyOccurrence(deps.occurrences, actor.familyId, opened.id);
 }

@@ -27,6 +27,6 @@ export async function requestReviewUseCase(deps: RequestReviewDeps, command: Req
   await deps.idempotency.once(decisionKey(read), async () => {
     const current = await findFamilyOccurrence(deps.occurrences, actor.familyId, occurrenceId);
     await deps.occurrences.save(requestReview(current, actor, comment, deps.clock.now()));
-  });
+  }, { familyId: read.familyId, childId: read.childId });
   return findFamilyOccurrence(deps.occurrences, actor.familyId, occurrenceId);
 }
