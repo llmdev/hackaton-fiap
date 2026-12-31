@@ -5,3 +5,5 @@ export * from './lib/family.ts';
 export * from './lib/child.ts';
 export * from './lib/task.ts';
 export * from './lib/access.ts';
+export * from './lib/guided-task.ts';
+export * from './lib/focus-session.ts';
