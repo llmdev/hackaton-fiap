@@ -112,3 +112,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** pegou. O cenário de integração com duas chaves diferentes acusou "deadlock detected" antes do commit. Os testes com uma chave só não teriam mostrado o problema.
 - **Guide criado ou ajustado:** ADR-0035 e o comentário de `lockChild` em `apps/web/src/server/infrastructure/db/transaction.ts`. **Regra:** para serializar escritas por uma linha pai, use `FOR NO KEY UPDATE`, que convive com o `KEY SHARE` das chaves estrangeiras. Sempre trave por `lockChild`/`inTransaction`, nunca com SQL próprio.
 - **Sensor criado ou ajustado:** cenário de regressão em `idempotency.integration.spec.ts` (dois Brindes simultâneos com chaves diferentes).
+
+## 2026-12-31 — Gerador do Nx reformatou arquivos de configuração inteiros
+
+- **O que aconteceu:** ao rodar `nx g @nx/playwright:configuration` para criar o `apps/web-e2e` (#29), o gerador passou o Prettier no `eslint.config.mjs` e no `nx.json` da raiz. A mudança útil eram duas linhas (o ignore de `test-output` e o plugin do Playwright), mas o diff mexia em quase todas as linhas das regras de fronteira, o que esconde a mudança real na revisão de um arquivo de sensor. O mesmo gerador também tocou o `.vscode/extensions.json`.
+- **Por que o harness não pegou:** formatação não quebra nenhum sensor; só a leitura do diff mostra.
+- **Guide criado ou ajustado:** esta entrada. **Regra:** depois de um `nx g`, leia o `git diff` dos arquivos da raiz (`eslint.config.mjs`, `nx.json`, `tsconfig.json`, `package.json`); se o gerador reformatou, restaure com `git checkout <arquivo>` e reaplique só a mudança necessária.
+- **Sensor criado ou ajustado:** nenhum.

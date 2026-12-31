@@ -1,0 +1,46 @@
+{
+  "name": "@rotininha/web-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "web-e2e",
+    "tags": [
+      "scope:web",
+      "type:e2e"
+    ],
+    "implicitDependencies": [
+      "web"
+    ],
+    "targets": {
+      "e2e": {
+        "dependsOn": [
+          {
+            "projects": [
+              "web"
+            ],
+            "target": "build"
+          }
+        ],
+        "inputs": [
+          "default",
+          "^production",
+          {
+            "externalDependencies": [
+              "@playwright/test"
+            ]
+          },
+          {
+            "env": "CI"
+          },
+          {
+            "env": "E2E_DATABASE_URL"
+          },
+          {
+            "env": "E2E_PORT"
+          }
+        ]
+      }
+    }
+  }
+}

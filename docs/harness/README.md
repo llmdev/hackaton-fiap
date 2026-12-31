@@ -64,7 +64,8 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | Revisão por IA no PR | inferencial | PR | 💤 |
 | Bloqueio de commit direto na `main` e nome de branch `<tipo>/<descricao>` (ADR-0015) | computacional | pre-commit; nome da branch também no CI | ✅ |
 | Proteção da `main` no GitHub: PR obrigatório, aprovação humana e o job `sensores` do CI obrigatório (ADR-0015) | computacional | push / PR | 💤 desligada por decisão do time em 2026-12-16: o repositório é privado no plano gratuito do GitHub, que não aplica proteção de branch. A barreira é o pre-commit e o CI vermelho no PR |
-| E2E web e mobile | computacional | CI pós-integração | 💤 |
+| E2E do web com Playwright (ADR-0020, ADR-0036): projeto `apps/web-e2e` contra o `next start` (porta 3100) e o banco `rotininha_test_e2e`, com migrações e seed no `globalSetup`; só Chromium | computacional | CI (job `e2e`, em paralelo aos sensores, quando o `web-e2e` é afetado); local sob demanda (`pnpm e2e`) | ✅ fumaça "o Responsável entra, cria uma Tarefa e a vê na lista"; o fluxo central completo (conclusão pela API, confirmação e saldo) entra com a #20. Teste negativo manual em 2026-12-31: exigir a Tarefa no período errado faz o teste falhar |
+| E2E do mobile | computacional | — | 💤 fora do MVP (ADR-0020) |
 | Mutation testing do `domain` | computacional | CI pós-integração | 💤 |
 | Código morto e dependências desatualizadas | computacional | contínuo (agendado) | 💤 |
 
@@ -75,8 +76,8 @@ Status: ✅ ativo · 🕓 planejado (entra quando o workspace Nx for criado) · 
 | **Após cada edição** (hook `PostToolUse`) | docs/ADRs se for `.md`; ESLint se for código; Stylelint se for `.css` | segundos |
 | **Fim de cada turno do agente** (hook `Stop`) | docs; critérios de aceitação; `nx sync`; `nx affected -t lint lint-styles typecheck test` desde o último commit | ~20 s |
 | **Pre-commit** (`.githooks/pre-commit`) | nome da branch (nunca `main`) + o mesmo do fim de turno + `nx affected -t build` (sem o mobile) | ~1 min |
-| **CI** (PR para a `main` e push na `main`) | nome da branch, docs, critérios, `nx sync:check`, `nx affected -t lint lint-styles typecheck test build`, migrações em dia e testes de integração com Postgres; depois: Playwright e revisão por IA | minutos |
-| **Pós-integração / agendado** | E2E, mutation testing, drift | minutos a horas |
+| **CI** (PR para a `main` e push na `main`) | nome da branch, docs, critérios, `nx sync:check`, `nx affected -t lint lint-styles typecheck test build`, migrações em dia e testes de integração com Postgres; em paralelo, o job `e2e` (Playwright, só se o `web-e2e` for afetado); depois: revisão por IA | minutos |
+| **Pós-integração / agendado** | mutation testing, drift | minutos a horas |
 
 Implementação: [`.claude/settings.json`](../../.claude/settings.json) e [`.githooks/pre-commit`](../../.githooks/pre-commit) chamam [`scripts/harness/hook.mjs`](../../scripts/harness/hook.mjs), nos modos `post-edit`, `stop` e `pre-commit`. As regras de lint ficam em [`eslint.config.mjs`](../../eslint.config.mjs) (as do FSD do web em `apps/web/eslint.config.mjs`) e as de CSS em [`stylelint.config.mjs`](../../stylelint.config.mjs). Os testes negativos dos sensores ficam junto dos testes do projeto (`sensors/`), então rodam em todo `nx test`. O pre-commit é ativado pelo script `prepare` do `package.json` (`git config core.hooksPath .githooks`).
 

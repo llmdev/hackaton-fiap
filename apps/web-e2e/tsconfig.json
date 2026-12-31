@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "out-tsc/playwright",
+    "sourceMap": false,
+    "types": ["node"]
+  },
+  "include": ["playwright.config.mts", "e2e/**/*.ts", "support/**/*.ts"],
+  "exclude": ["out-tsc", "test-output", "eslint.config.mjs"]
+}

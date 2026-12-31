@@ -26,6 +26,9 @@
     },
     {
       "path": "./libs/ui-web"
+    },
+    {
+      "path": "./apps/web-e2e"
     }
   ],
   "compilerOptions": {}
