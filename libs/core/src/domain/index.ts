@@ -32,3 +32,5 @@ export * from './access/entities/drawn-pattern.ts';
 export * from './access/entities/pattern-lock.ts';
 export * from './access/entities/linked-device.ts';
 export * from './access/entities/child-credential.ts';
+// Painel semanal do Responsável (#23)
+export * from './occurrence/rules/week-view.ts';

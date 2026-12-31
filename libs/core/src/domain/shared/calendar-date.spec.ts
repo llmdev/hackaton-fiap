@@ -1,5 +1,5 @@
 import { DomainError } from './domain-error.ts';
-import { addDays, calendarDate, datesBetween, toSaoPauloDate, toSaoPauloTime, weekdayOf } from './calendar-date.ts';
+import { addDays, calendarDate, datesBetween, toSaoPauloDate, toSaoPauloTime, weekdayOf, weekStartOf } from './calendar-date.ts';
 
 describe('CalendarDate', () => {
   it('CA-002-13: às 23h50 em São Paulo vale a data de São Paulo, mesmo que em UTC já seja o dia seguinte', () => {
@@ -30,6 +30,14 @@ describe('CalendarDate', () => {
     expect(weekdayOf(calendarDate('2026-12-13'))).toBe(0);
     expect(weekdayOf(calendarDate('2026-12-14'))).toBe(1);
     expect(weekdayOf(calendarDate('2026-12-19'))).toBe(6);
+  });
+
+  it('a semana vai de segunda a domingo: qualquer dia dela dá a mesma segunda', () => {
+    expect(weekStartOf(calendarDate('2026-12-14'))).toBe('2026-12-14');
+    expect(weekStartOf(calendarDate('2026-12-17'))).toBe('2026-12-14');
+    expect(weekStartOf(calendarDate('2026-12-20'))).toBe('2026-12-14');
+    // Atravessa o ano: a semana do dia 1º de janeiro de 2027 (sexta) começa em 28/12/2026.
+    expect(weekStartOf(calendarDate('2027-01-01'))).toBe('2026-12-28');
   });
 
   it('lista os dias de um intervalo, inclusive as pontas', () => {

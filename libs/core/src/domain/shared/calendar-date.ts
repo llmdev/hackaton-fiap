@@ -77,3 +77,11 @@ export function datesBetween(from: CalendarDate, to: CalendarDate): CalendarDate
   for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date);
   return dates;
 }
+
+/** Dias de uma semana do Rotininha: de segunda a domingo. */
+export const WEEK_LENGTH = 7;
+
+/** A segunda-feira da semana (segunda a domingo) que contém a data. */
+export function weekStartOf(date: CalendarDate): CalendarDate {
+  return addDays(date, -((weekdayOf(date) + 6) % WEEK_LENGTH));
+}
