@@ -15,7 +15,7 @@ export interface FocusBlockDeps {
 }
 
 /** Blocos de ontem e de hoje: um bloco que começa antes da meia-noite pode terminar depois. */
-async function recentBlocks(deps: FocusBlockDeps, childId: string, now: Date): Promise<FocusBlock[]> {
+export async function recentFocusBlocks(deps: FocusBlockDeps, childId: string, now: Date): Promise<FocusBlock[]> {
   const today = toSaoPauloDate(now);
   return deps.focusBlocks.listByChild(childId, addDays(today, -1), today);
 }
@@ -40,7 +40,7 @@ export async function startFocusBlockUseCase(deps: StartFocusBlockDeps, command:
   const now = deps.clock.now();
   const age = await deps.childAges.ageOf(actor.id, toSaoPauloDate(now));
   const block = startFocusBlock({ id: deps.ids.next(), familyId: actor.familyId, childId: actor.id, age, minutes, at: now });
-  for (const running of (await recentBlocks(deps, actor.id, now)).filter((b) => b.status === 'running')) {
+  for (const running of (await recentFocusBlocks(deps, actor.id, now)).filter((b) => b.status === 'running')) {
     await deps.focusBlocks.save(endFocusBlock(running, now));
   }
   await deps.focusBlocks.save(block);
@@ -86,5 +86,5 @@ export async function countFocusBlocksTodayUseCase(deps: CountFocusBlocksDeps, c
     throw new DomainError('access.other-family', 'Esta criança é de outra família.');
   }
   const now = deps.clock.now();
-  return countDoneBlocks(await recentBlocks(deps, childId, now), toSaoPauloDate(now));
+  return countDoneBlocks(await recentFocusBlocks(deps, childId, now), toSaoPauloDate(now));
 }
