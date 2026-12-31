@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AccessibilityPreferencesProvider } from '@rotininha/ui-mobile';
 import { dayItem, myDay } from '../../../shared/testing/day-fixtures.ts';
 import { renderInApp } from '../../../shared/testing/render.tsx';
 import { MyDayPage } from './my-day-page.tsx';
@@ -121,5 +122,28 @@ describe('Meu dia', () => {
     await renderInApp(<MyDayPage />);
     await vi.waitFor(() => expect(mocks.router.replace).toHaveBeenCalledWith('/'));
     expect(mocks.access.refresh).toHaveBeenCalled();
+  });
+
+  it('modo simples: só a atividade de agora e "Ver o dia todo", que abre a linha do tempo', async () => {
+    mocks.api.myDay.mockResolvedValue(
+      myDay({
+        items: [dayItem('escovar', { title: 'Escovar os dentes', period: 'morning' }), dayItem('ler', { title: 'Ler um livro' })],
+        featuredOccurrenceId: 'ler@2027-01-04',
+      }),
+    );
+    await renderInApp(
+      <AccessibilityPreferencesProvider simpleMode>
+        <MyDayPage />
+      </AccessibilityPreferencesProvider>,
+    );
+
+    expect(await screen.findByLabelText('Agora: Ler um livro, 2 sementes, Para fazer')).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'Seu dia' })).toBeNull();
+    expect(screen.queryByRole('header', { name: 'Manhã' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ver o dia todo' }));
+
+    expect(screen.getByRole('header', { name: 'Seu dia' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ver só o agora' })).toBeTruthy();
   });
 });

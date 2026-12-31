@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider } from '@rotininha/ui-mobile';
 import { AppHeader } from './app-header.tsx';
 
-const router = vi.hoisted(() => ({ navigate: vi.fn(), pathname: '/' }));
+const router = vi.hoisted(() => ({ navigate: vi.fn(), pathname: '/meu-dia' }));
 
 vi.mock('expo-router', () => ({
   usePathname: () => router.pathname,
@@ -26,7 +26,7 @@ function renderHeader(variant: 'hero' | 'compact' = 'hero') {
 describe('AppHeader', () => {
   beforeEach(() => {
     router.navigate.mockClear();
-    router.pathname = '/';
+    router.pathname = '/meu-dia';
   });
 
   it('mostra o título como cabeçalho e o subtítulo', async () => {
@@ -46,6 +46,7 @@ describe('AppHeader', () => {
     for (const soon of ['Sessão de foco', 'Loja de trocas', 'Conversa']) {
       expect(screen.getByRole('link', { name: `${soon}, em breve` })).toBeDisabled();
     }
+    expect(screen.getByRole('link', { name: 'Cores e som' })).toBeEnabled();
   });
 
   it('tocar na tela atual só fecha o menu, sem navegar', async () => {
@@ -58,13 +59,13 @@ describe('AppHeader', () => {
     expect(screen.getByRole('button', { name: 'Abrir menu', includeHiddenElements: true })).toBeCollapsed();
   });
 
-  it('em outra tela, tocar em "Meu dia" navega para o início', async () => {
+  it('em outra tela, tocar em "Meu dia" navega para o dia da Criança', async () => {
     router.pathname = '/outra';
     await renderHeader('compact');
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir menu' }));
 
     await fireEvent.press(screen.getByRole('link', { name: 'Meu dia' }));
 
-    expect(router.navigate).toHaveBeenCalledWith('/');
+    expect(router.navigate).toHaveBeenCalledWith('/meu-dia');
   });
 });

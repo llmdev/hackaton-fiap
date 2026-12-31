@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { MyDayResponse } from '@rotininha/contracts';
 import type { NativeTheme } from '@rotininha/design-tokens';
-import { Button, Card, Notice, useTheme, useThemedStyles } from '@rotininha/ui-mobile';
+import { Button, Card, Notice, useSimpleMode, useTheme, useThemedStyles } from '@rotininha/ui-mobile';
 import { GREETINGS, isDone } from '../../../entities/occurrence/index.ts';
 import { SeedBalance } from '../../../entities/seeds/index.ts';
 import { ChoicePicker } from '../../../features/choose-task/index.ts';
@@ -14,7 +14,10 @@ import { DayTimeline } from '../../../widgets/day-timeline/index.ts';
 import { FeaturedActivity } from '../../../widgets/featured-activity/index.ts';
 import { formatDayLabel, useMyDay } from '../model/use-my-day.ts';
 
-/** "Meu dia" da Criança (RF11, RF13): saldo, a atividade de agora, o "Eu escolho" e a linha do tempo. */
+/**
+ * "Meu dia" da Criança (RF11, RF13): saldo, a atividade de agora, o "Eu escolho" e a linha do tempo.
+ * No modo simples (ADR-0033), uma ação por tela: só a atividade de agora (ou a escolha da vez) e "Ver o dia todo".
+ */
 export function MyDayPage() {
   const styles = useThemedStyles(createStyles);
   const theme = useTheme();
@@ -67,9 +70,15 @@ interface DayContentProps {
 
 function DayContent({ day, onUpdated, actionError, onError }: DayContentProps) {
   const styles = useThemedStyles(createStyles);
+  const simpleMode = useSimpleMode();
+  const [showAll, setShowAll] = useState(false);
   const featured = day.items.find((item) => item.occurrenceId === day.featuredOccurrenceId) ?? null;
   const nothingToday = day.items.length === 0 && day.pendingChoices.length === 0;
   const allDone = day.items.length > 0 && day.items.every(isDone);
+  const simple = simpleMode && !showAll;
+  // No modo simples, a escolha pendente só aparece quando não há atividade de agora (uma ação por vez).
+  const choices = simple ? (featured ? [] : day.pendingChoices.slice(0, 1)) : day.pendingChoices;
+  const hiddenSomething = simple && (day.items.length > 0 || day.pendingChoices.length > choices.length);
 
   return (
     <>
@@ -92,7 +101,7 @@ function DayContent({ day, onUpdated, actionError, onError }: DayContentProps) {
         </Notice>
       ) : null}
 
-      {day.pendingChoices.map((choice) => (
+      {choices.map((choice) => (
         <Card key={choice.choiceId} style={styles.choice}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             Eu escolho
@@ -101,7 +110,18 @@ function DayContent({ day, onUpdated, actionError, onError }: DayContentProps) {
         </Card>
       ))}
 
-      {day.items.length > 0 ? (
+      {hiddenSomething ? (
+        <Button variant="secondary" block onPress={() => setShowAll(true)}>
+          Ver o dia todo
+        </Button>
+      ) : null}
+      {simpleMode && showAll ? (
+        <Button variant="quiet" size="sm" onPress={() => setShowAll(false)}>
+          Ver só o agora
+        </Button>
+      ) : null}
+
+      {!simple && day.items.length > 0 ? (
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             Seu dia
