@@ -8,7 +8,7 @@ type SeedRow = typeof seedEntries.$inferSelect;
 
 /**
  * Livro de Sementes no Postgres (ADR-0032). As escritas de uma mesma Criança são serializadas com
- * `SELECT … FOR UPDATE` na linha dela em children (`inTransaction` com a criança no escopo, ADR-0035), como
+ * `SELECT … FOR NO KEY UPDATE` na linha dela em children (`inTransaction` com a criança no escopo, ADR-0035), como
  * a porta pede, e conferem a Família pela mesma linha: uma linha de outra Família nunca entra no livro desta
  * Criança. Dentro de outra transação (o `once` de um caso de uso), entra nela em vez de abrir uma segunda,
  * e a criança já travada não é travada de novo. `add` é idempotente pelo id.

@@ -177,7 +177,8 @@ describe('transação compartilhada', () => {
     expect(await seedLedger.listByChild('lia')).toEqual([]);
   });
 
-  it('dois Brindes simultâneos para a mesma criança, cada um com a sua chave, entram os dois', async () => {
+  // Regressão: com FOR UPDATE, o KEY SHARE da chave estrangeira das duas chaves dava deadlock (ADR-0035).
+  it('dois Brindes simultâneos para a mesma criança, cada um com a sua chave, entram os dois, sem deadlock', async () => {
     const gift = (id: string) => createGift({ id, familyId: 'silva', childId: 'lia', seeds: 5, by: 'ana', at: new Date('2027-01-04T15:00:00.000Z') });
 
     const results = await withinMs(10_000, Promise.all([store.once('k1', () => seedLedger.add(gift('g1')), lia), store.once('k2', () => seedLedger.add(gift('g2')), lia)]));

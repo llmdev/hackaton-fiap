@@ -63,16 +63,21 @@ export async function inTransaction<T>(db: Database, fn: (tx: Database) => Promi
 }
 
 /**
- * `SELECT … FOR UPDATE` na linha da criança: até a transação terminar, outra transação que trave a mesma
- * criança espera. É o que impede duas trocas (ou um ajuste e uma troca) de passarem do saldo disponível.
+ * `SELECT … FOR NO KEY UPDATE` na linha da criança: até a transação terminar, outra transação que trave a
+ * mesma criança espera. É o que impede duas trocas (ou um ajuste e uma troca) de passarem do saldo disponível.
  * Travar de novo na mesma transação não vai ao banco. Só roda dentro de `inTransaction`.
+ *
+ * Não é `FOR UPDATE` de propósito: gravar uma linha com chave estrangeira para a criança (a chave de
+ * idempotência, por exemplo) já põe um `FOR KEY SHARE` nela. Duas transações nesse ponto pediriam
+ * `FOR UPDATE` uma contra o `KEY SHARE` da outra e entrariam em deadlock. `NO KEY UPDATE` convive com
+ * `KEY SHARE` e continua exclusivo entre quem trava a criança.
  */
 export async function lockChild(db: Database, childId: string, familyId?: string): Promise<void> {
   const context = contextOf(db);
   if (!context) throw new Error('lockChild só roda dentro de inTransaction.');
   let lockedFamily = context.lockedChildren.get(childId);
   if (lockedFamily === undefined) {
-    const [row] = await context.tx.select({ familyId: children.familyId }).from(children).where(eq(children.id, childId)).for('update');
+    const [row] = await context.tx.select({ familyId: children.familyId }).from(children).where(eq(children.id, childId)).for('no key update');
     if (!row) throw notInFamily();
     lockedFamily = row.familyId;
     context.lockedChildren.set(childId, lockedFamily);
