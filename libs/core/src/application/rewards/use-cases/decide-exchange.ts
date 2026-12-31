@@ -4,6 +4,9 @@ import { approveExchange, type ExchangeRequest, rejectExchange } from '../../../
 import { DomainError } from '../../../domain/shared/domain-error.ts';
 import type { Clock } from '../../ports/clock.ts';
 import type { IdempotencyStore } from '../../ports/idempotency-store.ts';
+import type { AchievementRepository } from '../../progress/ports/achievement-repository.ts';
+import type { SkillDayRepository } from '../../progress/ports/skill-day-repository.ts';
+import { grantAchievements } from '../../progress/use-cases/reward-occurrence.ts';
 import type { SeedLedger } from '../../seeds/ports/seed-ledger.ts';
 import type { ExchangeRequestRepository } from '../ports/exchange-request-repository.ts';
 import { findFamilyExchangeRequest } from './find-exchange-request.ts';
@@ -18,6 +21,12 @@ export interface DecideExchangeDeps {
   readonly seeds: SeedLedger;
   readonly idempotency: IdempotencyStore;
   readonly clock: Clock;
+}
+
+/** Aprovar também avalia as Conquistas: a primeira troca aprovada rende a Conquista "Primeira troca". */
+export interface ApproveExchangeDeps extends DecideExchangeDeps {
+  readonly skillDays: SkillDayRepository;
+  readonly achievements: AchievementRepository;
 }
 
 /** Chave da decisão sobre um Pedido: dois Responsáveis agindo ao mesmo tempo, só a primeira decisão vale. */
@@ -46,13 +55,17 @@ async function decide(
   return decided;
 }
 
-/** Um Responsável aprova o Pedido de troca: a reserva vira débito no Livro de Sementes, uma única vez. */
-export async function approveExchangeUseCase(deps: DecideExchangeDeps, command: DecideExchangeCommand): Promise<ExchangeRequest> {
+/**
+ * Um Responsável aprova o Pedido de troca: a reserva vira débito no Livro de Sementes, uma única vez, e a
+ * criança ganha a Conquista "Primeira troca" se ainda não tinha. Tudo dentro da mesma chave de idempotência.
+ */
+export async function approveExchangeUseCase(deps: ApproveExchangeDeps, command: DecideExchangeCommand): Promise<ExchangeRequest> {
   return decide(deps, command, 'approved', async (current, by, at) => {
     const { request, debit } = approveExchange(current, by, at);
     if (request === current) return;
     await deps.exchangeRequests.save(request);
     if (debit) await deps.seeds.add(debit);
+    await grantAchievements(deps, { familyId: request.familyId, childId: request.childId, at, exchanged: true });
   });
 }
 

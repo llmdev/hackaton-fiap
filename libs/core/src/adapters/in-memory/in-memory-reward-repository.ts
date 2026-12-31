@@ -1,5 +1,5 @@
 import type { RewardRepository } from '../../application/rewards/ports/reward-repository.ts';
-import type { Reward } from '../../domain/rewards/entities/reward.ts';
+import { archiveReward, isActiveReward, type Reward } from '../../domain/rewards/entities/reward.ts';
 
 /** Recompensas em memória. */
 export class InMemoryRewardRepository implements RewardRepository {
@@ -13,5 +13,14 @@ export class InMemoryRewardRepository implements RewardRepository {
 
   async findById(id: string): Promise<Reward | null> {
     return this.rewards.find((reward) => reward.id === id) ?? null;
+  }
+
+  async listByFamily(familyId: string): Promise<Reward[]> {
+    return this.rewards.filter((reward) => reward.familyId === familyId && isActiveReward(reward));
+  }
+
+  async archive(id: string, at: Date): Promise<void> {
+    const reward = await this.findById(id);
+    if (reward) await this.save(archiveReward(reward, at));
   }
 }

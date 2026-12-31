@@ -1,5 +1,5 @@
 import type { ExchangeRequestRepository } from '../../application/rewards/ports/exchange-request-repository.ts';
-import type { ExchangeRequest } from '../../domain/rewards/entities/exchange-request.ts';
+import type { ExchangeRequest, ExchangeRequestStatus } from '../../domain/rewards/entities/exchange-request.ts';
 
 /** Pedidos de troca em memória. `requests` ajuda os testes. */
 export class InMemoryExchangeRequestRepository implements ExchangeRequestRepository {
@@ -21,5 +21,9 @@ export class InMemoryExchangeRequestRepository implements ExchangeRequestReposit
 
   async listByChild(childId: string): Promise<ExchangeRequest[]> {
     return this.requests.filter((request) => request.childId === childId);
+  }
+
+  async listByFamily(familyId: string, status?: ExchangeRequestStatus): Promise<ExchangeRequest[]> {
+    return this.requests.filter((request) => request.familyId === familyId && (status === undefined || request.status === status));
   }
 }

@@ -81,6 +81,25 @@ describe('Pedido de troca', () => {
     expect(await progress(deps)).toMatchObject({ seedBalance: 2, reservedSeeds: 0, availableSeeds: 2 });
   });
 
+  it('a primeira troca aprovada rende a Conquista "Primeira troca" uma única vez; a recusa não rende', async () => {
+    const { deps, reward } = await anaWithBalance(20);
+    const rejected = await requestExchangeUseCase(deps, { actor: ana, rewardId: reward.id, requestKey: 'k0' });
+    await rejectExchangeUseCase(deps, { actor: mom, exchangeRequestId: rejected.id });
+    expect(await deps.achievements.listByChild('ana')).toEqual([]);
+
+    const first = await requestExchangeUseCase(deps, { actor: ana, rewardId: reward.id, requestKey: 'k1' });
+    const second = await requestExchangeUseCase(deps, { actor: ana, rewardId: reward.id, requestKey: 'k2' });
+    await Promise.all([
+      approveExchangeUseCase(deps, { actor: mom, exchangeRequestId: first.id }),
+      approveExchangeUseCase(deps, { actor: dad, exchangeRequestId: first.id }),
+    ]);
+    await approveExchangeUseCase(deps, { actor: mom, exchangeRequestId: second.id });
+
+    expect(await deps.achievements.listByChild('ana')).toEqual([
+      { familyId: 'f1', childId: 'ana', badge: { kind: 'first-exchange' }, earnedAt: deps.clock.now() },
+    ]);
+  });
+
   it('uma decisão contrária a outra já registrada avisa que o Pedido já foi decidido', async () => {
     const { deps, reward } = await anaWithBalance(10);
     const request = await requestExchangeUseCase(deps, { actor: ana, rewardId: reward.id, requestKey: 'k1' });

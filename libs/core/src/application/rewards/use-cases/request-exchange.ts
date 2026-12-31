@@ -1,6 +1,7 @@
 import type { Actor } from '../../../domain/access/entities/actor.ts';
 import { assertChild } from '../../../domain/access/rules/permissions.ts';
 import { availableSeeds, type ExchangeRequest, requestExchange } from '../../../domain/rewards/entities/exchange-request.ts';
+import { isActiveReward } from '../../../domain/rewards/entities/reward.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
 import type { Clock } from '../../ports/clock.ts';
 import type { IdGenerator } from '../../ports/id-generator.ts';
@@ -41,7 +42,7 @@ export async function requestExchangeUseCase(deps: RequestExchangeDeps, command:
   const childId = actor.id;
   await deps.idempotency.once(exchangeRequestKey(childId, requestKey), async () => {
     const reward = await deps.rewards.findById(rewardId);
-    if (!reward || reward.familyId !== actor.familyId) {
+    if (!reward || reward.familyId !== actor.familyId || !isActiveReward(reward)) {
       throw new DomainError('reward.not-found', 'Recompensa não encontrada.');
     }
     const entries = (await deps.seeds.listByChild(childId)).filter((entry) => entry.familyId === actor.familyId);

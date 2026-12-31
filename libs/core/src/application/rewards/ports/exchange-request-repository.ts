@@ -1,4 +1,4 @@
-import type { ExchangeRequest } from '../../../domain/rewards/entities/exchange-request.ts';
+import type { ExchangeRequest, ExchangeRequestStatus } from '../../../domain/rewards/entities/exchange-request.ts';
 
 /**
  * Pedidos de troca das crianças. O adaptador grava o Pedido na mesma transação da chave de idempotência
@@ -11,4 +11,6 @@ export interface ExchangeRequestRepository {
   /** O Pedido que a criança enviou com esta chave de idempotência, se houver. */
   findByRequestKey(childId: string, requestKey: string): Promise<ExchangeRequest | null>;
   listByChild(childId: string): Promise<ExchangeRequest[]>;
+  /** Os Pedidos da Família, só os com este status quando informado, em qualquer ordem. */
+  listByFamily(familyId: string, status?: ExchangeRequestStatus): Promise<ExchangeRequest[]>;
 }
