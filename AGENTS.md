@@ -37,6 +37,7 @@ Este arquivo é o ponto de entrada para qualquer agente de código (Claude Code,
 | Caminho | O que é |
 |---|---|
 | `apps/web` | Next.js: UI web e API HTTP. Rotas em `app/` ([ADR-0025](docs/adr/0025-roteador-do-web-na-raiz-do-projeto.md)), camadas do FSD em `src/`. `apps/web/AGENTS.md` é gerado pelo `next dev` e aponta para a documentação da versão instalada do Next: leia antes de usar APIs do Next |
+| `apps/web-e2e` | E2E do web com Playwright ([ADR-0036](docs/adr/0036-e2e-com-playwright-em-projeto-web-e2e.md)) |
 | `apps/mobile` | Expo / React Native |
 | `libs/design-tokens` | tokens de design e adaptadores por plataforma |
 | `libs/ui-web` / `libs/ui-mobile` | componentes de UI por plataforma, só com tokens ([ADR-0014](docs/adr/0014-bibliotecas-de-componentes-ui-web-e-ui-mobile.md)) |
@@ -74,6 +75,7 @@ São servidores contínuos: um agente só deve subi-los em segundo plano e preci
 | `pnpm nx affected -t typecheck --base=HEAD` | TypeScript strict com `noUncheckedIndexedAccess` |
 | `pnpm nx affected -t test --base=HEAD` | testes unitários (Vitest), testes de componente (Testing Library) e cobertura mínima do `libs/core` |
 | `pnpm test:integration` | testes contra o Postgres real (isolamento por família, repositórios); precisa de `pnpm db:up`. Não roda no `harness`, só no CI: rode à mão ao mexer em `apps/web/src/server` |
+| `pnpm e2e` | E2E do web com Playwright (`apps/web-e2e`, [ADR-0036](docs/adr/0036-e2e-com-playwright-em-projeto-web-e2e.md)): builda o web, sobe o `next start` na porta 3100 e grava migrações e seed no banco `rotininha_test_e2e`. Precisa de `pnpm db:up`, do banco criado (`docker exec rotininha-postgres-1 createdb -U rotininha rotininha_test_e2e`) e do Chromium (`pnpm exec playwright install --only-shell chromium`). Não roda no `harness`, só no CI: rode à mão ao mexer numa tela do fluxo central |
 
 No Claude Code, hooks rodam esses sensores automaticamente: ESLint e docs a cada edição, tudo no fim do turno. O `git commit` também roda tudo pelo pre-commit. Quando um sensor falhar, leia a mensagem: ela diz o que corrigir e por quê.
 

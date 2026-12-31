@@ -2,7 +2,7 @@
 
 > Visão consolidada e **atual** da arquitetura. Cada afirmação aqui é justificada por um ADR em [`docs/adr`](adr/README.md). Se este documento e um ADR aceito discordarem, o ADR vale, e este documento deve ser corrigido.
 
-Última revisão: 2026-12-28
+Última revisão: 2026-12-31
 
 ## Visão geral
 
@@ -65,6 +65,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Organização da UI | Feature-Sliced Design dentro dos apps; `core` intocado | [0019](adr/0019-feature-sliced-design-na-ui-dos-apps.md) | Aceita |
 | Deploy e CI | Vercel (só produção), APK via EAS, GitHub Actions com Playwright | [0020](adr/0020-deploy-ci-e-ambientes.md) | Aceita |
 | Migrações no deploy | No build da Vercel (`pnpm deploy:build`), com o driver `pg`, só em produção | [0028](adr/0028-migracoes-no-build-da-vercel.md) | Proposta |
+| E2E | Playwright em `apps/web-e2e`, contra o `next start` e um banco próprio; job `e2e` no CI, só Chromium | [0036](adr/0036-e2e-com-playwright-em-projeto-web-e2e.md) | Proposta |
 | Gatilhos do CI | Uma vez por mudança: PR para a `main` e push na `main` | [0026](adr/0026-ci-uma-vez-por-mudanca.md) | Proposta |
 | Erros e atualização | `application/problem+json`; polling no chat e nos alertas | [0021](adr/0021-erros-problem-json-e-atualizacao-por-polling.md) | Aceita |
 | Acessibilidade | Preferências por criança no servidor, aplicadas pelo tema do app | [0022](adr/0022-preferencias-de-acessibilidade-persistidas-por-crianca.md) | Aceita |
@@ -114,6 +115,8 @@ apps/
                        storage/ (fotos: Vercel Blob privado com `BLOB_READ_WRITE_TOKEN`; sem ele, disco em `.data/uploads` no local),
                        system/ (relógio, ids, códigos de convite)
     src/server/testing/  apoio dos testes de integração contra o Postgres (*.integration.spec.ts)
+  web-e2e/             E2E do web com Playwright (ADR-0036): e2e/ (testes), support/ (globalSetup com migrações e seed,
+                       porta e banco dos E2E, contas do seed); playwright.config.mts sobe o `next start` na porta 3100
   mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
     src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
     src/providers/     camada app do FSD: AppProviders (área segura, sessão, preferências da Criança aplicadas no tema do DS e na
@@ -160,6 +163,7 @@ Impostas pela regra `@nx/enforce-module-boundaries` via tags. Um import fora des
 | Projeto | Tags | Pode importar |
 |---|---|---|
 | `apps/web` | `scope:web`, `type:app` | `scope:shared` |
+| `apps/web-e2e` | `scope:web`, `type:e2e` | nada do app (testa pelo navegador; ADR-0036) |
 | `apps/mobile` | `scope:mobile`, `type:app` | `scope:shared` |
 | `libs/design-tokens` | `scope:shared`, `type:tokens` | nada |
 | `libs/ui-web` | `scope:web`, `type:ui` | `type:tokens` |

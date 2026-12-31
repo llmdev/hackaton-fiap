@@ -122,3 +122,88 @@ jobs:
       # Isolamento por família, permissões e repositórios contra o Postgres real (ADR-0016).
       - name: Testes de integração com Postgres
         run: pnpm nx run web:test-integration --outputStyle=static
+
+  # E2E com Playwright (ADR-0020, ADR-0036): job à parte, em paralelo aos sensores, para não somar ao tempo
+  # do CI. Só roda o Playwright quando o web (ou o próprio projeto E2E) foi afetado. Só o Chromium, com os
+  # navegadores em cache entre execuções.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NX_DAEMON: 'false'
+      NX_TUI: 'false'
+      NX_NO_CLOUD: 'true'
+      # Banco só dos E2E: o globalSetup aplica as migrações e grava o seed nele (nome terminado em _e2e).
+      E2E_DATABASE_URL: postgres://rotininha:rotininha@localhost:5432/rotininha_test_e2e
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: rotininha
+          POSTGRES_PASSWORD: rotininha
+          POSTGRES_DB: rotininha_test_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rotininha -d rotininha_test_e2e"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: nrwl/nx-set-shas@v4
+
+      - name: O E2E foi afetado?
+        id: affected
+        run: |
+          if pnpm nx show projects --affected -t e2e --json=false | grep -qx 'web-e2e'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nem o web nem o web-e2e mudaram: o Playwright não roda nesta execução."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Versão do Playwright
+        if: steps.affected.outputs.run == 'true'
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dos navegadores do Playwright
+        if: steps.affected.outputs.run == 'true'
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+
+      - name: Chromium do Playwright
+        if: steps.affected.outputs.run == 'true' && steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Dependências de sistema do Chromium
+        if: steps.affected.outputs.run == 'true' && steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: E2E do web (Playwright)
+        if: steps.affected.outputs.run == 'true'
+        run: pnpm nx run web-e2e:e2e --outputStyle=static
+
+      - name: Relatório do Playwright
+        if: failure() && steps.affected.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web-e2e/test-output/playwright
+          retention-days: 7
