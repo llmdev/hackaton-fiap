@@ -26,7 +26,9 @@
   transform: scale(0.98);
 }
 
-.button:disabled {
+/* aria-disabled: indisponível sem perder o foco (ex.: enquanto um formulário salva). */
+.button:disabled,
+.button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }

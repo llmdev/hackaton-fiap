@@ -38,3 +38,4 @@ O sensor `node scripts/harness/check-docs.mjs` falha se um ADR existir e não es
 | [0030](0030-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Sessão da Criança no Better Auth, Aparelho vinculado e Padrão de desenho guardados só em hash | Proposta |
 | [0031](0031-api-da-crianca-em-eu-e-recarga-por-foco.md) | API da Criança em /api/eu, kit de Route Handler e recarga por foco | Proposta |
 | [0032](0032-livro-de-sementes-no-postgres.md) | Livro de Sementes no Postgres | Proposta |
+| [0033](0033-aplicacao-das-preferencias-de-acessibilidade.md) | Aplicação das Preferências de acessibilidade no servidor, no web e no app | Proposta |

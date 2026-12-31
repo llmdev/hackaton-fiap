@@ -2,7 +2,7 @@
 
 > Visão consolidada e **atual** da arquitetura. Cada afirmação aqui é justificada por um ADR em [`docs/adr`](adr/README.md). Se este documento e um ADR aceito discordarem, o ADR vale, e este documento deve ser corrigido.
 
-Última revisão: 2026-12-21
+Última revisão: 2026-12-28
 
 ## Visão geral
 
@@ -71,6 +71,7 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Testes e sensores da apresentação | Testing Library + Vitest; `eslint-plugin-boundaries` para o FSD; Postgres em Docker nos testes de integração; critério de aceitação ligado a teste | [0023](adr/0023-ferramentas-da-apresentacao-e-sensores-para-codar.md) | Aceita |
 | Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
 | Acesso da criança | Usuário do Better Auth com e-mail `.invalid`; `linked_devices` e `child_credentials` só com hashes; plugin `/sign-in/pattern` | [0030](adr/0030-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Proposta |
+| Aplicação das preferências | `child_preferences` ("Entrar sem desenho" segue na credencial); web por Server Action, app por `/api/eu/preferencias`; `resolveThemeId` e cache no SecureStore | [0033](adr/0033-aplicacao-das-preferencias-de-acessibilidade.md) | Proposta |
 | Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
 | API da criança | Rotas da própria Criança em `/api/eu/*`, ações devolvem o dia inteiro; o app recarrega ao ganhar foco, sem polling | [0031](adr/0031-api-da-crianca-em-eu-e-recarga-por-foco.md) | Proposta |
 | Livro de Sementes | Tabela `seed_entries` (um lançamento por linha, detalhes em jsonb), saldo calculado no core | [0032](adr/0032-livro-de-sementes-no-postgres.md) | Proposta |
@@ -86,19 +87,19 @@ apps/
   web/                 Next.js: UI web e API HTTP
     app/               roteador do App Router, fora do src (ADR-0025): rotas só compõem pages e providers;
                        (conta)/ tem entrar, criar conta e senha; (responsavel)/ é a área autenticada do responsável;
-                       api/ tem os Route Handlers (auth/[...all] do Better Auth, me/, health/)
+                       api/ tem os Route Handlers (auth/[...all] do Better Auth, me/, health/; eu/ é a área da Criança, ex.: eu/preferencias)
     pages/             vazia de propósito: faz o Next ignorar src/pages (ADR-0025)
     sensors/           testes negativos dos sensores do FSD e do Stylelint
     src/providers/     camada app do FSD: fontes, tokens (toCss) e estilos globais
     src/pages/         FSD: uma tela por slice (guardian-area = layout do responsável; week-preview = Semana;
                        sign-in, sign-up, forgot-password, reset-password, create-family, family, family-editor, family-history,
-                       tasks, task-editor)
+                       tasks, task-editor, child-preferences)
     src/widgets/       FSD: blocos grandes de uma tela (guardian-shell = menu lateral do responsável;
                        account-shell = moldura das telas de conta)
     src/features/      FSD: ações do usuário, ex.: confirmar tarefa; chamam casos de uso por Server Action
                        (sign-in, sign-up, senha, create-family, accept-invite, create-invite, sign-out, edit-family, remove-guardian,
-                       save-task, delete-task, offer-choice)
-    src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (child, family, guardian, task)
+                       save-task, delete-task, offer-choice, edit-preferences)
+    src/entities/      FSD: apresentação de uma entidade do core, sem regra de negócio (child, family, guardian, task, preferences)
     src/shared/        FSD: utilitários de UI do app; componentes reutilizáveis vão para libs/ui-web
                        (lib/form-state: estado dos formulários; ui/account-form.module.css)
     src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores;
@@ -107,26 +108,30 @@ apps/
     src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
                        auth/ (Better Auth, plugin do login da Criança e entrega do link de senha), family/, child/, task/ e seeds/ (repositórios Drizzle;
                        Tarefas, Ocorrências e Escolhas em jsonb no formato do core, ADR-0029; Livro de Sementes, ADR-0032),
-                       access/ (aparelhos vinculados, credenciais da Criança, hash do padrão, alerta no log),
+                       access/ (aparelhos vinculados, credenciais da Criança, hash do padrão, alerta no log), preferences/ (preferências de acessibilidade, ADR-0033),
                        storage/ (fotos: Vercel Blob privado com `BLOB_READ_WRITE_TOKEN`; sem ele, disco em `.data/uploads` no local),
                        system/ (relógio, ids, códigos de convite)
     src/server/testing/  apoio dos testes de integração contra o Postgres (*.integration.spec.ts)
   mobile/              Expo / React Native, com Expo Router (entrada `expo-router/entry`)
     src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
-    src/providers/     camada app do FSD: AppProviders (área segura, tema do DS, status bar) e registro das fontes (expo-font)
+    src/providers/     camada app do FSD: AppProviders (área segura, sessão, preferências da Criança aplicadas no tema do DS e na
+                       acessibilidade, status bar) e registro das fontes (expo-font)
     src/pages/         FSD: uma tela por slice (start, child-picker, pattern-sign-in, guardian-sign-in, guardian-area,
-                       pattern-setup, my-day = "Meu dia" da Criança)
+                       pattern-setup, my-day = "Meu dia" da Criança, my-preferences = "Cores e som")
     src/widgets/       FSD: blocos grandes de uma tela (app-header: cabeçalho com menu e gaveta; featured-activity: atividade de agora;
                        day-timeline: linha do tempo Manhã/Tarde/Noite)
-    src/features/      FSD: ações (sign-in-guardian…, choose-task = "Eu escolho", reorder-task = subir/descer)
-    src/entities/      FSD: apresentação (occurrence: cartão, status e períodos; seeds: saldo de Sementes)
+    src/features/      FSD: ações (sign-in-guardian…, choose-task = "Eu escolho", reorder-task = subir/descer,
+                       change-palette-sound = a Criança troca paleta e som)
+    src/entities/      FSD: apresentação (occurrence: cartão, status e períodos; seeds: saldo de Sementes;
+                       preferences: PreferencesProvider, cache no SecureStore e mapa para o tema)
     src/shared/        api/ (api-client; cookie e token do aparelho no SecureStore), session/ (AccessProvider),
                        lib/use-focus-refresh (recarga ao ganhar foco, ADR-0031), testing/ (só testes)
                        mesmas camadas do FSD do web; features chamam a API pelo api-client e o Better Auth pelo cliente do Expo
 libs/
   ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web): Button, TextField, Notice, Card, Icon, Logo, PhotoField,
                        Avatar, Segmented, Switch, Select, ChipGroup
-  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem, PatternGrid, TextField, Notice, Avatar, Icon (react-native-svg), Card, OptionCard
+  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem, PatternGrid, TextField, Notice, Avatar, Icon (react-native-svg), Card, OptionCard,
+                       Segmented, SwitchRow; AccessibilityPreferencesProvider (useSimpleMode, useSoundEnabled, useReduceMotion)
   design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/;
                        src/lib/icons.ts (traços dos ícones, compartilhados por ui-web e ui-mobile)
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
@@ -135,7 +140,7 @@ libs/
     src/adapters/      in-memory/: portas em memória para testes (adaptadores reais ficam no apps/web)
   contracts/           schemas Zod de request/response (adaptador HTTP)
   api-client/          cliente HTTP tipado (adaptador do mobile): erros problem+json em ApiError, cabeçalhos por pedido;
-                       um módulo por contexto (access-api.ts, my-day-api.ts) montado sobre o transporte comum `http`
+                       um módulo por contexto (access-api.ts, my-day-api.ts, preferences-api.ts) montado sobre o transporte comum `http`
 docs/                  conhecimento do projeto (este diretório)
 scripts/harness/       sensores computacionais próprios e ponte com os hooks
 .githooks/             pre-commit (ativado por `pnpm install` via script `prepare`)

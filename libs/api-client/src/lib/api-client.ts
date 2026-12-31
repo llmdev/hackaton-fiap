@@ -8,6 +8,7 @@ import {
 } from '@rotininha/contracts';
 import { accessApi } from './access-api.ts';
 import { myDayApi } from './my-day-api.ts';
+import { preferencesApi } from './preferences-api.ts';
 
 export interface ApiClientOptions {
   /** URL base da API em apps/web, ex.: https://rotininha.app */
@@ -71,6 +72,7 @@ export function createApiClient({ baseUrl, fetch: doFetch = fetch, headers }: Ap
     },
     ...myDayApi(http),
     ...accessApi(http),
+    ...preferencesApi(http),
   };
 }
 

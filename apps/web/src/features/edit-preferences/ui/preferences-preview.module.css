@@ -1,0 +1,113 @@
+/*
+ * Prévia do "Meu dia" com as preferências aplicadas. As cores vêm do tema do DS escolhido (variáveis
+ * injetadas no style do quadro); os tamanhos de texto multiplicam os do DS por --preview-scale, porque o
+ * rem segue a página do responsável, não a criança. Só tokens do DS.
+ */
+.frame {
+  --preview-scale: 1;
+  overflow: hidden;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-xl);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  box-shadow: var(--shadow-2);
+}
+
+.reading {
+  --font-sans: var(--font-leitura);
+  --font-display: var(--font-leitura);
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--manha-soft);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: calc(var(--type-title-2-size) * var(--preview-scale));
+  font-weight: var(--type-title-2-weight);
+  line-height: var(--type-title-2-line-height);
+}
+
+.greeting {
+  color: var(--manha-ink);
+  font-size: calc(var(--type-label-size) * var(--preview-scale));
+  font-weight: var(--type-label-weight);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+
+.next {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--manha-ink);
+}
+
+.taskText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: calc(var(--type-body-size) * var(--preview-scale));
+  line-height: var(--type-body-line-height);
+}
+
+.meta {
+  color: inherit;
+  font-size: calc(var(--type-caption-size) * var(--preview-scale));
+  font-weight: var(--type-caption-weight);
+}
+
+.next .meta {
+  color: var(--ink-muted);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  min-height: var(--target-kid);
+  border-radius: var(--radius-lg);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: calc(var(--type-body-lg-size) * var(--preview-scale));
+  font-weight: var(--type-label-weight);
+}
+
+.more {
+  color: var(--primary);
+  font-size: calc(var(--type-label-size) * var(--preview-scale));
+  font-weight: var(--type-label-weight);
+  text-align: center;
+}

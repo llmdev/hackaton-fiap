@@ -14,3 +14,6 @@ export * from './lib/pattern-grid/pattern-grid.tsx';
 export * from './lib/text-field/text-field.tsx';
 export * from './lib/notice/notice.tsx';
 export * from './lib/avatar/avatar.tsx';
+export * from './lib/accessibility/accessibility-preferences.tsx';
+export * from './lib/segmented/segmented.tsx';
+export * from './lib/switch-row/switch-row.tsx';

@@ -31,6 +31,25 @@ export function isThemeId(value: unknown): value is ThemeId {
   return themes.some((t) => t.id === value);
 }
 
+/** Paletas do DS: os temas claros que não são o alto contraste (cada uma tem a versão `-escuro`). */
+export type ThemePalette = Exclude<ThemeId, `${string}-escuro` | 'contraste'>;
+
+export interface ThemeChoice {
+  palette: ThemePalette;
+  colorMode: 'light' | 'dark';
+  contrast: 'standard' | 'high';
+}
+
+/**
+ * Tema do DS a partir das preferências da criança (ADR-0033): o alto contraste vence a paleta
+ * (`contraste` ou `contraste-escuro`); senão vale a paleta, com `-escuro` no modo escuro.
+ */
+export function resolveThemeId({ palette, colorMode, contrast }: ThemeChoice): ThemeId {
+  const dark = colorMode === 'dark';
+  if (contrast === 'high') return dark ? 'contraste-escuro' : 'contraste';
+  return dark ? `${palette}-escuro` : palette;
+}
+
 // ───────────────────────── Web ─────────────────────────
 
 export interface CssOptions {
