@@ -7,6 +7,7 @@ type FakeServer = Parameters<typeof myDayResponse>[0];
 
 const day: ChildDay = {
   date: calendarDate('2027-01-04'),
+  currentPeriod: 'afternoon',
   items: [
     {
       occurrenceId: 't1@2027-01-04',

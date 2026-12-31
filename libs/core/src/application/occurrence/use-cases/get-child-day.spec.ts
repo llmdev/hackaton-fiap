@@ -16,6 +16,7 @@ describe('Meu dia da criança', () => {
 
     const day = await getMyDayUseCase(deps, ana);
     expect(day.date).toBe(today);
+    expect(day.currentPeriod).toBe('afternoon');
     expect(day.items.map((item) => item.title)).toEqual(['Escovar os dentes', 'Jantar']);
     // Ao meio-dia a manhã já passou: o destaque é a próxima Pendente, o Jantar.
     expect(day.featuredOccurrenceId).toBe('id-1@2026-12-17');

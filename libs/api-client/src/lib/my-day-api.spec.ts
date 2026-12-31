@@ -1,6 +1,6 @@
 import { ApiError, createApiClient } from './api-client.ts';
 
-const day = { date: '2027-01-04', items: [], featuredOccurrenceId: null, pendingChoices: [], seedBalance: 3 };
+const day = { date: '2027-01-04', currentPeriod: 'afternoon', items: [], featuredOccurrenceId: null, pendingChoices: [], seedBalance: 3 };
 const json = (body: unknown, status = 200, contentType = 'application/json') =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': contentType } });
 

@@ -24,6 +24,7 @@ describe('schemas do Meu dia', () => {
   it('aceita o dia com itens, destaque, Escolha pendente e saldo', () => {
     const day = {
       date: '2027-01-04',
+      currentPeriod: 'morning',
       items: [item],
       featuredOccurrenceId: 't1@2027-01-04',
       pendingChoices: [{ choiceId: 'c1', period: 'afternoon', options: [option('a'), option('b')] }],
@@ -33,7 +34,7 @@ describe('schemas do Meu dia', () => {
   });
 
   it('recusa estado desconhecido, Escolha com uma opção só e saldo negativo', () => {
-    const base = { date: '2027-01-04', items: [], featuredOccurrenceId: null, pendingChoices: [], seedBalance: 0 };
+    const base = { date: '2027-01-04', currentPeriod: 'evening', items: [], featuredOccurrenceId: null, pendingChoices: [], seedBalance: 0 };
     expect(myDayResponseSchema.safeParse({ ...base, items: [{ ...item, status: 'late' }] }).success).toBe(false);
     expect(myDayResponseSchema.safeParse({ ...base, pendingChoices: [{ choiceId: 'c1', period: 'afternoon', options: [option('a')] }] }).success).toBe(false);
     expect(myDayResponseSchema.safeParse({ ...base, seedBalance: -1 }).success).toBe(false);

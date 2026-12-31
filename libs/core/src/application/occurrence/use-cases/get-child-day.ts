@@ -1,6 +1,6 @@
 import type { Actor } from '../../../domain/access/entities/actor.ts';
 import { assertChild } from '../../../domain/access/rules/permissions.ts';
-import { buildDayItems, type DayItem, featuredItem } from '../../../domain/occurrence/rules/day-view.ts';
+import { buildDayItems, type DayItem, featuredItem, periodAt } from '../../../domain/occurrence/rules/day-view.ts';
 import { seedBalance } from '../../../domain/seeds/entities/seed-entry.ts';
 import type { CalendarDate } from '../../../domain/shared/calendar-date.ts';
 import type { Skill } from '../../../domain/task/entities/skill.ts';
@@ -34,6 +34,8 @@ export interface PendingChoice {
 /** O "Meu dia" (RF11): os itens da linha do tempo, o destaque, as Escolhas pendentes e o saldo. */
 export interface ChildDay {
   readonly date: CalendarDate;
+  /** O período de agora em São Paulo, para a tela marcar "Agora" e cumprimentar. */
+  readonly currentPeriod: Period;
   readonly items: readonly DayItem[];
   readonly featuredOccurrenceId: string | null;
   readonly pendingChoices: readonly PendingChoice[];
@@ -82,6 +84,7 @@ export async function getChildDayUseCase(deps: GetChildDayDeps, actor: Actor, ch
   const entries = (await deps.seeds.listByChild(childId)).filter((entry) => entry.familyId === familyId);
   return {
     date,
+    currentPeriod: periodAt(now),
     items,
     featuredOccurrenceId: featuredItem(items, now)?.occurrenceId ?? null,
     pendingChoices,

@@ -1,13 +1,13 @@
 import type { SVGProps } from 'react';
 import { cx } from '../cx.ts';
-import icons from './icons.json';
+import { iconNames as tokenIconNames, iconPaths, type IconName as TokenIconName } from '@rotininha/design-tokens';
 import styles from './icon.module.css';
 
 /** Ícones do design system Rotininha: grade de 24px, traço de 2px, cor vinda do texto (`currentColor`). */
-export type IconName = keyof typeof icons;
+export type IconName = TokenIconName;
 export type IconSize = 'sm' | 'md' | 'lg' | 'xl';
 
-export const iconNames = Object.keys(icons) as IconName[];
+export const iconNames: IconName[] = tokenIconNames;
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
   name: IconName;
@@ -31,8 +31,8 @@ export function Icon({ name, size = 'md', label, className, ...rest }: IconProps
       aria-label={label}
       aria-hidden={label ? undefined : true}
       focusable="false"
-      // Desenhos fixos copiados do design system (icons.json), nunca vindos do usuário.
-      dangerouslySetInnerHTML={{ __html: icons[name] }}
+      // Desenhos fixos do design system (iconPaths do design-tokens), nunca vindos do usuário.
+      dangerouslySetInnerHTML={{ __html: iconPaths[name] }}
       {...rest}
     />
   );

@@ -91,3 +91,10 @@ Formato de cada entrada:
 - **Por que o harness não pegou:** o sensor pegou, mas a mensagem aponta para o id do teste, não para a quebra de linha do arquivo.
 - **Guide criado ou ajustado:** esta entrada. **Regra:** no Windows, edite com as ferramentas de edição do agente ou grave em modo binário/`newline='\n'`; se um sensor de docs disser que critérios existentes sumiram, confira as quebras de linha.
 - **Sensor criado ou ajustado:** nenhum; proposta para o time: o `check-docs` avisar quando um `.md` tiver CRLF.
+
+## 2026-12-28 — `mockRejectedValue` derrubava teste de componente do mobile já tratado
+
+- **O que aconteceu:** no teste do "Eu escolho" (#18), o componente capturava a recusa da API e mostrava o aviso (a asserção passava), mas o Vitest ainda marcava o teste como falho com o próprio erro do mock. Com `mockRejectedValueOnce` o mesmo teste passa. A causa exata no `vitest-native` não ficou clara; o padrão se repetiu no teste de subir/descer.
+- **Por que o harness não pegou:** o teste falha, então o sensor pega; o que confunde é a mensagem, que aponta para a linha do mock e não diz que a recusa foi tratada.
+- **Guide criado ou ajustado:** esta entrada. **Regra:** nos testes de componente do mobile, simule recusa da API com `mockRejectedValueOnce` (um por chamada esperada).
+- **Sensor criado ou ajustado:** nenhum.

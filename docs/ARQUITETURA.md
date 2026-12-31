@@ -72,6 +72,8 @@ Decisão no [ADR-0012](adr/0012-clean-architecture-com-nucleo-em-libs-core.md). 
 | Roteador do web | App Router em `apps/web/app` (fora do `src`), para `src/pages` ser a camada do FSD | [0025](adr/0025-roteador-do-web-na-raiz-do-projeto.md) | Proposta |
 | Acesso da criança | Usuário do Better Auth com e-mail `.invalid`; `linked_devices` e `child_credentials` só com hashes; plugin `/sign-in/pattern` | [0030](adr/0030-sessao-da-crianca-aparelho-vinculado-e-padrao.md) | Proposta |
 | Troca de senha | Link do Better Auth entregue pela porta `PasswordResetMailer`; sem provedor de e-mail, vai para o log | [0027](adr/0027-link-de-troca-de-senha-sem-provedor-de-email.md) | Proposta |
+| API da criança | Rotas da própria Criança em `/api/eu/*`, ações devolvem o dia inteiro; o app recarrega ao ganhar foco, sem polling | [0031](adr/0031-api-da-crianca-em-eu-e-recarga-por-foco.md) | Proposta |
+| Livro de Sementes | Tabela `seed_entries` (um lançamento por linha, detalhes em jsonb), saldo calculado no core | [0032](adr/0032-livro-de-sementes-no-postgres.md) | Proposta |
 
 Versões instaladas (2026-12-10): Nx 24.1, Next.js 16.4, React 19.3, Expo SDK 56 com React Native 0.85, TypeScript 6.0, Zod 4, ESLint 10. O Expo está na versão que o `@nx/expo` 24.1 suporta. Dados (2026-12-21): PostgreSQL 17 (Docker no local e no CI; o projeto do Neon precisa usar a mesma versão major), Drizzle ORM 0.45 e drizzle-kit 0.31.
 
@@ -101,10 +103,10 @@ apps/
                        (lib/form-state: estado dos formulários; ui/account-form.module.css)
     src/server/        raiz de composição (composition.ts): monta os casos de uso do core com os adaptadores;
                        app-server.ts (servidor dentro do Next), session.ts (guardas de sessão: requireGuardian…),
-                       account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs; route-kit.ts: withActor, withDomainErrors, parseBody, statusOf)
+                       account/ (conta do Responsável: Better Auth + casos de uso → Actor), http/ (problem+json, DTOs; route-kit.ts: withActor, withDomainErrors, parseBody, statusOf; my-day.ts: rotas /api/eu da Criança)
     src/server/infrastructure/  implementações das portas: db/ (schema Drizzle, cliente, migrações, seed),
-                       auth/ (Better Auth, plugin do login da Criança e entrega do link de senha), family/, child/ e task/ (repositórios Drizzle;
-                       Tarefas, Ocorrências e Escolhas em jsonb no formato do core, ADR-0029),
+                       auth/ (Better Auth, plugin do login da Criança e entrega do link de senha), family/, child/, task/ e seeds/ (repositórios Drizzle;
+                       Tarefas, Ocorrências e Escolhas em jsonb no formato do core, ADR-0029; Livro de Sementes, ADR-0032),
                        access/ (aparelhos vinculados, credenciais da Criança, hash do padrão, alerta no log),
                        storage/ (fotos: Vercel Blob privado com `BLOB_READ_WRITE_TOKEN`; sem ele, disco em `.data/uploads` no local),
                        system/ (relógio, ids, códigos de convite)
@@ -113,23 +115,27 @@ apps/
     src/app/           roteador do Expo Router: `_layout.tsx` compõe providers e a pilha de telas; cada rota só reexporta uma page
     src/providers/     camada app do FSD: AppProviders (área segura, tema do DS, status bar) e registro das fontes (expo-font)
     src/pages/         FSD: uma tela por slice (start, child-picker, pattern-sign-in, guardian-sign-in, guardian-area,
-                       pattern-setup; home = "Meu dia" provisório)
-    src/widgets/       FSD: blocos grandes de uma tela (hoje app-header: cabeçalho com menu hambúrguer e gaveta de navegação)
-    src/features/, src/entities/, src/shared/
-                       mesmas camadas do FSD do web; features chamam a API pelo api-client e o Better Auth pelo
-                       cliente do Expo (shared/api; cookie e token do aparelho no SecureStore; shared/session = AccessProvider)
+                       pattern-setup, my-day = "Meu dia" da Criança)
+    src/widgets/       FSD: blocos grandes de uma tela (app-header: cabeçalho com menu e gaveta; featured-activity: atividade de agora;
+                       day-timeline: linha do tempo Manhã/Tarde/Noite)
+    src/features/      FSD: ações (sign-in-guardian…, choose-task = "Eu escolho", reorder-task = subir/descer)
+    src/entities/      FSD: apresentação (occurrence: cartão, status e períodos; seeds: saldo de Sementes)
+    src/shared/        api/ (api-client; cookie e token do aparelho no SecureStore), session/ (AccessProvider),
+                       lib/use-focus-refresh (recarga ao ganhar foco, ADR-0031), testing/ (só testes)
+                       mesmas camadas do FSD do web; features chamam a API pelo api-client e o Better Auth pelo cliente do Expo
 libs/
   ui-web/              componentes React DOM do DS, CSS Modules + tokens (@rotininha/ui-web): Button, TextField, Notice, Card, Icon, Logo, PhotoField,
                        Avatar, Segmented, Switch, Select, ChipGroup
-  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem, PatternGrid, TextField, Notice, Avatar
-  design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/
+  ui-mobile/           componentes React Native do DS, StyleSheet + useTheme (@rotininha/ui-mobile): ThemeProvider, Button, MenuButton, Drawer, DrawerItem, PatternGrid, TextField, Notice, Avatar, Icon (react-native-svg), Card, OptionCard
+  design-tokens/       tokens do DS: src/tokens.json (fonte) → src/lib/generated.ts; adaptadores web/native; fonts/;
+                       src/lib/icons.ts (traços dos ícones, compartilhados por ui-web e ui-mobile)
   core/                núcleo de negócio (@rotininha/core), TypeScript puro
     src/domain/        <contexto>/entities e <contexto>/rules; shared/ com DomainError (ADR-0024)
     src/application/   ports/ comuns; <contexto>/ports e <contexto>/use-cases
     src/adapters/      in-memory/: portas em memória para testes (adaptadores reais ficam no apps/web)
   contracts/           schemas Zod de request/response (adaptador HTTP)
   api-client/          cliente HTTP tipado (adaptador do mobile): erros problem+json em ApiError, cabeçalhos por pedido;
-                       um módulo por contexto (access-api.ts) montado sobre o transporte comum `http`
+                       um módulo por contexto (access-api.ts, my-day-api.ts) montado sobre o transporte comum `http`
 docs/                  conhecimento do projeto (este diretório)
 scripts/harness/       sensores computacionais próprios e ponte com os hooks
 .githooks/             pre-commit (ativado por `pnpm install` via script `prepare`)

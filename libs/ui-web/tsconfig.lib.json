@@ -49,5 +49,10 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "src/**/*.json"
+  ],
+  "references": [
+    {
+      "path": "../design-tokens/tsconfig.lib.json"
+    }
   ]
 }

@@ -54,6 +54,7 @@ export const myDayResponseSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .transform((value) => value as CalendarDate),
+  currentPeriod: periodSchema,
   items: z.array(dayItemSchema),
   featuredOccurrenceId: z.string().nullable(),
   pendingChoices: z.array(pendingChoiceSchema),
